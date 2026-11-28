@@ -17,12 +17,10 @@ class _FakePeopleProvider extends PeopleProvider {
     expect(actingOnly, isTrue);
     requests.add(cursorAfter);
     if (fail) throw StateError('Test failure');
-    final start = cursorAfter == null ? 0 : 8;
     return (
       actors: List.generate(
-        cursorAfter == null ? 8 : 4,
-        (index) =>
-            Actors(id: start + index + 1, name: 'Actor ${start + index + 1}'),
+        24,
+        (index) => Actors(id: index + 1, name: 'Actor ${index + 1}'),
       ),
       nextCursor: cursorAfter == null ? 'next' : null,
     );
@@ -47,7 +45,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('shows four actors and loads more when advancing', (
+  testWidgets('shows only 20 actors without requesting another batch', (
     tester,
   ) async {
     final provider = _FakePeopleProvider();
@@ -61,11 +59,29 @@ void main() {
     await tester.tap(find.byTooltip('Next actors'));
     await tester.pumpAndSettle();
     expect(find.text('Actor 5'), findsOneWidget);
-    expect(provider.requests, [null, 'next']);
+    expect(provider.requests, [null]);
 
     await tester.tap(find.byTooltip('Next actors'));
     await tester.pumpAndSettle();
     expect(find.text('Actor 9'), findsOneWidget);
+    for (var page = 3; page <= 4; page++) {
+      await tester.tap(find.byTooltip('Next actors'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Actor 20'), findsOneWidget);
+    expect(find.text('Actor 21'), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is IconButton && widget.tooltip == 'Next actors',
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(provider.requests, [null]);
   });
 
   testWidgets('offers retry when actor loading fails', (tester) async {

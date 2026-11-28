@@ -17,31 +17,27 @@ class TopHeroes extends StatefulWidget {
 
 class _TopHeroesState extends State<TopHeroes> {
   static const _pageSize = 4;
+  static const _actorLimit = 20;
   final _pageController = PageController();
   final List<Actors> _actors = [];
-  String? _nextCursor;
   final _loadState = ValueNotifier<({bool loading, bool hasError})>((loading: false, hasError: false));
-  bool _hasMore = true;
   final _currentPage = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
-    _loadMore();
+    _loadActors();
   }
 
-  Future<void> _loadMore() async {
-    if (_loadState.value.loading || !_hasMore) return;
+  Future<void> _loadActors() async {
+    if (_loadState.value.loading || _actors.isNotEmpty) return;
     _loadState.value = (loading: true, hasError: false);
     try {
       final result = await context.read<PeopleProvider>().fetchPopularPeoplePage(
-        cursorAfter: _nextCursor,
         actingOnly: true,
       );
       if (!mounted) return;
-      _actors.addAll(result.actors);
-      _nextCursor = result.nextCursor;
-      _hasMore = result.nextCursor != null;
+      _actors.addAll(result.actors.take(_actorLimit));
       _loadState.value = (loading: false, hasError: false);
     } catch (error) {
       if (!mounted) return;
@@ -120,9 +116,6 @@ class _TopHeroesState extends State<TopHeroes> {
                     itemCount: pageCount,
                     onPageChanged: (page) {
                       _currentPage.value = page;
-                      if (page >= pageCount - 1 && !_loadState.value.hasError) {
-                        _loadMore();
-                      }
                     },
                     itemBuilder: (context, page) {
                       final start = page * _pageSize;
@@ -204,7 +197,7 @@ class _TopHeroesState extends State<TopHeroes> {
     child: Column(
       children: [
         const Text('Unable to load actors.', style: TextStyle(color: Colors.white)),
-        TextButton(onPressed: _loadMore, child: const Text('Retry')),
+        TextButton(onPressed: _loadActors, child: const Text('Retry')),
       ],
     ),
   );
