@@ -4,13 +4,18 @@ import 'package:moviewebapp/app/core/utils/colors.dart';
 import 'package:moviewebapp/app/core/utils/navigation/navigation.dart';
 
 class PlayButtonWidget extends StatelessWidget {
-  const PlayButtonWidget({Key? key, required this.youTubeVideoKey}) : super(key: key);
+  const PlayButtonWidget({super.key, required this.youTubeVideoKey});
   final String youTubeVideoKey;
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () => Navigation().youTubeScreen(context: context, youTubeVideoKey: youTubeVideoKey),
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: WHITE,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
       child: Container(
         width: 56,
         padding: const EdgeInsets.only(bottom: 1, top: 1),
@@ -37,11 +42,6 @@ class PlayButtonWidget extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        backgroundColor: WHITE,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     );
   }

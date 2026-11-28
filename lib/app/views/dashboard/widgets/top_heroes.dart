@@ -20,10 +20,9 @@ class _TopHeroesState extends State<TopHeroes> {
   final _pageController = PageController();
   final List<Actors> _actors = [];
   String? _nextCursor;
-  bool _loading = false;
+  final _loadState = ValueNotifier<({bool loading, bool hasError})>((loading: false, hasError: false));
   bool _hasMore = true;
-  bool _hasError = false;
-  int _currentPage = 0;
+  final _currentPage = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -32,39 +31,40 @@ class _TopHeroesState extends State<TopHeroes> {
   }
 
   Future<void> _loadMore() async {
-    if (_loading || !_hasMore) return;
-    setState(() {
-      _loading = true;
-      _hasError = false;
-    });
+    if (_loadState.value.loading || !_hasMore) return;
+    _loadState.value = (loading: true, hasError: false);
     try {
-      final result = await context
-          .read<PeopleProvider>()
-          .fetchPopularPeoplePage(cursorAfter: _nextCursor, actingOnly: true);
+      final result = await context.read<PeopleProvider>().fetchPopularPeoplePage(
+        cursorAfter: _nextCursor,
+        actingOnly: true,
+      );
       if (!mounted) return;
-      setState(() {
-        _actors.addAll(result.actors);
-        _nextCursor = result.nextCursor;
-        _hasMore = result.nextCursor != null;
-        _loading = false;
-      });
+      _actors.addAll(result.actors);
+      _nextCursor = result.nextCursor;
+      _hasMore = result.nextCursor != null;
+      _loadState.value = (loading: false, hasError: false);
     } catch (error) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _hasError = true;
-      });
+      _loadState.value = (loading: false, hasError: true);
     }
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _loadState.dispose();
+    _currentPage.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _loadState,
+    builder: (context, loadState, child) =>
+        _buildContent(context, loading: loadState.loading, hasError: loadState.hasError),
+  );
+
+  Widget _buildContent(BuildContext context, {required bool loading, required bool hasError}) {
     const accent = Color(0xFFE32636);
     final pageCount = (_actors.length / _pageSize).ceil();
     return Container(
@@ -79,46 +79,38 @@ class _TopHeroesState extends State<TopHeroes> {
                 width: 28,
                 height: 4,
                 margin: const EdgeInsets.only(right: 12),
-                decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(4),
-                ),
+                decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(4)),
               ),
               Expanded(
                 child: Text(
                   'Top HollyWood Actors',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 18),
-          if (_actors.isEmpty && _loading)
+          if (_actors.isEmpty && loading)
             const SizedBox(
               height: 180,
               child: Center(child: CircularProgressIndicator(color: accent)),
             )
-          else if (_actors.isEmpty && _hasError)
+          else if (_actors.isEmpty && hasError)
             _errorMessage()
           else if (_actors.isEmpty)
             const SizedBox(
               height: 100,
               child: Center(
-                child: Text(
-                  'No actors found.',
-                  style: TextStyle(color: Colors.white70),
-                ),
+                child: Text('No actors found.', style: TextStyle(color: Colors.white70)),
               ),
             )
           else
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth < 600 ? 2 : 4;
-                final cardWidth =
-                    (constraints.maxWidth - (columns - 1) * 10) / columns;
+                final cardWidth = (constraints.maxWidth - 10 - (columns - 1) * 10) / columns;
                 final cardHeight = math.min(cardWidth * 1.35, 360.0);
                 final rows = columns == 2 ? 2 : 1;
                 return SizedBox(
@@ -127,13 +119,17 @@ class _TopHeroesState extends State<TopHeroes> {
                     controller: _pageController,
                     itemCount: pageCount,
                     onPageChanged: (page) {
-                      setState(() => _currentPage = page);
-                      if (page >= pageCount - 1 && !_hasError) _loadMore();
+                      _currentPage.value = page;
+                      if (page >= pageCount - 1 && !_loadState.value.hasError) {
+                        _loadMore();
+                      }
                     },
                     itemBuilder: (context, page) {
                       final start = page * _pageSize;
                       final end = math.min(start + _pageSize, _actors.length);
                       return GridView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        primary: false,
                         physics: const NeverScrollableScrollPhysics(),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: columns,
@@ -142,8 +138,7 @@ class _TopHeroesState extends State<TopHeroes> {
                           mainAxisExtent: cardHeight,
                         ),
                         itemCount: end - start,
-                        itemBuilder: (context, index) =>
-                            _ActorTile(actor: _actors[start + index]),
+                        itemBuilder: (context, index) => _ActorTile(actor: _actors[start + index]),
                       );
                     },
                   ),
@@ -153,51 +148,52 @@ class _TopHeroesState extends State<TopHeroes> {
           if (pageCount > 1)
             Padding(
               padding: const EdgeInsets.only(top: 16),
-              child: Row(
-                children: [
-                  for (int page = 0; page < math.min(pageCount, 5); page++)
-                    Container(
-                      width: 24,
-                      height: 4,
-                      margin: const EdgeInsets.only(right: 6),
-                      decoration: BoxDecoration(
-                        color: page == _currentPage % 5
-                            ? accent
-                            : const Color(0xFF574044),
-                        borderRadius: BorderRadius.circular(4),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _currentPage,
+                builder: (context, currentPage, child) => Row(
+                  children: [
+                    for (int page = 0; page < math.min(pageCount, 5); page++)
+                      Container(
+                        width: 24,
+                        height: 4,
+                        margin: const EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          color: page == currentPage % 5 ? accent : const Color(0xFF574044),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Previous actors',
+                      onPressed: currentPage > 0
+                          ? () => _pageController.previousPage(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                            )
+                          : null,
+                      color: Colors.white,
+                      disabledColor: Colors.white24,
+                      icon: const Icon(Icons.arrow_back),
                     ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Previous actors',
-                    onPressed: _currentPage > 0
-                        ? () => _pageController.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                          )
-                        : null,
-                    color: Colors.white,
-                    disabledColor: Colors.white24,
-                    icon: const Icon(Icons.arrow_back),
-                  ),
-                  IconButton(
-                    tooltip: 'Next actors',
-                    onPressed: _currentPage < pageCount - 1
-                        ? () => _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                          )
-                        : null,
-                    color: Colors.white,
-                    disabledColor: Colors.white24,
-                    icon: const Icon(Icons.arrow_forward),
-                  ),
-                ],
+                    IconButton(
+                      tooltip: 'Next actors',
+                      onPressed: currentPage < pageCount - 1
+                          ? () => _pageController.nextPage(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                            )
+                          : null,
+                      color: Colors.white,
+                      disabledColor: Colors.white24,
+                      icon: const Icon(Icons.arrow_forward),
+                    ),
+                  ],
+                ),
               ),
             ),
-          if (_actors.isNotEmpty && _loading)
+          if (_actors.isNotEmpty && loading)
             const Center(child: CircularProgressIndicator(color: accent))
-          else if (_actors.isNotEmpty && _hasError)
+          else if (_actors.isNotEmpty && hasError)
             _errorMessage(),
         ],
       ),
@@ -207,10 +203,7 @@ class _TopHeroesState extends State<TopHeroes> {
   Widget _errorMessage() => Center(
     child: Column(
       children: [
-        const Text(
-          'Unable to load actors.',
-          style: TextStyle(color: Colors.white),
-        ),
+        const Text('Unable to load actors.', style: TextStyle(color: Colors.white)),
         TextButton(onPressed: _loadMore, child: const Text('Retry')),
       ],
     ),
@@ -226,6 +219,7 @@ class _ActorTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = actor.name ?? 'Unknown actor';
     final path = actor.profilePath;
+    debugPrint("Name: $name, Path: $path");
     return Material(
       color: const Color(0xFF211013),
       borderRadius: BorderRadius.circular(10),
@@ -256,9 +250,17 @@ class _ActorTile extends StatelessWidget {
                   colors: [
                     Color(0x18C90017),
                     Color(0x26000000),
-                    Color(0xF2000000),
+                    Color(0xF2000000), // 0xF2000000   0xBF000000 0xD1000000
                   ],
                   stops: [0, 0.48, 1],
+                ),
+              ),
+            ),
+            IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFF86565B), width: 0.3), // 0xFF86565B  0xFFE32636
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
@@ -274,6 +276,7 @@ class _ActorTile extends StatelessWidget {
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
+                  shadows: [Shadow(color: Colors.black87, blurRadius: 4)],
                 ),
               ),
             ),
@@ -288,7 +291,5 @@ class _ImagePlaceholder extends StatelessWidget {
   const _ImagePlaceholder();
 
   @override
-  Widget build(BuildContext context) => const Center(
-    child: Icon(Icons.person, color: Color(0xFF86565B), size: 48),
-  );
+  Widget build(BuildContext context) => const Center(child: Icon(Icons.person, color: Color(0xFF86565B), size: 48));
 }

@@ -84,10 +84,44 @@ void main() {
     final provider = _FakePeopleProvider();
     await showWidget(tester, provider);
     tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 48, bottom: 24);
+    addTearDown(tester.view.resetPadding);
     await tester.pump();
 
     expect(find.text('Actor 1'), findsOneWidget);
     expect(find.text('Actor 4'), findsOneWidget);
+    final gridBounds = tester.getRect(find.byType(GridView).first);
+    for (final name in ['Actor 3', 'Actor 4']) {
+      final nameBounds = tester.getRect(find.text(name));
+      expect(nameBounds.bottom, lessThanOrEqualTo(gridBounds.bottom));
+    }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps a gap between cards while swiping pages', (tester) async {
+    await showWidget(tester, _FakePeopleProvider());
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pump();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PageView)),
+    );
+    await gesture.moveBy(const Offset(-150, 0));
+    await tester.pump();
+
+    final currentCard = tester.getRect(
+      find
+          .ancestor(of: find.text('Actor 2'), matching: find.byType(Material))
+          .first,
+    );
+    final nextCard = tester.getRect(
+      find
+          .ancestor(of: find.text('Actor 5'), matching: find.byType(Material))
+          .first,
+    );
+    expect(nextCard.left - currentCard.right, closeTo(10, 0.01));
+
+    await gesture.up();
+    await tester.pumpAndSettle();
   });
 }
