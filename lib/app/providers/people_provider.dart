@@ -12,9 +12,9 @@ class PeopleProvider extends ChangeNotifier {
 
   final AppwriteService _appwriteService;
 
-    Future<PeoplePage> fetchPopularPeoplePage({String? cursorAfter, bool actingOnly = false}) async {
+    Future<PeoplePage> fetchPopularPeoplePage({String? cursorAfter, String? department}) async {
         try {
-            final page = await _appwriteService.fetchPopularPeoplePage(cursorAfter: cursorAfter, actingOnly: actingOnly);
+            final page = await _appwriteService.fetchPopularPeoplePage(cursorAfter: cursorAfter, department: department);
             final actors = <Actors>[];
 
             for (final row in page.rows) {

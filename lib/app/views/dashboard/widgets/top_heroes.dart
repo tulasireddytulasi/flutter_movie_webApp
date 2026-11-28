@@ -34,7 +34,7 @@ class _TopHeroesState extends State<TopHeroes> {
     _loadState.value = (loading: true, hasError: false);
     try {
       final result = await context.read<PeopleProvider>().fetchPopularPeoplePage(
-        actingOnly: true,
+        department: 'Acting',
       );
       if (!mounted) return;
       _actors.addAll(result.actors.take(_actorLimit));
