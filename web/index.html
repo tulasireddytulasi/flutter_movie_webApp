@@ -78,6 +78,9 @@
       api_host: 'https://us.i.posthog.com',
       defaults: '2026-08-30',
       autocapture: false,
+      session_recording: {
+        canvasCapture: { maskRegionsFn: () => null },
+      },
     });
   </script>
 </head>
@@ -89,8 +92,8 @@
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {
-      document.getElementById('loading').remove();
-    });
+      document.getElementById('loading')?.remove();
+    }, { once: true });
   </script>
   <script src="flutter_bootstrap.js" async
     onerror="document.getElementById('loading-message').textContent = 'Unable to load the app. Please refresh the page.'"></script>

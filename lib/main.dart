@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -19,7 +21,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppAnalytics.setup();
   AppAnalytics.trackScreens(appRouter);
-  runApp(const MyApp());
+  runApp(
+    kIsWeb
+        ? const PostHogWidget(child: PostHogMaskWidget(child: MyApp()))
+        : const MyApp(),
+  );
 }
 
 class MyApp extends StatelessWidget {
