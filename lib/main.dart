@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:moviewebapp/app/core/analytics/app_analytics.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/providers/actors_info_provider.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
@@ -13,8 +14,11 @@ import 'package:moviewebapp/app/providers/universal_provider.dart';
 import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+Future<void> main() async {
   usePathUrlStrategy();
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppAnalytics.setup();
+  AppAnalytics.trackScreens(appRouter);
   runApp(const MyApp());
 }
 

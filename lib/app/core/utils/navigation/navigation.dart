@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moviewebapp/app/core/analytics/app_analytics.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/providers/movie_info_provider.dart';
 import 'package:moviewebapp/app/providers/navigation_provider.dart';
@@ -85,6 +86,7 @@ class Navigation {
     required BuildContext context,
     required String youTubeVideoKey,
   }) {
+    AppAnalytics.trailerPlayed(youTubeVideoKey);
     if (kIsWeb) {
       Navigator.push(
         context,

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as models;
 import 'package:flutter/widgets.dart';
+import 'package:moviewebapp/app/core/analytics/app_analytics.dart';
 import 'package:moviewebapp/app/core/config/appwrite_config.dart';
 
 class AuthSession extends ChangeNotifier {
@@ -42,7 +43,17 @@ class AuthSession extends ChangeNotifier {
   void _updateState(AsyncSnapshot<models.User?> next, int requestId) {
     // Ignore results from older requests or a provider that is no longer active.
     if (_disposed || requestId != _requestId || next == _state) return;
+    final previousUserId = _state.data?.$id;
     _state = next;
+    // Only a completed, successful check says who is signed in; loading and error states do not.
+    if (next.connectionState == ConnectionState.done && !next.hasError) {
+      final user = next.data;
+      if (user == null) {
+        if (previousUserId != null) AppAnalytics.reset();
+      } else if (user.$id != previousUserId) {
+        AppAnalytics.identify(userId: user.$id, name: user.name);
+      }
+    }
     notifyListeners();
   }
 
