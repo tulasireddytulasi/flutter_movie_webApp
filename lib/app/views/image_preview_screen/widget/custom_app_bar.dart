@@ -1,6 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
-AppBar customAppBar({required BuildContext context, required VoidCallback voidCallback}) {
+AppBar customAppBar({
+  required BuildContext context,
+  required VoidCallback voidCallback,
+  required VoidCallback onDownload,
+}) {
   final textTheme = Theme.of(context).textTheme;
   return AppBar(
     elevation: 1,
@@ -9,9 +14,7 @@ AppBar customAppBar({required BuildContext context, required VoidCallback voidCa
       child: Container(
         padding: const EdgeInsets.all(2),
         margin: const EdgeInsets.all(10),
-        child: const Icon(
-          Icons.arrow_back,
-        ),
+        child: const Icon(Icons.arrow_back),
       ),
     ),
     actions: [
@@ -20,9 +23,7 @@ AppBar customAppBar({required BuildContext context, required VoidCallback voidCa
         child: Container(
           padding: const EdgeInsets.all(2),
           margin: const EdgeInsets.all(10),
-          child: const Icon(
-            Icons.share,
-          ),
+          child: const Icon(Icons.share),
         ),
       ),
       // Popup menu button with vertical dots
@@ -33,24 +34,26 @@ AppBar customAppBar({required BuildContext context, required VoidCallback voidCa
             // Perform some action
           } else if (value == 'Option 2') {
             // Perform some other action
+            onDownload();
           }
         },
         color: Theme.of(context).colorScheme.surfaceContainer,
         elevation: 4,
         itemBuilder: (BuildContext context) {
           return [
-            PopupMenuItem(
-              value: 'Option 1',
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.wallpaper_rounded),
-                  const SizedBox(width: 10),
-                  Text('Set Wallpaper', style: textTheme.titleSmall),
-                ],
+            if (!kIsWeb)
+              PopupMenuItem(
+                value: 'Option 1',
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.wallpaper_rounded),
+                    const SizedBox(width: 10),
+                    Text('Set Wallpaper', style: textTheme.titleSmall),
+                  ],
+                ),
               ),
-            ),
             PopupMenuItem(
               value: 'Option 2',
               child: Row(

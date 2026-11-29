@@ -7,10 +7,20 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:moviewebapp/app/views/share_dialog.dart';
 
 class UniversalProvider extends ChangeNotifier {
-  static String buildShareUrl({required String id, required String name, required bool isMovie}) {
+  static String buildShareUrl({
+    required String id,
+    required String name,
+    required bool isMovie,
+  }) {
     final title = isMovie ? name.toLowerCase() : name;
-    final slug = title.trim().replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
-    return Uri.https('thefridaymovies.com', '/${isMovie ? 'movie' : 'people'}/$id-${slug.isEmpty ? 'details' : slug}').toString();
+    final slug = title
+        .trim()
+        .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return Uri.https(
+      'thefridaymovies.com',
+      '/${isMovie ? 'movie' : 'people'}/$id-${slug.isEmpty ? 'details' : slug}',
+    ).toString();
   }
 
   bool _isShareButtonClicked = false;
@@ -34,11 +44,7 @@ class UniversalProvider extends ChangeNotifier {
     try {
       if (kIsWeb) {
         if (!context.mounted) return false;
-        await ShareDialog.show(
-          context,
-          url: shareUrl,
-          text: descText,
-        );
+        await ShareDialog.show(context, url: shareUrl, text: descText);
         return false;
       }
 

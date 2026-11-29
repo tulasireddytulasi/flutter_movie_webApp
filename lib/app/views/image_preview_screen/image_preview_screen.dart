@@ -1,5 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:moviewebapp/app/core/responses/movie_apis.dart';
+import 'package:moviewebapp/app/core/utils/browser_share.dart'
+    if (dart.library.js_interop) 'package:moviewebapp/app/core/utils/browser_share_web.dart' as browser;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
@@ -34,6 +38,30 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> with SingleTick
   late final PageController _pageController;
   late final AnimationController _animationController;
   late final ValueNotifier<int> _currentIndex;
+
+  bool _isDownloading = false;
+
+  Future<void> _downloadImage() async {
+    if (!kIsWeb || _isDownloading || widget.actorsImages.isEmpty) return;
+    _isDownloading = true;
+    final index = _currentIndex.value;
+    final imagePath = widget.actorsImages[index];
+    try {
+      final bytes = await getImageAPI(imgUrl: imagePath, baseUrl: ApiConstants.movieImageBaseUrlOriginal);
+      if (!mounted) return;
+      if (bytes.isEmpty) throw StateError('Image download was empty');
+      final fileName = Uri.parse(imagePath).pathSegments.last;
+      browser.downloadImage(bytes, fileName);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to download image. Please try again.')),
+        );
+      }
+    } finally {
+      _isDownloading = false;
+    }
+  }
 
   final _viewportKey = GlobalKey();
   final Set<int> _activePointers = {};
@@ -154,6 +182,7 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> with SingleTick
     return Scaffold(
       appBar: customAppBar(
         context: context,
+        onDownload: _downloadImage,
         voidCallback: () async {
           if (widget.actorsImages.isEmpty || widget.actorNames.isEmpty) return;
           final String nameVal = widget.actorNames.length == 1
