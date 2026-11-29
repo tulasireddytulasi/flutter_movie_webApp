@@ -1,10 +1,7 @@
 import 'dart:developer';
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/responses/movie_apis.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 class UniversalProvider extends ChangeNotifier {
@@ -15,28 +12,39 @@ class UniversalProvider extends ChangeNotifier {
   set setShareButtonClicked(bool val) => _isShareButtonClicked = val;
 
   // Share Image with text
-  Future<bool> shareImage({required String baseUrl, required String imgUrl, required String descText}) async {
-    try {
-      if (_isShareButtonClicked) return false;
-      _isShareButtonClicked = true;
+  Future<bool> shareImage({
+    required String baseUrl,
+    required String imgUrl,
+    required String descText,
+    Rect? sharePositionOrigin,
+  }) async {
+    if (_isShareButtonClicked) return false;
+    _isShareButtonClicked = true;
 
-      Uint8List uint8list = await getImageAPI(imgUrl: imgUrl, baseUrl: baseUrl);
-      final temp = await getTemporaryDirectory();
-      final path = "${temp.path}/image.jpg";
-      File(path).writeAsBytesSync(uint8list);
-      final result = await Share.shareXFiles([XFile(path)], text: descText);
-      _isShareButtonClicked = false;
+    try {
+      final bytes = await getImageAPI(imgUrl: imgUrl, baseUrl: baseUrl);
+      if (bytes.isEmpty) return false;
+
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: 'image/jpeg')],
+          fileNameOverrides: ['image.jpg'],
+          text: descText.isEmpty ? null : descText,
+          sharePositionOrigin: sharePositionOrigin,
+          downloadFallbackEnabled: true,
+        ),
+      );
       if (result.status == ShareResultStatus.success) {
         log('Thank you for sharing the picture!');
         return true;
-      } else {
-        return false;
       }
+      return false;
     } catch (e, m) {
-      _isShareButtonClicked = false;
       log('Error shareImage: $e');
       log('Error Stack shareImage: $m');
       return false;
+    } finally {
+      _isShareButtonClicked = false;
     }
   }
 }
