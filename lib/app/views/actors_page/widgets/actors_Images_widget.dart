@@ -30,6 +30,7 @@ class _ActorsImagesState extends State<ActorsImages> {
                       MaterialPageRoute(
                         builder: (context) => ImagePreviewScreen(
                           currentIndex: index,
+                          actorId: actorInfoProvider.actorId,
                           actorNames: [actorInfoProvider.actorName],
                           actorsImages: actorInfoProvider.actorsImages,
                         ),

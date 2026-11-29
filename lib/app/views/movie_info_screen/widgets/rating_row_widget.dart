@@ -51,9 +51,15 @@ class RatingWidget extends StatelessWidget {
                 final UniversalProvider universalProvider = Provider.of<UniversalProvider>(context, listen: false);
 
                 final bool result = await universalProvider.shareImage(
+                  context: context,
                   baseUrl: ApiConstants.movieImageBaseUrlw500,
                   imgUrl: movieInfoProvider.backdropPath,
                   descText: name,
+                  shareUrl: UniversalProvider.buildShareUrl(
+                    id: movieInfoProvider.currentMovieId,
+                    name: movieInfoProvider.movieTitle,
+                    isMovie: true,
+                  ),
                 );
               },
               child: const Icon(

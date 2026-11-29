@@ -269,7 +269,11 @@ Future<YouTubeVideosModel> getMovieVideosAPI({required String movieId}) async {
 
 Future<Uint8List> getImageAPI({required String imgUrl, required String baseUrl}) async {
   try {
-    Response response = await getMethod(url: imgUrl, baseUrl: baseUrl);
+    final uri = Uri.parse(baseUrl + imgUrl);
+    final response = await get(uri);
+    if (response.statusCode != 200) {
+      throw ClientException('Image download failed (${response.statusCode})', uri);
+    }
     return response.bodyBytes;
   } catch (error) {
     rethrow;

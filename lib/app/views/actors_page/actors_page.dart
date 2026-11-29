@@ -74,9 +74,15 @@ class _ActorsPageState extends State<ActorsPage> {
                         Provider.of<UniversalProvider>(context, listen: false);
 
                     await universalProvider.shareImage(
+                      context: context,
                       baseUrl: ApiConstants.movieImageBaseUrlw500,
                       imgUrl: actorsInfoProvider.profilePic,
                       descText: name,
+                      shareUrl: UniversalProvider.buildShareUrl(
+                        id: widget.actorId,
+                        name: actorsInfoProvider.actorName,
+                        isMovie: false,
+                      ),
                     );
                   },
                   child: Container(

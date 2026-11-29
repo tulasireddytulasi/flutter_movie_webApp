@@ -17,11 +17,13 @@ class ImagePreviewScreen extends StatefulWidget {
     required this.actorsImages,
     required this.actorNames,
     required this.currentIndex,
+    required this.actorId,
   });
 
   final List<String> actorsImages;
   final List<String> actorNames;
   final int currentIndex;
+  final String actorId;
 
   @override
   State<ImagePreviewScreen> createState() => _ImagePreviewScreenState();
@@ -159,9 +161,15 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> with SingleTick
               : widget.actorNames[_currentIndex.value];
           final String name = "Actor Name: $nameVal";
           await universalProvider.shareImage(
+            context: context,
             baseUrl: ApiConstants.movieImageBaseUrlw500,
             imgUrl: widget.actorsImages[_currentIndex.value],
             descText: name,
+            shareUrl: UniversalProvider.buildShareUrl(
+              id: widget.actorId,
+              name: nameVal,
+              isMovie: false,
+            ),
           );
         },
       ),
