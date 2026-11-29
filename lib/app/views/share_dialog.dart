@@ -35,40 +35,38 @@ class ShareDialog extends StatefulWidget {
   State<ShareDialog> createState() => _ShareDialogState();
 }
 
+enum _CopyStatus { idle, copying, copied }
+
 class _ShareDialogState extends State<ShareDialog> {
   Timer? _copiedTimer;
-  bool _copied = false;
-  bool _copying = false;
-  String? _error;
+  final _copyStatus = ValueNotifier(_CopyStatus.idle);
+  final _error = ValueNotifier<String?>(null);
 
   @override
   void dispose() {
     _copiedTimer?.cancel();
+    _copyStatus.dispose();
+    _error.dispose();
     super.dispose();
   }
 
   Future<void> _copy() async {
-    if (_copying) return;
-    setState(() {
-      _copying = true;
-      _error = null;
-    });
+    if (_copyStatus.value != _CopyStatus.idle) return;
+    _copyStatus.value = _CopyStatus.copying;
+    _error.value = null;
     try {
       await Clipboard.setData(ClipboardData(text: widget.url));
       if (!mounted) return;
       _copiedTimer?.cancel();
-      setState(() => _copied = true);
+      _copyStatus.value = _CopyStatus.copied;
       _copiedTimer = Timer(const Duration(seconds: 2), () {
-        if (mounted) setState(() => _copied = false);
+        if (mounted) _copyStatus.value = _CopyStatus.idle;
       });
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _error = 'Unable to copy. Select and copy the link manually.',
-        );
+        _error.value = 'Unable to copy. Select and copy the link manually.';
+        _copyStatus.value = _CopyStatus.idle;
       }
-    } finally {
-      if (mounted) setState(() => _copying = false);
     }
   }
 
@@ -77,10 +75,7 @@ class _ShareDialogState extends State<ShareDialog> {
       browser.openShareTab(uri);
     } catch (_) {
       if (mounted) {
-        setState(
-          () =>
-              _error = 'Unable to open sharing. Please copy the link instead.',
-        );
+        _error.value = 'Unable to open sharing. Please copy the link instead.';
       }
     }
   }
@@ -158,22 +153,37 @@ class _ShareDialogState extends State<ShareDialog> {
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: FilledButton.tonalIcon(
-                      onPressed: _copying || _copied ? null : _copy,
-                      icon: Icon(
-                        _copied ? Icons.check : Icons.copy_outlined,
-                        size: 18,
-                      ),
-                      label: Text(_copied ? 'Copied' : 'Copy'),
+                    child: ValueListenableBuilder<_CopyStatus>(
+                      valueListenable: _copyStatus,
+                      builder: (context, status, child) =>
+                          FilledButton.tonalIcon(
+                            onPressed: status == _CopyStatus.idle
+                                ? _copy
+                                : null,
+                            icon: Icon(
+                              status == _CopyStatus.copied
+                                  ? Icons.check
+                                  : Icons.copy_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              status == _CopyStatus.copied ? 'Copied' : 'Copy',
+                            ),
+                          ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: TextStyle(color: colors.error)),
-            ],
+            ValueListenableBuilder<String?>(
+              valueListenable: _error,
+              builder: (context, error, child) => error == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(error, style: TextStyle(color: colors.error)),
+                    ),
+            ),
           ],
         ),
       ),
