@@ -15,7 +15,7 @@ class AppAnalytics {
 
   static String? _lastScreenPath;
 
-  static const bool isEnabled = false;
+  static const bool isEnabled = true;
 
   static Future<void> setup() => _run('setup', () async {
     initializeWebAnalytics();
