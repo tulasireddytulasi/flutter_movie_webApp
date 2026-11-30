@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:go_router/go_router.dart';
+import 'analytics_bootstrap.dart' if (dart.library.js_interop) 'analytics_bootstrap_web.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -14,10 +15,16 @@ class AppAnalytics {
 
   static String? _lastScreenPath;
 
-  static Future<void> setup() => _run('setup', () => Posthog().setup(PostHogConfig(_projectToken)..host = _host));
+  static const bool isEnabled = false;
+
+  static Future<void> setup() => _run('setup', () async {
+    initializeWebAnalytics();
+    await Posthog().setup(PostHogConfig(_projectToken)..host = _host);
+  });
 
   /// Reports a screen view each time the visible route changes, including tab switches and pushed detail pages.
   static void trackScreens(GoRouter router) {
+    if (!isEnabled) return;
     router.routerDelegate.addListener(() => _onRouteChanged(router));
   }
 
@@ -52,6 +59,7 @@ class AppAnalytics {
       _run('capture', () => Posthog().capture(eventName: 'trailer played', properties: {'video_key': videoKey}));
 
   static Future<void> _run(String action, Future<void> Function() call) async {
+    if (!isEnabled) return;
     try {
       await call();
     } catch (error, stackTrace) {

@@ -22,9 +22,7 @@ Future<void> main() async {
   await AppAnalytics.setup();
   AppAnalytics.trackScreens(appRouter);
   runApp(
-    kIsWeb
-        ? const PostHogWidget(child: PostHogMaskWidget(child: MyApp()))
-        : const MyApp(),
+    kIsWeb && AppAnalytics.isEnabled ? const PostHogWidget(child: PostHogMaskWidget(child: MyApp())) : const MyApp(),
   );
 }
 
@@ -38,11 +36,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthSession()),
         ChangeNotifierProvider<PeopleProvider>(create: (_) => PeopleProvider()),
         ChangeNotifierProvider(create: (_) => DashBoardProvider()),
-        ChangeNotifierProvider(
-          create: (context) => MovieInfoProvider(
-            authSession: context.read<AuthSession>(),
-          ),
-        ),
+        ChangeNotifierProvider(create: (context) => MovieInfoProvider(authSession: context.read<AuthSession>())),
         ChangeNotifierProvider(create: (_) => MoviesProvider()),
         ChangeNotifierProvider(create: (_) => ActorsInfoProvider()),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
@@ -64,8 +58,5 @@ class MyApp extends StatelessWidget {
 class MyCustomScrollBehavior extends MaterialScrollBehavior {
   // Override behavior methods and getters like dragDevices
   @override
-  Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-  };
+  Set<PointerDeviceKind> get dragDevices => {PointerDeviceKind.touch, PointerDeviceKind.mouse};
 }
