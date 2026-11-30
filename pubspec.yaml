@@ -38,6 +38,8 @@ dependencies:
   go_router: 18.1.4
   posthog_flutter: ^6.0.0
   web: 1.1.2
+  gal: 3.0.1
+  flutter_local_notifications: 22.3.3
 
 dev_dependencies:
   change_app_package_name: ^1.1.0

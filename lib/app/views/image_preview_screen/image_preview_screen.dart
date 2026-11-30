@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/core/utils/platform_utils.dart';
+import 'package:moviewebapp/app/core/utils/native_image_download.dart';
 import 'package:moviewebapp/app/providers/universal_provider.dart';
 import 'package:moviewebapp/app/views/image_preview_screen/widget/carousel_arrow_button.dart';
 import 'package:moviewebapp/app/views/image_preview_screen/widget/custom_app_bar.dart';
@@ -42,21 +43,30 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> with SingleTick
   bool _isDownloading = false;
 
   Future<void> _downloadImage() async {
-    if (!kIsWeb || _isDownloading || widget.actorsImages.isEmpty) return;
+    if (_isDownloading || widget.actorsImages.isEmpty) return;
     _isDownloading = true;
     final index = _currentIndex.value;
     final imagePath = widget.actorsImages[index];
     try {
-      final bytes = await getImageAPI(imgUrl: imagePath, baseUrl: ApiConstants.movieImageBaseUrlOriginal);
-      if (!mounted) return;
-      if (bytes.isEmpty) throw StateError('Image download was empty');
-      final fileName = Uri.parse(imagePath).pathSegments.last;
-      browser.downloadImage(bytes, fileName);
-    } catch (_) {
-      if (mounted) {
+      if (kIsWeb) {
+        final bytes = await getImageAPI(imgUrl: imagePath, baseUrl: ApiConstants.movieImageBaseUrlOriginal);
+        if (!mounted) return;
+        if (bytes.isEmpty) throw StateError('Image download was empty');
+        final fileName = Uri.parse(imagePath).pathSegments.last;
+        browser.downloadImage(bytes, fileName);
+      } else {
+        await NativeImageDownload.save(imgUrl: imagePath, baseUrl: ApiConstants.movieImageBaseUrlOriginal);
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to download image. Please try again.')),
+          const SnackBar(content: Text('Image saved to your photo library.')),
         );
+      }
+    } catch (error) {
+      if (mounted) {
+        final message = error is ImageDownloadException
+            ? error.message
+            : 'Unable to download image. Please try again.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       _isDownloading = false;
