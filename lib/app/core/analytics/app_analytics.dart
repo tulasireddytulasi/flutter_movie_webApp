@@ -24,6 +24,7 @@ class AppAnalytics {
 
   /// Reports a screen view each time the visible route changes, including tab switches and pushed detail pages.
   static void trackScreens(GoRouter router) {
+    print("App Analytics isEnabled: $isEnabled");
     if (!isEnabled) return;
     router.routerDelegate.addListener(() => _onRouteChanged(router));
   }
