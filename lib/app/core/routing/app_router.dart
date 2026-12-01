@@ -6,6 +6,7 @@ import 'package:moviewebapp/app/views/actors_page/actors_page.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
 import 'package:moviewebapp/app/views/all_movies_screen/movies_list_screen.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_screen.dart';
+import 'package:moviewebapp/app/views/blogs_screen/create_blog_screen.dart';
 import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
@@ -127,6 +128,10 @@ class BlogDetailScreen extends StatelessWidget {
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
+    GoRoute(
+      path: '/blogs/create',
+      builder: (context, state) => const CreateBlogScreen(),
+    ),
     GoRoute(
       path: '/movie/:slug',
       pageBuilder: (context, state) {

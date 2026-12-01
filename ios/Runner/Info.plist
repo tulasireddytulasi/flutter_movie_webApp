@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos to include in your blog articles.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select photos for blog covers and article images.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save downloaded movie and actor images to your photo library.</string>
 	<key>LSRequiresIPhoneOS</key>

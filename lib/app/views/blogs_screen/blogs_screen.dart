@@ -33,6 +33,11 @@ class _BlogsScreenState extends State<BlogsScreen> {
     bool isDesktopOrTablet,
   ) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/blogs/create'),
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Write a story'),
+      ),
       appBar: !isDesktopOrTablet
           ? AppBar(
               title: Text(
