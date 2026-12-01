@@ -34,6 +34,30 @@ class BlogViewScreen extends StatelessWidget {
   final String heading3;
   final String blogSubHeading3;
 
+  Widget _buildPoster(BuildContext context, String assetPath) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.5).clamp(
+            200.0,
+            400.0,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.asset(
+            assetPath,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => const SizedBox(
+              height: 120,
+              child: Center(child: Icon(Icons.broken_image_outlined)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -125,10 +149,7 @@ class BlogViewScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(0),
-                    child: Image.asset(doctorStrange3BlogPoster),
-                  ),
+                  _buildPoster(context, poster1),
                   const SizedBox(height: 20),
                   Text(
                     BlogConstants.doctorStrangeMainContent,
@@ -145,10 +166,7 @@ class BlogViewScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(0),
-                    child: Image.asset(doctorStrange4BlogPoster),
-                  ),
+                  _buildPoster(context, poster2),
                   Container(
                     margin: const EdgeInsets.only(top: 20),
                     child: Text(

@@ -5,7 +5,7 @@ class NetworkImageWithDynamicRatio extends StatefulWidget {
   final String imageUrl;
   final VoidCallback onTap;
 
-  const NetworkImageWithDynamicRatio({Key? key, required this.imageUrl, required this.onTap}) : super(key: key);
+  const NetworkImageWithDynamicRatio({super.key, required this.imageUrl, required this.onTap});
 
   @override
   State<NetworkImageWithDynamicRatio> createState() => NetworkImageWithDynamicRatioState();
