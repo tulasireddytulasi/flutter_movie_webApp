@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moviewebapp/app/core/routing/detail_navigation.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:moviewebapp/app/core/utils/constants/constants.dart';
 
 class BlogViewScreen extends StatelessWidget {
   const BlogViewScreen({
-    Key? key,
-    required this.heading1,
-    required this.blogSubHeading1,
-    required this.heading2,
-    required this.blogSubHeading2,
-    required this.createdDate,
-    required this.blogReadTime,
-    required this.authorName,
-    required this.poster1,
-    required this.poster2,
-    required this.mainContent,
-    required this.heading3,
-    required this.blogSubHeading3,
-  }) : super(key: key);
+    super.key,
+    this.heading1 = BlogConstants.doctorStrange,
+    this.blogSubHeading1 = BlogConstants.doctorStrangeSubTitle,
+    this.heading2 = BlogConstants.doctorStrangeTitle2,
+    this.blogSubHeading2 = BlogConstants.doctorStrangePara1,
+    this.createdDate = 'Nov 21, 2023',
+    this.blogReadTime = '10 Mins read',
+    this.authorName = 'MARVEL',
+    this.poster1 = doctorStrange3BlogPoster,
+    this.poster2 = doctorStrange4BlogPoster,
+    this.mainContent = BlogConstants.doctorStrangeMainContent,
+    this.heading3 = BlogConstants.doctorStrangeSubTitle2,
+    this.blogSubHeading3 = BlogConstants.doctorStrangePara2,
+  });
 
   final String heading1;
   final String heading2;
@@ -43,42 +45,40 @@ class BlogViewScreen extends StatelessWidget {
         ),
         leading: InkWell(
           onTap: () {
-            Navigator.of(context).pop();
+            handleDetailClose(context, fallbackRoute: '/blogs');
           },
           child: Container(
             padding: const EdgeInsets.all(2),
             margin: const EdgeInsets.all(10),
-            child: const Icon(
-              Icons.arrow_back,
-            ),
+            child: const Icon(Icons.arrow_back),
           ),
         ),
         actions: [
+          if (context.canPop())
+            IconButton(
+              tooltip: 'Close blog',
+              onPressed: () =>
+                  handleDetailClose(context, fallbackRoute: '/blogs'),
+              icon: const Icon(Icons.close),
+            ),
           InkWell(
             onTap: () {},
             child: Container(
               padding: const EdgeInsets.all(2),
               margin: const EdgeInsets.only(top: 10, bottom: 10, right: 2),
-              child: const Icon(
-                Icons.heart_broken,
-              ),
+              child: const Icon(Icons.heart_broken),
             ),
           ),
           Container(
             alignment: Alignment.center,
-            child: Text(
-              "1.2K",
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text("1.2K", style: Theme.of(context).textTheme.bodySmall),
           ),
           InkWell(
             onTap: () {},
             child: Container(
               padding: const EdgeInsets.all(2),
               margin: const EdgeInsets.all(10),
-              child: const Icon(
-                Icons.share,
-              ),
+              child: const Icon(Icons.share),
             ),
           ),
         ],
@@ -99,16 +99,12 @@ class BlogViewScreen extends StatelessWidget {
                   RichText(
                     text: TextSpan(
                       children: [
-                        const TextSpan(
-                          text: "Nov 21, 2023",
-                        ),
+                        const TextSpan(text: "Nov 21, 2023"),
                         TextSpan(
                           text: "  .  ",
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        const TextSpan(
-                          text: "10 Mins read",
-                        ),
+                        const TextSpan(text: "10 Mins read"),
                       ],
                       style: Theme.of(context).textTheme.bodySmall,
                     ),

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:moviewebapp/app/core/routing/detail_navigation.dart';
+import 'package:moviewebapp/app/views/blogs_screen/blogs_view_screen.dart';
 import 'package:moviewebapp/app/views/actors_page/actors_page.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
 import 'package:moviewebapp/app/views/all_movies_screen/movies_list_screen.dart';
@@ -97,34 +97,6 @@ class SearchScreen extends StatelessWidget {
   }
 }
 
-class BlogDetailScreen extends StatelessWidget {
-  const BlogDetailScreen({super.key, required this.blogId});
-
-  final String blogId;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => handleDetailClose(context, fallbackRoute: '/blogs'),
-        ),
-        title: const Text('Blog'),
-        actions: [
-          if (context.canPop())
-            IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () =>
-                  handleDetailClose(context, fallbackRoute: '/blogs'),
-            ),
-        ],
-      ),
-      body: Center(child: Text('Blog $blogId')),
-    );
-  }
-}
-
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
@@ -189,8 +161,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/blog/:slug',
       pageBuilder: (context, state) {
-        final blogId = extractRowId(state.pathParameters['slug']!);
-        final child = BlogDetailScreen(blogId: blogId);
+        const child = BlogViewScreen();
         final extra = state.extra;
         final presentation = extra is Map
             ? extra[detailPresentationExtra]?.toString()
