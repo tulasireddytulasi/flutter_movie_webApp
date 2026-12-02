@@ -7,14 +7,39 @@
   <meta name="description" content="Forget everything you know about Raccoon City. One leaked production detail from the new Resident Evil reboot changes the entire timeline—and fans are losing their minds.">
   <style>
     :root {
+      /* Dark Theme (Default) */
       --bg-primary: #0b0c10;
       --bg-secondary: #14161d;
       --bg-callout: #1a1216;
+      --bg-figure: #0d0f14;
+      --bg-cta: linear-gradient(135deg, #161923 0%, #1f1318 100%);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
+      --text-heading: #ffffff;
       --accent-red: #e11d48;
       --accent-glow: rgba(225, 29, 72, 0.25);
       --border-subtle: #262936;
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.6);
+      --btn-bg: #1e212b;
+      --btn-hover: #292d3b;
+    }
+
+    [data-theme="light"] {
+      /* Light Theme */
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-callout: #fff1f2;
+      --bg-figure: #f8fafc;
+      --bg-cta: linear-gradient(135deg, #f8fafc 0%, #ffe4e6 100%);
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-heading: #0f172a;
+      --accent-red: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.12);
+      --border-subtle: #e2e8f0;
+      --shadow-card: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --btn-bg: #f1f5f9;
+      --btn-hover: #e2e8f0;
     }
 
     * {
@@ -31,6 +56,7 @@
       font-size: 18px;
       padding: 2rem 1rem;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .article-container {
@@ -40,12 +66,21 @@
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     header.article-header {
       padding: 3rem 2.5rem 2rem;
       border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
     }
 
     .category-badge {
@@ -58,7 +93,30 @@
       letter-spacing: 1.5px;
       padding: 0.35rem 0.75rem;
       border-radius: 4px;
-      margin-bottom: 1rem;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--btn-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--accent-red);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.97);
     }
 
     h1 {
@@ -67,7 +125,7 @@
       font-weight: 900;
       letter-spacing: -0.02em;
       margin-bottom: 1rem;
-      color: #ffffff;
+      color: var(--text-heading);
     }
 
     .subtitle {
@@ -102,7 +160,7 @@
     h2 {
       font-size: 1.65rem;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text-heading);
       margin: 2.75rem 0 1rem;
       line-height: 1.3;
       border-left: 4px solid var(--accent-red);
@@ -112,12 +170,12 @@
     h3 {
       font-size: 1.25rem;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--text-heading);
       margin: 2rem 0 0.75rem;
     }
 
     strong {
-      color: #ffffff;
+      color: var(--text-heading);
       font-weight: 700;
     }
 
@@ -136,7 +194,7 @@
 
     figure {
       margin: 2.25rem 0;
-      background: #0d0f14;
+      background: var(--bg-figure);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
       overflow: hidden;
@@ -161,7 +219,7 @@
 
     .theory-callout {
       background: var(--bg-callout);
-      border: 1px solid rgba(225, 29, 72, 0.4);
+      border: 1px solid rgba(225, 29, 72, 0.35);
       border-left: 5px solid var(--accent-red);
       border-radius: 8px;
       padding: 1.5rem;
@@ -184,7 +242,7 @@
     }
 
     .cta-box {
-      background: linear-gradient(135deg, #161923 0%, #1f1318 100%);
+      background: var(--bg-cta);
       border: 1px solid var(--accent-red);
       border-radius: 10px;
       padding: 2rem;
@@ -194,7 +252,7 @@
 
     .cta-box h3 {
       margin-top: 0;
-      color: #ffffff;
+      color: var(--text-heading);
       font-size: 1.4rem;
     }
 
@@ -210,96 +268,132 @@
 </head>
 <body>
 
-  <article class="article-container">
-    <header class="article-header">
+<article class="article-container">
+  <header class="article-header">
+    <div class="header-top-row">
       <span class="category-badge">Horror &bull; Deep Dive</span>
-      <h1>The New Resident Evil Reboot Has a Terrifying Secret Nobody Caught</h1>
-      <p class="subtitle">For twenty years, Hollywood got Capcom’s survival-horror masterpiece wrong. One leaked detail about the upcoming reboot proves they’re finally playing a completely different—and much deadlier—game.</p>
-      <div class="meta-bar">
-        <span>By <strong>The Friday Movies Editorial</strong></span>
-        <span>&bull;</span>
-        <span>6 Min Read</span>
-        <span>&bull;</span>
-        <span>Updated for 2026</span>
-      </div>
-    </header>
+      <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle color theme">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label">Light Mode</span>
+      </button>
+    </div>
+    <h1>The New Resident Evil Reboot Has a Terrifying Secret Nobody Caught</h1>
+    <p class="subtitle">For twenty years, Hollywood got Capcom’s survival-horror masterpiece wrong. One leaked detail about the upcoming reboot proves they’re finally playing a completely different—and much deadlier—game.</p>
+    <div class="meta-bar">
+      <span>By <strong>The Friday Movies Editorial</strong></span>
+      <span>&bull;</span>
+      <span>6 Min Read</span>
+      <span>&bull;</span>
+      <span>Updated for 2026</span>
+    </div>
+  </header>
 
-    <div class="article-body">
-      <section>
-        <p><strong>Three seconds of leaked set audio.</strong> That’s all it took to send the <em>Resident Evil</em> fanbase into absolute meltdown last week.</p>
+  <div class="article-body">
+    <section>
+      <p><strong>Three seconds of leaked set audio.</strong> That’s all it took to send the <em>Resident Evil</em> fanbase into absolute meltdown last week.</p>
 
-        <p>No explosions. No slow-motion dual-wielding backflips. No generic lab coat monologue explaining the T-Virus. Just the heavy, rhythmic creak of a wooden floorboard, the distant chime of an antique grandfather clock, and a single, unmistakable sound that made veteran gamers go cold: <strong>the dry, rasping rattle of a Crimson Head waking up in the dark.</strong></p>
+      <p>No explosions. No slow-motion dual-wielding backflips. No generic lab coat monologue explaining the T-Virus. Just the heavy, rhythmic creak of a wooden floorboard, the distant chime of an antique grandfather clock, and a single, unmistakable sound that made veteran gamers go cold: <strong>the dry, rasping rattle of a Crimson Head waking up in the dark.</strong></p>
 
-        <p>If you’ve been burned by live-action adaptations before, nobody blames you for keeping your guard up. Between Milla Jovovich’s sci-fi action spectacle and 2021’s rushed <em>Welcome to Raccoon City</em>, studios have spent two decades treating Capcom’s crown jewel like a loud zombie shooting gallery. <strong>But if the whispers coming out of pre-production are true, the upcoming reboot isn’t an action movie at all—and it isn’t even starting where you think it is.</strong></p>
-      </section>
+      <p>If you’ve been burned by live-action adaptations before, nobody blames you for keeping your guard up. Between Milla Jovovich’s sci-fi action spectacle and 2021’s rushed <em>Welcome to Raccoon City</em>, studios have spent two decades treating Capcom’s crown jewel like a loud zombie shooting gallery. <strong>But if the whispers coming out of pre-production are true, the upcoming reboot isn’t an action movie at all—and it isn’t even starting where you think it is.</strong></p>
+    </section>
 
-      <figure>
-        <!-- Image Prompt: Cinematic, ultra-realistic wide shot of a decaying Victorian gothic mansion interior at night, dim moonlight filtering through shattered stained glass windows onto dusty checkered marble floors, subtle crimson biohazard shadows in the corner, 35mm film grain, shot on ARRI Alexa, moody horror atmosphere --ar 16:9 -->
-        <img src="https://images.unsplash.com/photo-1509635214689-98ef31ec7e82?auto=format&fit=crop&w=1200&q=80" alt="Shadowy exterior of a decaying Victorian gothic castle illuminated by cold atmospheric light">
-        <figcaption>Forget neon-lit underground labs—early visual leaks point toward claustrophobic, gothic dread.</figcaption>
-        </figure>
+    <figure>
+      <!-- Image Prompt: Cinematic, ultra-realistic wide shot of a decaying Victorian gothic mansion interior at night, dim moonlight filtering through shattered stained glass windows onto dusty checkered marble floors, subtle crimson biohazard shadows in the corner, 35mm film grain, shot on ARRI Alexa, moody horror atmosphere --ar 16:9 -->
+      <img src="https://images.unsplash.com/photo-1509635214689-98ef31ec7e82?auto=format&fit=crop&w=1200&q=80" alt="Shadowy exterior of a decaying Victorian gothic castle illuminated by cold atmospheric light">
+      <figcaption>Forget neon-lit underground labs—early visual leaks point toward claustrophobic, gothic dread.</figcaption>
+    </figure>
 
-      <section>
-        <h2>The "Zero-Hour" Twist That Changes Everything</h2>
+    <section>
+      <h2>The "Zero-Hour" Twist That Changes Everything</h2>
 
-        <p>Here is the mistake every previous adaptation made: they tried to cram too much lore into ninety minutes. They wanted Jill Valentine, Leon Kennedy, Claire Redfield, Albert Wesker, and the Umbrella Corporation all sharing screen time before the second act even started.</p>
+      <p>Here is the mistake every previous adaptation made: they tried to cram too much lore into ninety minutes. They wanted Jill Valentine, Leon Kennedy, Claire Redfield, Albert Wesker, and the Umbrella Corporation all sharing screen time before the second act even started.</p>
 
-        <p>According to insiders close to the new production, the reboot is ripping that playbook to shreds. Instead of a sprawling city-wide outbreak, the story is rumored to be locked inside a <strong>single, claustrophobic location over the course of one night</strong>—operating almost in real time.</p>
+      <p>According to insiders close to the new production, the reboot is ripping that playbook to shreds. Instead of a sprawling city-wide outbreak, the story is rumored to be locked inside a <strong>single, claustrophobic location over the course of one night</strong>—operating almost in real time.</p>
 
-        <p>Wait a second. If the cameras never leave the Arklay Mountains, who is actually leading the cast? That’s where things get weird.</p>
+      <p>Wait a second. If the cameras never leave the Arklay Mountains, who is actually leading the cast? That’s where things get weird.</p>
 
-        <ul>
-          <li><strong>No S.T.A.R.S. Alpha Team (At First):</strong> Rumors suggest the first forty minutes don’t follow trained tactical officers at all—they follow a civilian courier or a missing Bravo Team medic stranded hours before the main squad arrives.</li>
-          <li><strong>Resource Scarcity as a Plot Mechanic:</strong> Instead of endless ammo clips, leaked prop lists emphasize single-use ink ribbons, antique keys, and rusted shotgun shells.</li>
-          <li><strong>Practical Creature Effects:</strong> The studio has reportedly hired legacy prosthetics artists to build a full-scale, animatronic hunter rather than relying on weightless CGI.</li>
-        </ul>
+      <ul>
+        <li><strong>No S.T.A.R.S. Alpha Team (At First):</strong> Rumors suggest the first forty minutes don’t follow trained tactical officers at all—they follow a civilian courier or a missing Bravo Team medic stranded hours before the main squad arrives.</li>
+        <li><strong>Resource Scarcity as a Plot Mechanic:</strong> Instead of endless ammo clips, leaked prop lists emphasize single-use ink ribbons, antique keys, and rusted shotgun shells.</li>
+        <li><strong>Practical Creature Effects:</strong> The studio has reportedly hired legacy prosthetics artists to build a full-scale, animatronic hunter rather than relying on weightless CGI.</li>
+      </ul>
 
-        <p>Think about what that means for the pacing. If the audience is trapped with an under-equipped survivor before the elite squad even lands their helicopter, <strong>every unlocked door becomes a death sentence.</strong> And that’s before you factor in the symbol spotted on one of the leaked crew jackets.</p>
-      </section>
+      <p>Think about what that means for the pacing. If the audience is trapped with an under-equipped survivor before the elite squad even lands their helicopter, <strong>every unlocked door becomes a death sentence.</strong> And that’s before you factor in the symbol spotted on one of the leaked crew jackets.</p>
+    </section>
 
-      <div class="theory-callout">
-        <span class="theory-callout-title">Viral Fan Theory: The "Lisa Trevor" Connection</span>
-        <p>Eagle-eyed Redditors zoomed in on a blurred call-sheet photo last month and noticed a recurring prop code: <strong>"PROJECT-LT."</strong> If the reboot centers on George Trevor’s doomed family and the tragic, unkillable experiment chained beneath the Spencer Mansion, this won’t just be a zombie movie—it will be pure psychological body horror.</p>
-      </div>
+    <div class="theory-callout">
+      <span class="theory-callout-title">Viral Fan Theory: The "Lisa Trevor" Connection</span>
+      <p>Eagle-eyed Redditors zoomed in on a blurred call-sheet photo last month and noticed a recurring prop code: <strong>"PROJECT-LT."</strong> If the reboot centers on George Trevor’s doomed family and the tragic, unkillable experiment chained beneath the Spencer Mansion, this won’t just be a zombie movie—it will be pure psychological body horror.</p>
+    </div>
 
-      <section>
-        <h2>The Hidden Easter Egg Hiding in Plain Sight</h2>
+    <section>
+      <h2>The Hidden Easter Egg Hiding in Plain Sight</h2>
 
-        <p>If you want proof that the filmmakers actually played the 2002 GameCube remake—widely considered the gold standard of survival horror—look closely at the working title registered under the studio’s shell company: <strong>"Project Midnight."</strong></p>
+      <p>If you want proof that the filmmakers actually played the 2002 GameCube remake—widely considered the gold standard of survival horror—look closely at the working title registered under the studio’s shell company: <strong>"Project Midnight."</strong></p>
 
-        <p>On the surface, it sounds like a generic placeholder. To hardcore fans, it’s a massive giveaway.</p>
+      <p>On the surface, it sounds like a generic placeholder. To hardcore fans, it’s a massive giveaway.</p>
 
-        <h3>Why "Project Midnight" Matters</h3>
-        <p>In the original lore, the fateful radio transmission from Bravo Team’s downed helicopter cuts out just before midnight on July 24, 1998. By anchoring the film’s title to that exact timestamp, the creators are signaling a razor-sharp focus on the <strong>very first night of the outbreak</strong>—when nobody knew what a B.O.W. (Bio-Organic Weapon) was, and the Umbrella Corporation was still desperately trying to cover its tracks from the inside.</p>
+      <h3>Why "Project Midnight" Matters</h3>
+      <p>In the original lore, the fateful radio transmission from Bravo Team’s downed helicopter cuts out just before midnight on July 24, 1998. By anchoring the film’s title to that exact timestamp, the creators are signaling a razor-sharp focus on the <strong>very first night of the outbreak</strong>—when nobody knew what a B.O.W. (Bio-Organic Weapon) was, and the Umbrella Corporation was still desperately trying to cover its tracks from the inside.</p>
 
-        <p>Even better? Insider chatter suggests Albert Wesker won’t be wearing his signature matrix sunglasses or spitting one-liners. Instead, he’s being written as a paranoid, tight-lipped team captain whose calm demeanor slowly fractures as his own mercenaries start disappearing one by one.</p>
+      <p>Even better? Insider chatter suggests Albert Wesker won’t be wearing his signature matrix sunglasses or spitting one-liners. Instead, he’s being written as a paranoid, tight-lipped team captain whose calm demeanor slowly fractures as his own mercenaries start disappearing one by one.</p>
 
-        <p><strong>There’s just one problem with keeping Wesker’s betrayal a secret:</strong> if you’re trapped in a mansion with a traitor, how do you survive when the monsters outside the door aren’t the deadliest thing in the room?</p>
-      </section>
+      <p><strong>There’s just one problem with keeping Wesker’s betrayal a secret:</strong> if you’re trapped in a mansion with a traitor, how do you survive when the monsters outside the door aren’t the deadliest thing in the room?</p>
+    </section>
 
-      <figure>
-        <!-- Image Prompt: Close-up cinematic shot of a rain-soaked tactical flashlight beam cutting through thick midnight fog in a dark pine forest, revealing faint bloody footprints on wet mud, eerie green and crimson color grading, suspenseful survival horror movie still --ar 16:9 -->
+    <figure>
+      <!-- Image Prompt: Close-up cinematic shot of a rain-soaked tactical flashlight beam cutting through thick midnight fog in a dark pine forest, revealing faint bloody footprints on wet mud, eerie green and crimson color grading, suspenseful survival horror movie still --ar 16:9 -->
       <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80" alt="Thick midnight fog rolling through dark mountain woods">
       <figcaption>In the Arklay Mountains, running out of bullets is only your second-biggest problem.</figcaption>
-      </figure>
+    </figure>
 
-      <section>
-        <h2>Why This Reboot Could Finally Break the Video Game Curse</h2>
+    <section>
+      <h2>Why This Reboot Could Finally Break the Video Game Curse</h2>
 
-        <p>We’re living in a golden era of game adaptations—<em>The Last of Us</em> and <em>Fallout</em> proved that audiences don’t want watered-down versions of their favorite worlds. They want the exact atmosphere that made them lose sleep holding a controller at 2:00 AM.</p>
+      <p>We’re living in a golden era of game adaptations—<em>The Last of Us</em> and <em>Fallout</em> proved that audiences don’t want watered-down versions of their favorite worlds. They want the exact atmosphere that made them lose sleep holding a controller at 2:00 AM.</p>
 
-        <p><em>Resident Evil</em> was never meant to be an adrenaline rush. It was designed to be an anxiety attack. It’s about hearing footsteps on the floor above you when you’re supposed to be alone. It’s about staring at a half-empty magazine and deciding whether to fight or run.</p>
+      <p><em>Resident Evil</em> was never meant to be an adrenaline rush. It was designed to be an anxiety attack. It’s about hearing footsteps on the floor above you when you’re supposed to be alone. It’s about staring at a half-empty magazine and deciding whether to fight or run.</p>
 
-        <p>If the new reboot truly commits to slow-burn dread, practical monsters, and the tragic mysteries buried beneath the Spencer Mansion, Hollywood might finally deliver the nightmare fans have waited nearly thirty years to see on the big screen.</p>
-      </section>
+      <p>If the new reboot truly commits to slow-burn dread, practical monsters, and the tragic mysteries buried beneath the Spencer Mansion, Hollywood might finally deliver the nightmare fans have waited nearly thirty years to see on the big screen.</p>
+    </section>
 
-      <aside class="cta-box">
-        <h3>Your Turn: What Needs to Happen in Raccoon City?</h3>
-        <p>If you were handed the director’s chair for this reboot, <strong>which iconic scene or monster from the games is an absolute must-have—and which character should the story revolve around?</strong></p>
-        <p style="margin-bottom: 0;">Drop your wildest fan theories in the comments below. The best takes will be featured in our next Friday Movies breakdown!</p>
-      </aside>
-    </div>
-  </article>
+    <aside class="cta-box">
+      <h3>Your Turn: What Needs to Happen in Raccoon City?</h3>
+      <p>If you were handed the director’s chair for this reboot, <strong>which iconic scene or monster from the games is an absolute must-have—and which character should the story revolve around?</strong></p>
+      <p style="margin-bottom: 0;">Drop your wildest fan theories in the comments below. The best takes will be featured in our next Friday Movies breakdown!</p>
+    </aside>
+  </div>
+</article>
+
+<script>
+  const toggleBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+  const themeLabel = document.getElementById('theme-label');
+  const root = document.documentElement;
+
+  function applyTheme(theme) {
+    if (theme === 'light') {
+      root.setAttribute('data-theme', 'light');
+      themeIcon.textContent = '🌙';
+      themeLabel.textContent = 'Dark Mode';
+    } else {
+      root.removeAttribute('data-theme');
+      themeIcon.textContent = '☀️';
+      themeLabel.textContent = 'Light Mode';
+    }
+  }
+
+  // Load saved theme preference
+  const savedTheme = localStorage.getItem('tfm-blog-theme') || 'dark';
+  applyTheme(savedTheme);
+
+  toggleBtn.addEventListener('click', () => {
+    const isLight = root.getAttribute('data-theme') === 'light';
+    const nextTheme = isLight ? 'dark' : 'light';
+    applyTheme(nextTheme);
+    localStorage.setItem('tfm-blog-theme', nextTheme);
+  });
+</script>
 
 </body>
 </html>
