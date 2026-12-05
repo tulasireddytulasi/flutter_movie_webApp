@@ -80,6 +80,14 @@ class _DashboardState extends State<Dashboard> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/manage-dashboard'),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Manage dashboard'),
+                ),
+              ),
               const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),

@@ -7,4 +7,6 @@ class AppwriteConfig {
   static const peopleTableId = 'people';
   static const movieCastTableId = 'movie_cast';
   static const likesTableId = 'likes';
+  static const featuredMoviesTableId = 'featured_movies';
+  static const featuredPeopleTableId = 'featured_people';
 }
