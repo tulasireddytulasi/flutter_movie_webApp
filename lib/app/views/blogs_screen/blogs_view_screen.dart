@@ -34,24 +34,18 @@ class BlogViewScreen extends StatelessWidget {
   final String heading3;
   final String blogSubHeading3;
 
-  Widget _buildPoster(BuildContext context, String assetPath) {
-    return Center(
+  Widget _buildPoster(BuildContext context, String assetPath, {Alignment alignment = Alignment.center}) {
+    return Align(
+      alignment: alignment,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: (MediaQuery.sizeOf(context).height * 0.5).clamp(
-            200.0,
-            400.0,
-          ),
-        ),
+        constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height * 0.5).clamp(200.0, 400.0)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: Image.asset(
             assetPath,
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const SizedBox(
-              height: 120,
-              child: Center(child: Icon(Icons.broken_image_outlined)),
-            ),
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox(height: 120, child: Center(child: Icon(Icons.broken_image_outlined))),
           ),
         ),
       ),
@@ -63,10 +57,7 @@ class BlogViewScreen extends StatelessWidget {
     final double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          "Blog",
-          style: Theme.of(context).appBarTheme.titleTextStyle,
-        ),
+        title: Text("Blog", style: Theme.of(context).appBarTheme.titleTextStyle),
         leading: InkWell(
           onTap: () {
             handleDetailClose(context, fallbackRoute: '/blogs');
@@ -81,8 +72,7 @@ class BlogViewScreen extends StatelessWidget {
           if (context.canPop())
             IconButton(
               tooltip: 'Close blog',
-              onPressed: () =>
-                  handleDetailClose(context, fallbackRoute: '/blogs'),
+              onPressed: () => handleDetailClose(context, fallbackRoute: '/blogs'),
               icon: const Icon(Icons.close),
             ),
           InkWell(
@@ -124,62 +114,35 @@ class BlogViewScreen extends StatelessWidget {
                     text: TextSpan(
                       children: [
                         const TextSpan(text: "Nov 21, 2023"),
-                        TextSpan(
-                          text: "  .  ",
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        TextSpan(text: "  .  ", style: Theme.of(context).textTheme.bodySmall),
                         const TextSpan(text: "10 Mins read"),
                       ],
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text(
-                    BlogConstants.doctorStrange,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                  Text(BlogConstants.doctorStrange, style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 20),
-                  Text(
-                    BlogConstants.doctorStrangeSubTitle,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text(BlogConstants.doctorStrangeSubTitle, style: Theme.of(context).textTheme.bodySmall),
                   const SizedBox(height: 20),
-                  Text(
-                    "BY MARVEL",
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
+                  Text("BY MARVEL", style: Theme.of(context).textTheme.labelLarge),
                   const SizedBox(height: 20),
-                  _buildPoster(context, poster1),
+                  _buildPoster(context, poster1, alignment: Alignment.centerLeft),
                   const SizedBox(height: 20),
-                  Text(
-                    BlogConstants.doctorStrangeMainContent,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  Text(BlogConstants.doctorStrangeMainContent, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 20),
-                  Text(
-                    BlogConstants.doctorStrangeTitle2,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                  Text(BlogConstants.doctorStrangeTitle2, style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 20),
-                  Text(
-                    BlogConstants.doctorStrangePara1,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  Text(BlogConstants.doctorStrangePara1, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 20),
                   _buildPoster(context, poster2),
                   Container(
                     margin: const EdgeInsets.only(top: 20),
-                    child: Text(
-                      BlogConstants.doctorStrangeSubTitle2,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+                    child: Text(BlogConstants.doctorStrangeSubTitle2, style: Theme.of(context).textTheme.titleLarge),
                   ),
                   Container(
                     margin: const EdgeInsets.only(top: 20),
-                    child: Text(
-                      BlogConstants.doctorStrangePara2,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
+                    child: Text(BlogConstants.doctorStrangePara2, style: Theme.of(context).textTheme.bodyMedium),
                   ),
                   const SizedBox(height: 100),
                 ],
