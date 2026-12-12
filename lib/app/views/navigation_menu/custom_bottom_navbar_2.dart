@@ -9,14 +9,14 @@ class CustomBottomNavigationBar extends StatefulWidget {
   final Future<bool> Function(int)? canChange;
 
   const CustomBottomNavigationBar({
-    Key? key,
+    super.key,
     this.defaultSelectedIndex = 0,
     required this.onChange,
     required this.titles,
     required this.imgUrls,
     this.icons = const <IconData?>[],
     this.canChange,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomBottomNavigationBar> createState() => _CustomBottomNavigationBarState();

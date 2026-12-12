@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
@@ -14,7 +15,7 @@ import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:provider/provider.dart';
 
 class NavigationMenu extends StatefulWidget {
-  const NavigationMenu({Key? key, this.navigationShell}) : super(key: key);
+  const NavigationMenu({super.key, this.navigationShell});
   final StatefulNavigationShell? navigationShell;
 
   @override
@@ -102,7 +103,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
               ),
             ],
           ),
-          bottomNavigationBar: (screenWidth <= 750)
+          bottomNavigationBar: !kIsWeb
               ? CustomBottomNavigationBar(
                   defaultSelectedIndex: 0,
                   canChange: _canChangeScreen,
