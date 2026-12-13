@@ -58,12 +58,13 @@ class _NavigationMenuState extends State<NavigationMenu> {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
+    final bool isDesktop = screenWidth >= 750 && !kIsWeb;
     final int currentIndex = widget.navigationShell?.currentIndex ?? _currentScreenNo.value;
 
     return Consumer<DashBoardProvider>(
       builder: (context, dashBoardProvider, child) {
         return Scaffold(
-          appBar: screenWidth >= 750
+          appBar: isDesktop
               ? PreferredSize(
                   preferredSize: const Size.fromHeight(60.0),
                   child: MovieAppBar(
@@ -105,7 +106,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
               ),
             ],
           ),
-          bottomNavigationBar: !kIsWeb
+          bottomNavigationBar: !isDesktop
               ? CustomBottomNavigationBar(
                   defaultSelectedIndex: 0,
                   canChange: _canChangeScreen,
