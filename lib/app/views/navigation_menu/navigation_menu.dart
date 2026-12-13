@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,12 +12,11 @@ import 'package:moviewebapp/app/views/navigation_menu/custom_bottom_navbar_2.dar
 import 'package:moviewebapp/app/views/navigation_menu/movie_app_bar.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
-
-// import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
 import 'package:provider/provider.dart';
 
 class NavigationMenu extends StatefulWidget {
   const NavigationMenu({super.key, this.navigationShell});
+
   final StatefulNavigationShell? navigationShell;
 
   @override
@@ -25,27 +26,9 @@ class NavigationMenu extends StatefulWidget {
 class _NavigationMenuState extends State<NavigationMenu> {
   late ValueNotifier<int> _currentScreenNo;
   final List<String> appBarTitles = ["Home", "Movies", "People", "Blogs"];
-  final List<String> bottomBarTitles = [
-    "Dashboard",
-    "Movies",
-    "People",
-    "Blogs",
-    "Search",
-  ];
-  final List<String> iconAssetPaths = [
-    homeIcon,
-    videoIcon,
-    tvIcon,
-    blogIcon,
-    userIcon,
-  ];
-  final List<IconData?> navigationIcons = [
-    null,
-    null,
-    null,
-    null,
-    Icons.search,
-  ];
+  final List<String> bottomBarTitles = ["Dashboard", "Movies", "People", "Blogs", "Search"];
+  final List<String> iconAssetPaths = [homeIcon, videoIcon, tvIcon, blogIcon, userIcon];
+  final List<IconData?> navigationIcons = [null, null, null, null, Icons.search];
 
   @override
   void initState() {
@@ -58,70 +41,71 @@ class _NavigationMenuState extends State<NavigationMenu> {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    final bool isDesktop = screenWidth >= 750 && !kIsWeb;
+    final bool isMobileOS = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    final bool useTopNavigation = !isMobileOS && screenWidth >= 750;
     final int currentIndex = widget.navigationShell?.currentIndex ?? _currentScreenNo.value;
 
     return Consumer<DashBoardProvider>(
       builder: (context, dashBoardProvider, child) {
-        return Scaffold(
-          appBar: isDesktop
-              ? PreferredSize(
-                  preferredSize: const Size.fromHeight(60.0),
-                  child: MovieAppBar(
-                    selectedIndex: currentIndex,
-                    searchIndex: 4,
-                    canChange: _canChangeScreen,
-                    backGroundColor:
-                        Theme.of(context).appBarTheme.backgroundColor ??
-                        Theme.of(context).colorScheme.surface,
-                    onChange: (value) =>
-                        widget.navigationShell?.goBranch(value),
-                    onSearch: () => context.go('/search'),
-                    titles: appBarTitles,
-                  ),
-                )
-              : null,
-          // extendBodyBehindAppBar: true,
-          body: Stack(
-            children: [
-              ValueListenableBuilder<int>(
-                valueListenable: _currentScreenNo,
-                builder: (context, hasConsent, child) {
-                  return widget.navigationShell ??
-                      IndexedStack(
-                        index: _currentScreenNo.value,
-                        children: const [
-                          Dashboard(),
-                          MovieListScreen(
-                            withOriginalLanguage: "en",
-                            movieType: "popular",
-                            withGenres: "",
-                            screenTitle: "Popular Movies",
-                          ),
-                          PeopleScreen(),
-                          BlogsScreen(),
-                        ],
-                      );
-                },
-              ),
-            ],
-          ),
-          bottomNavigationBar: !isDesktop
-              ? CustomBottomNavigationBar(
-                  defaultSelectedIndex: 0,
-                  canChange: _canChangeScreen,
-                  onChange: (value) {
-                    if (widget.navigationShell != null) {
-                      widget.navigationShell!.goBranch(value);
-                    } else {
-                      _currentScreenNo.value = value;
-                    }
+        return SafeArea(
+          child: Scaffold(
+            appBar: useTopNavigation
+                ? PreferredSize(
+                    preferredSize: const Size.fromHeight(60.0),
+                    child: MovieAppBar(
+                      selectedIndex: currentIndex,
+                      searchIndex: 4,
+                      canChange: _canChangeScreen,
+                      backGroundColor:
+                          Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).colorScheme.surface,
+                      onChange: (value) => widget.navigationShell?.goBranch(value),
+                      onSearch: () => context.go('/search'),
+                      titles: appBarTitles,
+                    ),
+                  )
+                : null,
+            // extendBodyBehindAppBar: true,
+            body: Stack(
+              children: [
+                ValueListenableBuilder<int>(
+                  valueListenable: _currentScreenNo,
+                  builder: (context, hasConsent, child) {
+                    return widget.navigationShell ??
+                        IndexedStack(
+                          index: _currentScreenNo.value,
+                          children: const [
+                            Dashboard(),
+                            MovieListScreen(
+                              withOriginalLanguage: "en",
+                              movieType: "popular",
+                              withGenres: "",
+                              screenTitle: "Popular Movies",
+                            ),
+                            PeopleScreen(),
+                            BlogsScreen(),
+                          ],
+                        );
                   },
-                  titles: bottomBarTitles,
-                  imgUrls: iconAssetPaths,
-                  icons: navigationIcons,
-                )
-              : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+            bottomNavigationBar: !useTopNavigation
+                ? CustomBottomNavigationBar(
+                    defaultSelectedIndex: 0,
+                    canChange: _canChangeScreen,
+                    onChange: (value) {
+                      if (widget.navigationShell != null) {
+                        widget.navigationShell!.goBranch(value);
+                      } else {
+                        _currentScreenNo.value = value;
+                      }
+                    },
+                    titles: bottomBarTitles,
+                    imgUrls: iconAssetPaths,
+                    icons: navigationIcons,
+                  )
+                : const SizedBox.shrink(),
+          ),
         );
       },
     );
