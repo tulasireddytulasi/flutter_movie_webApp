@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
 import 'widgets/preview_info_card.dart';
+import 'widgets/preview_thumbnail_strip.dart';
 
 typedef _ImageTransform = ({double scale, Offset offset});
 
@@ -57,6 +58,17 @@ class _ImmersivePostDetailScreenState extends State<ImmersivePostDetailScreen> w
     _showUINotifier.dispose();
     _currentIndexNotifier.dispose();
     super.dispose();
+  }
+
+  // Jump straight to distant images; animate to neighbours.
+  void _goToImage(int index) {
+    final int current = _currentIndexNotifier.value;
+    if (index == current) return;
+    if ((index - current).abs() > 1) {
+      _pageController.jumpToPage(index);
+    } else {
+      _pageController.animateToPage(index, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+    }
   }
 
   void _toggleUI() {
@@ -144,42 +156,27 @@ class _ImmersivePostDetailScreenState extends State<ImmersivePostDetailScreen> w
                           ),
                         ),
 
-                        // Bottom Floating Container & Pagination Dots
+                        // Bottom Floating Container & Thumbnail Strip
                         Positioned(
-                          left: 16.0,
-                          right: 16.0,
+                          left: 0.0,
+                          right: 0.0,
                           bottom: 24.0,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (widget.post.imageUrls.length > 1) ...[
-                                ValueListenableBuilder<int>(
-                                  valueListenable: _currentIndexNotifier,
-                                  builder: (context, currentIndex, child) {
-                                    return Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: List.generate(
-                                        widget.post.imageUrls.length,
-                                        (index) => AnimatedContainer(
-                                          duration: const Duration(milliseconds: 250),
-                                          margin: const EdgeInsets.symmetric(horizontal: 3.0),
-                                          width: currentIndex == index ? 8.0 : 6.0,
-                                          height: currentIndex == index ? 8.0 : 6.0,
-                                          decoration: BoxDecoration(
-                                            color: currentIndex == index
-                                                ? const Color(0xFFFFFFFF)
-                                                : const Color(0xFFFFFFFF).withValues(alpha: 0.4),
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                PreviewThumbnailStrip(
+                                  imageUrls: widget.post.imageUrls,
+                                  selectedIndex: _currentIndexNotifier,
+                                  onSelected: _goToImage,
                                 ),
                                 const SizedBox(height: 12.0),
                               ],
 
-                              PreviewInfoCard(post: widget.post),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                child: PreviewInfoCard(post: widget.post),
+                              ),
                             ],
                           ),
                         ),
