@@ -1,0 +1,21 @@
+name = "r2-upload-signer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ACCOUNT_ID = "2489d76312a5fda03eb724bbc929978a"
+BUCKET = "celebrity-pics"
+KEY_PREFIX = "celebs/"
+APPWRITE_ENDPOINT = "https://nyc.cloud.appwrite.io/v1"
+APPWRITE_PROJECT_ID = "6a566f7e0020a7ca4f55"
+# Public custom domain connected to the bucket, without a trailing slash, e.g. "https://media.example.com".
+PUBLIC_BASE_URL = "https://cdn.thefridaymovies.com"
+# Comma-separated browser origins allowed to call this Worker. "*" is allowed as a port wildcard.
+# Mobile apps send no Origin header and are not affected by this list.
+ALLOWED_ORIGINS = "http://localhost:*,http://127.0.0.1:*"
+
+# Secrets (never put these in this file):
+#   npx wrangler secret put R2_ACCESS_KEY_ID
+#   npx wrangler secret put R2_SECRET_ACCESS_KEY
