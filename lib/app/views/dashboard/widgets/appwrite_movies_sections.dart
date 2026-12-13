@@ -30,6 +30,7 @@ class _AppwriteMoviesSectionsState extends State<AppwriteMoviesSections> {
         title: 'MCU Movies',
         movies: provider.getMoviesByFranchise(
           AppwriteMoviesService.mcuFranchiseId,
+          latestFirst: true,
         ),
       ),
       _MoviesSectionData(
