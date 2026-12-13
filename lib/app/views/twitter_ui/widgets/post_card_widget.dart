@@ -21,7 +21,7 @@ class PostCardWidget extends StatefulWidget {
 class _PostCardWidgetState extends State<PostCardWidget> {
 
   Future<void> _openPreview({required int index}) async {
-    await Navigator.of(context).push<void>(
+    await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute(
         builder: (context) => ImmersivePostDetailScreen(
           post: widget.post,
