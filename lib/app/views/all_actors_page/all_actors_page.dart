@@ -23,6 +23,7 @@ class PeopleScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: const [
               TabBar(
+                dividerColor: Colors.transparent,
                 tabs: [
                   Tab(text: 'All Actors'),
                   Tab(text: 'Movie Feed'),
