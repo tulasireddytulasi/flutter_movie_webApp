@@ -107,7 +107,7 @@ class _AppwriteMoviesSection extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: 8,
-                    separatorBuilder: (_, __) => const SizedBox(width: 2),
+                    separatorBuilder: (_, __) => const SizedBox(width: 6),
                     itemBuilder: (_, __) => SizedBox(
                       width: MoviesCard.widthFor(screenWidth),
                       child: DecoratedBox(
@@ -137,7 +137,7 @@ class _AppwriteMoviesSection extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 5),
                   itemCount: movies.length,
                   scrollDirection: Axis.horizontal,
-                  separatorBuilder: (_, __) => const SizedBox(width: 2),
+                  separatorBuilder: (_, __) => const SizedBox(width: 6),
                   itemBuilder: (context, index) {
                     final movie = movies[index];
                     final movieId = movie.id?.toString() ?? '';

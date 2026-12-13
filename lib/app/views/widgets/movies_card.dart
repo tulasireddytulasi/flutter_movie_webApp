@@ -3,13 +3,13 @@ import 'package:moviewebapp/app/core/responses/api_constants.dart';
 
 class MoviesCard extends StatefulWidget {
   const MoviesCard({
-    Key? key,
+    super.key,
     required this.poster,
     required this.movieName,
     required this.movieId,
     required this.voidCallback,
     this.fillWidth = false,
-  }) : super(key: key);
+  });
 
   final String poster;
   final String movieName;
@@ -17,8 +17,16 @@ class MoviesCard extends StatefulWidget {
   final VoidCallback voidCallback;
   final bool fillWidth;
 
-  static double widthFor(double screenWidth) =>
-      ((screenWidth - 32) / (screenWidth < 600 ? 3.25 : 7.25)).clamp(88.0, 164.0).toDouble();
+  static double widthFor(double screenWidth) {
+    final double visibleCards = screenWidth < 600
+        ? 3.25
+        : screenWidth < 1024
+        ? 4.3
+        : screenWidth < 1440
+        ? 5.3
+        : 6.3;
+    return ((screenWidth - 32) / visibleCards).clamp(100.0, 240.0).toDouble();
+  }
 
   @override
   State<MoviesCard> createState() => _MoviesCardState();
