@@ -8,8 +8,9 @@ typedef _ImageTransform = ({double scale, Offset offset});
 
 class ImmersivePostDetailScreen extends StatefulWidget {
   final PostModel post;
+  final int initialIndex;
 
-  const ImmersivePostDetailScreen({Key? key, required this.post}) : super(key: key);
+  const ImmersivePostDetailScreen({super.key, required this.post, this.initialIndex = 0});
 
   @override
   State<ImmersivePostDetailScreen> createState() => _ImmersivePostDetailScreenState();
@@ -20,7 +21,7 @@ class _ImmersivePostDetailScreenState extends State<ImmersivePostDetailScreen> w
   late final AnimationController _animationController;
 
   final ValueNotifier<bool> _showUINotifier = ValueNotifier<bool>(true);
-  final ValueNotifier<int> _currentIndexNotifier = ValueNotifier<int>(0);
+  late final ValueNotifier<int> _currentIndexNotifier;
 
   final Set<int> _activePointers = {};
   final _pointerCount = ValueNotifier<int>(0);
@@ -33,7 +34,11 @@ class _ImmersivePostDetailScreenState extends State<ImmersivePostDetailScreen> w
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    final int startIndex = widget.post.imageUrls.isEmpty
+        ? 0
+        : widget.initialIndex.clamp(0, widget.post.imageUrls.length - 1);
+    _currentIndexNotifier = ValueNotifier<int>(startIndex);
+    _pageController = PageController(initialPage: startIndex);
     _animationController = AnimationController(vsync: this, duration: const Duration(milliseconds: 250))
       ..addListener(() {
         _transform.value = (

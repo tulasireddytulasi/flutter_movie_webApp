@@ -20,11 +20,12 @@ class PostCardWidget extends StatefulWidget {
 
 class _PostCardWidgetState extends State<PostCardWidget> {
 
-  Future<void> _openPreview({required String imageUrl}) async {
+  Future<void> _openPreview({required int index}) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (context) => ImmersivePostDetailScreen(
           post: widget.post,
+          initialIndex: index,
         ),
       ),
     );
@@ -135,7 +136,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 380.0),
           child: NetworkImageWithDynamicRatio(imageUrl: widget.post.imageUrls[0],
-            onTap: () => _openPreview(imageUrl: widget.post.imageUrls[0]),
+            onTap: () => _openPreview(index: 0),
           ),
         ),
       );
@@ -154,7 +155,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
             child: NetworkImageWithDynamicRatio(
               key: ValueKey(widget.post.imageUrls[index]),
               imageUrl: widget.post.imageUrls[index],
-              onTap: () => _openPreview(imageUrl: widget.post.imageUrls[index]),
+              onTap: () => _openPreview(index: index),
             ),
           );
         },
