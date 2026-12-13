@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 
@@ -17,7 +18,11 @@ class MoviesCard extends StatefulWidget {
   final VoidCallback voidCallback;
   final bool fillWidth;
 
-  static double widthFor(double screenWidth) {
+  static double widthFor(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final bool isMobileOS =
+        defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    final double screenWidth = isMobileOS ? size.shortestSide : size.width;
     final double visibleCards = screenWidth < 600
         ? 3.25
         : screenWidth < 1024
@@ -107,7 +112,7 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
       ),
     );
     return SizedBox(
-      width: widget.fillWidth ? double.infinity : MoviesCard.widthFor(MediaQuery.of(context).size.width),
+      width: widget.fillWidth ? double.infinity : MoviesCard.widthFor(context),
       child: Center(
         child: Tooltip(
           message: widget.movieName,

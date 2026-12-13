@@ -97,7 +97,7 @@ class _AppwriteMoviesSection extends StatelessWidget {
         children: [
           MovieLabel(movieLabel: data.title),
           SizedBox(
-            height: MoviesCard.widthFor(screenWidth) * 1.5 + 12,
+            height: MoviesCard.widthFor(context) * 1.5 + 12,
             child: FutureBuilder<List<Movies>>(
               future: data.movies,
               builder: (context, snapshot) {
@@ -109,7 +109,7 @@ class _AppwriteMoviesSection extends StatelessWidget {
                     itemCount: 8,
                     separatorBuilder: (_, __) => const SizedBox(width: 6),
                     itemBuilder: (_, __) => SizedBox(
-                      width: MoviesCard.widthFor(screenWidth),
+                      width: MoviesCard.widthFor(context),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: Theme.of(

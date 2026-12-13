@@ -65,7 +65,7 @@ class _MoviesListState extends State<MoviesList> {
             itemCount: 8,
             separatorBuilder: (_, __) => const SizedBox(width: 4),
             itemBuilder: (_, __) => SizedBox(
-              width: MoviesCard.widthFor(screenWidth),
+              width: MoviesCard.widthFor(context),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
