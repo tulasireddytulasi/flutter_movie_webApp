@@ -1,134 +1,127 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:moviewebapp/app/views/navigation_menu/movie_account_button.dart';
 
 class MovieAppBar extends StatefulWidget {
-  final int defaultSelectedIndex;
+  final int selectedIndex;
   final Function(int) onChange;
   final List<String> titles;
   final Color backGroundColor;
   final Future<bool> Function(int)? canChange;
   final VoidCallback? onSearch;
+  final int searchIndex;
 
   const MovieAppBar({
-    Key? key,
-    this.defaultSelectedIndex = 0,
+    super.key,
+    this.selectedIndex = 0,
     required this.onChange,
     required this.titles,
     required this.backGroundColor,
     this.canChange,
     this.onSearch,
-  }) : super(key: key);
+    this.searchIndex = -1,
+  });
 
   @override
   State<MovieAppBar> createState() => _MovieAppBarState();
 }
 
 class _MovieAppBarState extends State<MovieAppBar> {
-  late final ValueNotifier<int> _selectedIndexNotifier;
-  late final List<String> _titles;
   bool _changing = false;
 
   Future<void> _select(int index) async {
-    if (_changing) return;
+    if (_changing || index == widget.selectedIndex) return;
     _changing = true;
     try {
       final guard = widget.canChange;
       if (guard != null && !await guard(index)) return;
       if (!mounted) return;
       widget.onChange(index);
-      _selectedIndexNotifier.value = index;
     } finally {
       _changing = false;
     }
   }
 
   @override
-  void initState() {
-    super.initState();
-    _selectedIndexNotifier = ValueNotifier<int>(widget.defaultSelectedIndex);
-    _titles = widget.titles;
-  }
-
-  @override
-  void dispose() {
-    _selectedIndexNotifier.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<int>(
-      valueListenable: _selectedIndexNotifier,
-      builder: (context, selectedIndex, child) {
-        List<Widget> navBarItemList = [];
+    final colorScheme = Theme.of(context).colorScheme;
+    final searchSelected = widget.selectedIndex == widget.searchIndex;
 
-        for (var i = 0; i < _titles.length; i++) {
-          navBarItemList.add(appBarLabelItem(index: i, title: _titles[i], selectedIndex: selectedIndex));
-        }
-
-        return Container(
-          alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(
-            color: widget.backGroundColor,
-            boxShadow: selectedIndex == 0
-                ? [
-                    BoxShadow(
-                      color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.4),
-                      offset: const Offset(0, -4),
-                      blurRadius: 10,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 14, right: 14),
-                child: IconButton(icon: Image.asset(movieIcon), iconSize: 42, onPressed: () {}),
-              ),
-              Row(mainAxisAlignment: MainAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: navBarItemList),
-              const Spacer(),
-              InkWell(
-                onTap: widget.onSearch ?? () => _select(1),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 14, right: 14),
-                  child: SvgPicture.asset(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Container(
+        decoration: BoxDecoration(
+          color: widget.backGroundColor,
+          border: Border(bottom: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.15))),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Tooltip(
+                  message: 'Home',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _select(0),
+                    child: Padding(padding: const EdgeInsets.all(4), child: Image.asset(movieIcon, height: 38)),
+                  ),
+                ),
+                const SizedBox(width: 20),
+                for (var i = 0; i < widget.titles.length; i++) _navItem(context, i, widget.titles[i]),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Search',
+                  onPressed: widget.onSearch ?? () => _select(widget.searchIndex),
+                  style: IconButton.styleFrom(
+                    backgroundColor: searchSelected ? colorScheme.primary.withValues(alpha: 0.15) : null,
+                  ),
+                  icon: SvgPicture.asset(
                     searchIcon,
                     colorFilter: ColorFilter.mode(
-                      selectedIndex == 1
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                      searchSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                       BlendMode.srcIn,
                     ),
                     semanticsLabel: 'A movie search icon',
-                    width: 38,
-                    height: 38,
+                    width: 24,
+                    height: 24,
                   ),
                 ),
-              ),
-              const Padding(padding: EdgeInsets.only(right: 14), child: MovieAccountButton()),
-            ],
+                const SizedBox(width: 8),
+                const MovieAccountButton(),
+              ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
-  Widget appBarLabelItem({required int index, required String title, required int selectedIndex}) {
-    return InkWell(
-      onTap: () => _select(index),
-      child: Container(
-        margin: const EdgeInsets.only(right: 20),
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: index == selectedIndex
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget _navItem(BuildContext context, int index, String title) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final selected = index == widget.selectedIndex;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _select(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? colorScheme.primary.withValues(alpha: 0.15) : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
         ),
       ),

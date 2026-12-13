@@ -58,6 +58,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
+    final int currentIndex = widget.navigationShell?.currentIndex ?? _currentScreenNo.value;
 
     return Consumer<DashBoardProvider>(
       builder: (context, dashBoardProvider, child) {
@@ -66,7 +67,8 @@ class _NavigationMenuState extends State<NavigationMenu> {
               ? PreferredSize(
                   preferredSize: const Size.fromHeight(60.0),
                   child: MovieAppBar(
-                    defaultSelectedIndex: 0,
+                    selectedIndex: currentIndex,
+                    searchIndex: 4,
                     canChange: _canChangeScreen,
                     backGroundColor:
                         Theme.of(context).appBarTheme.backgroundColor ??
