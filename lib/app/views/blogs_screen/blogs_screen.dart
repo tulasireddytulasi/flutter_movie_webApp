@@ -38,14 +38,6 @@ class _BlogsScreenState extends State<BlogsScreen> {
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Write a story'),
       ),
-      appBar: !isDesktopOrTablet
-          ? AppBar(
-              title: Text(
-                "Marvel Blogs",
-                style: Theme.of(context).appBarTheme.titleTextStyle,
-              ),
-            )
-          : null,
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

@@ -37,7 +37,16 @@ class MovieAccountButton extends StatelessWidget {
         }
         return PopupMenuButton<String>(
           tooltip: 'Account',
-          icon: const Icon(Icons.person_outline),
+          icon: CircleAvatar(
+            radius: 15,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            child: user.email.isEmpty
+                ? Icon(Icons.person, size: 18, color: Theme.of(context).colorScheme.onPrimary)
+                : Text(
+                    user.email[0].toUpperCase(),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontWeight: FontWeight.w700),
+                  ),
+          ),
           onSelected: (value) {
             if (value == 'signOut') _signOut(context, auth);
           },

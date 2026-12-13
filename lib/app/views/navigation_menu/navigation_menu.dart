@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +8,7 @@ import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
 import 'package:moviewebapp/app/views/navigation_menu/custom_bottom_navbar_2.dart';
 
 import 'package:moviewebapp/app/views/navigation_menu/movie_app_bar.dart';
+import 'package:moviewebapp/app/views/navigation_menu/movie_mobile_app_bar.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +25,7 @@ class NavigationMenu extends StatefulWidget {
 class _NavigationMenuState extends State<NavigationMenu> {
   late ValueNotifier<int> _currentScreenNo;
   final List<String> appBarTitles = ["Home", "Movies", "People", "Blogs"];
+  final List<String> mobileAppBarTitles = ["Home", "Movies", "People", "Blogs", "Search"];
   final List<String> bottomBarTitles = ["Dashboard", "Movies", "People", "Blogs", "Search"];
   final List<String> iconAssetPaths = [homeIcon, videoIcon, tvIcon, blogIcon, userIcon];
   final List<IconData?> navigationIcons = [null, null, null, null, Icons.search];
@@ -41,13 +41,17 @@ class _NavigationMenuState extends State<NavigationMenu> {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobileOS = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    final bool isMobileOS =
+        defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     final bool useTopNavigation = !isMobileOS && screenWidth >= 750;
     final int currentIndex = widget.navigationShell?.currentIndex ?? _currentScreenNo.value;
+    final bool isHome = currentIndex == 0;
 
     return Consumer<DashBoardProvider>(
       builder: (context, dashBoardProvider, child) {
+        final bool transparentWebBar = useTopNavigation && isHome && dashBoardProvider.appBarElevation == 0;
         return SafeArea(
+          top: false,
           child: Scaffold(
             appBar: useTopNavigation
                 ? PreferredSize(
@@ -55,6 +59,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
                     child: MovieAppBar(
                       selectedIndex: currentIndex,
                       searchIndex: 4,
+                      transparent: transparentWebBar,
                       canChange: _canChangeScreen,
                       backGroundColor:
                           Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).colorScheme.surface,
@@ -63,8 +68,12 @@ class _NavigationMenuState extends State<NavigationMenu> {
                       titles: appBarTitles,
                     ),
                   )
-                : null,
-            // extendBodyBehindAppBar: true,
+                : MovieMobileAppBar(
+                    title: mobileAppBarTitles[currentIndex.clamp(0, mobileAppBarTitles.length - 1)],
+                    onSearch: () => context.go('/search'),
+                    onLogoTap: () => widget.navigationShell?.goBranch(0),
+                  ),
+            extendBodyBehindAppBar: useTopNavigation && isHome,
             body: Stack(
               children: [
                 ValueListenableBuilder<int>(

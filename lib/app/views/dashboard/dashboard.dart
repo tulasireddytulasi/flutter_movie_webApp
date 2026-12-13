@@ -40,7 +40,9 @@ class _DashboardState extends State<Dashboard> {
 
   void _onScroll() {
     /// Update the state based on scroll position
-    _isScrolled = _scrollController.position.pixels >= 100;
+    final isScrolled = _scrollController.position.pixels >= 100;
+    if (isScrolled == _isScrolled) return;
+    _isScrolled = isScrolled;
     if (_isScrolled) {
       dashBoardProvider.setAppBarColorAndElevation(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -80,15 +82,21 @@ class _DashboardState extends State<Dashboard> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () => context.push('/manage-dashboard'),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Manage dashboard'),
-                ),
+              Stack(
+                children: [
+                  const MainBanner(),
+                  Positioned(
+                    top: MediaQuery.paddingOf(context).top + 8,
+                    right: 12,
+                    child: TextButton.icon(
+                      onPressed: () => context.push('/manage-dashboard'),
+                      style: TextButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.45)),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Manage dashboard'),
+                    ),
+                  ),
+                ],
               ),
-              const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),
               // const MovieBannerCard(),

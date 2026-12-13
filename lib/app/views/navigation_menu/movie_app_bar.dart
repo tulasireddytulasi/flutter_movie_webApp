@@ -12,6 +12,7 @@ class MovieAppBar extends StatefulWidget {
   final Future<bool> Function(int)? canChange;
   final VoidCallback? onSearch;
   final int searchIndex;
+  final bool transparent;
 
   const MovieAppBar({
     super.key,
@@ -22,6 +23,7 @@ class MovieAppBar extends StatefulWidget {
     this.canChange,
     this.onSearch,
     this.searchIndex = -1,
+    this.transparent = false,
   });
 
   @override
@@ -44,6 +46,9 @@ class _MovieAppBarState extends State<MovieAppBar> {
     }
   }
 
+  Color get _idleColor =>
+      widget.transparent ? Colors.white.withValues(alpha: 0.85) : Theme.of(context).colorScheme.onSurfaceVariant;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -51,10 +56,23 @@ class _MovieAppBarState extends State<MovieAppBar> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: widget.backGroundColor,
-          border: Border(bottom: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.15))),
+          color: widget.transparent ? Colors.transparent : widget.backGroundColor,
+          gradient: widget.transparent
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
+                )
+              : null,
+          border: Border(
+            bottom: BorderSide(
+              color: widget.transparent ? Colors.transparent : colorScheme.outlineVariant.withValues(alpha: 0.15),
+            ),
+          ),
         ),
         child: SafeArea(
           bottom: false,
@@ -81,16 +99,18 @@ class _MovieAppBarState extends State<MovieAppBar> {
                   ),
                   icon: SvgPicture.asset(
                     searchIcon,
-                    colorFilter: ColorFilter.mode(
-                      searchSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                      BlendMode.srcIn,
-                    ),
+                    colorFilter: ColorFilter.mode(searchSelected ? colorScheme.primary : _idleColor, BlendMode.srcIn),
                     semanticsLabel: 'A movie search icon',
                     width: 24,
                     height: 24,
                   ),
                 ),
-                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () {},
+                  icon: Icon(Icons.notifications_none_rounded, color: _idleColor),
+                ),
+                const SizedBox(width: 4),
                 const MovieAccountButton(),
               ],
             ),
@@ -119,7 +139,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              color: selected ? colorScheme.primary : _idleColor,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),

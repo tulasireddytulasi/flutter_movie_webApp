@@ -70,18 +70,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isDesktopOrTablet = screenWidth >= 600;
     return Scaffold(
-      appBar: !isDesktopOrTablet
-          ? AppBar(
-              title: Text(
-                widget.screenTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            )
-          : null,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => PagedGridView<int, Movies>(

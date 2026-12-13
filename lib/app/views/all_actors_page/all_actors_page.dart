@@ -104,9 +104,6 @@ class _AllActorsPageState extends State<AllActorsPage> with AutomaticKeepAliveCl
     ratio = layoutData["ratio"];
 
     return Scaffold(
-      appBar: !isDesktopOrTablet
-          ? AppBar(title: Text("Popular Actors & Movie Feed", style: Theme.of(context).appBarTheme.titleTextStyle))
-          : null,
       body: SafeArea(
         child: Center(
           child: Container(
