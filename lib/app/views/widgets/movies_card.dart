@@ -18,6 +18,10 @@ class MoviesCard extends StatefulWidget {
   final VoidCallback voidCallback;
   final bool fillWidth;
 
+  static const double aspectRatio = 5 / 7;
+
+  static double heightFor(BuildContext context) => widthFor(context) / aspectRatio;
+
   static double widthFor(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final bool isMobileOS =
@@ -145,7 +149,7 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
                         onFocusChange: (value) => setState(() => _focused = value),
                         child: ExcludeSemantics(
                           child: AspectRatio(
-                            aspectRatio: 2 / 3,
+                            aspectRatio: MoviesCard.aspectRatio,
                             child: widget.poster.startsWith('/') && !widget.poster.startsWith('//')
                                 ? Image.network(
                                     ApiConstants.movieImageBaseUrlw500 + widget.poster,

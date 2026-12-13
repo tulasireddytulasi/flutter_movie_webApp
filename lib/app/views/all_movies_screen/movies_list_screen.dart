@@ -5,6 +5,7 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:moviewebapp/app/models/get_movies_model.dart';
 import 'package:moviewebapp/app/providers/movies_provider.dart';
 import 'package:moviewebapp/app/views/all_movies_screen/widgets/movie_card.dart';
+import 'package:moviewebapp/app/views/widgets/movies_card.dart';
 import 'package:moviewebapp/app/core/utils/navigation/navigation.dart';
 import 'package:provider/provider.dart';
 
@@ -80,7 +81,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
             showNoMoreItemsIndicatorAsGridChild: false,
             pagingController: _pagingController,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              childAspectRatio: 2 / 3,
+              childAspectRatio: MoviesCard.aspectRatio,
               crossAxisSpacing: 4,
               mainAxisSpacing: 4,
               crossAxisCount: MovieCard.columnsFor(constraints.maxWidth),

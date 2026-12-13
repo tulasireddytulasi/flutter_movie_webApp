@@ -97,17 +97,17 @@ class _AppwriteMoviesSection extends StatelessWidget {
         children: [
           MovieLabel(movieLabel: data.title),
           SizedBox(
-            height: MoviesCard.widthFor(context) * 1.5 + 12,
+            height: MoviesCard.heightFor(context) + 8,
             child: FutureBuilder<List<Movies>>(
               future: data.movies,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 5),
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 5),
                     scrollDirection: Axis.horizontal,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: 8,
-                    separatorBuilder: (_, __) => const SizedBox(width: 6),
+                    separatorBuilder: (_, __) => const SizedBox(width: 5),
                     itemBuilder: (_, __) => SizedBox(
                       width: MoviesCard.widthFor(context),
                       child: DecoratedBox(
@@ -134,10 +134,10 @@ class _AppwriteMoviesSection extends StatelessWidget {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 5),
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 5),
                   itemCount: movies.length,
                   scrollDirection: Axis.horizontal,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  separatorBuilder: (_, __) => const SizedBox(width: 5),
                   itemBuilder: (context, index) {
                     final movie = movies[index];
                     final movieId = movie.id?.toString() ?? '';
