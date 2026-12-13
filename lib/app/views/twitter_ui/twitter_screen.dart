@@ -22,16 +22,6 @@ class _TwitterFeedScreenState extends State<TwitterFeedScreen> with AutomaticKee
     super.build(context);
     return Scaffold(
       backgroundColor: const Color(0xFF000000), // True Pure Black
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF000000),
-        elevation: 0,
-        centerTitle: true,
-        title: const Icon(Icons.flutter_dash, color: Color(0xFF1D9BF0), size: 28),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1.0),
-          child: Container(color: const Color(0xFF2F3336), height: 1.0),
-        ),
-      ),
       body: ListView.separated(
         itemCount: mockPosts.length,
         separatorBuilder: (context, index) => const Divider(color: Color(0xFF2F3336), height: 1.0, thickness: 1.0),
