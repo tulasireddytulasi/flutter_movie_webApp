@@ -7,6 +7,39 @@ import 'package:moviewebapp/app/views/all_actors_page/widgets/actor_card.dart';
 import 'package:moviewebapp/app/views/home_page/widgets/circular_image_widgets.dart';
 import 'package:moviewebapp/app/providers/people_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
+
+class PeopleScreen extends StatelessWidget {
+  const PeopleScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: const [
+              TabBar(
+                tabs: [
+                  Tab(text: 'All Actors'),
+                  Tab(text: 'Movie Feed'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [AllActorsPage(), TwitterFeedScreen()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class AllActorsPage extends StatefulWidget {
   const AllActorsPage({super.key});
@@ -15,7 +48,10 @@ class AllActorsPage extends StatefulWidget {
   State<AllActorsPage> createState() => _AllActorsPageState();
 }
 
-class _AllActorsPageState extends State<AllActorsPage> {
+class _AllActorsPageState extends State<AllActorsPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final PagingController<int, Actors> _pagingController = PagingController(firstPageKey: 1);
   final Map<int, String> _cursorByPage = {};
   late final PeopleProvider _peopleProvider;
@@ -59,6 +95,7 @@ class _AllActorsPageState extends State<AllActorsPage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isDesktopOrTablet = screenWidth >= 600;
     layoutData = getActorCircularWidgetWidth(screenWidth: screenWidth);

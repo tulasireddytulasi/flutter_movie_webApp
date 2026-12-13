@@ -95,7 +95,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
                             withGenres: "",
                             screenTitle: "Popular Movies",
                           ),
-                          AllActorsPage(),
+                          PeopleScreen(),
                           BlogsScreen(),
                         ],
                       );
