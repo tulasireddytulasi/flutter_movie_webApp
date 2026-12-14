@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:moviewebapp/app/core/responses/r2_upload_service.dart';
-import 'package:moviewebapp/app/providers/r2_upload_item.dart';
+import 'package:moviewebapp/app/providers/upload_task.dart';
 
 /// Owns the upload queue: picking files, validating them and sending them
 /// one at a time through [R2UploadService]. Widgets only read state and call
@@ -13,14 +13,14 @@ class R2UploadController extends ChangeNotifier {
 
   final R2UploadService _service;
   final ImagePicker _picker;
-  final List<UploadItem> items = [];
+  final List<UploadTask> tasks = [];
   bool uploading = false;
   bool picking = false;
   bool _disposed = false;
 
   bool get supportsCamera => _picker.supportsImageSource(ImageSource.camera);
-  int get pendingCount => items.where((item) => item.canUpload).length;
-  bool get hasFinished => items.any((item) => item.status == UploadItemStatus.done);
+  int get pendingCount => tasks.where((task) => task.canUpload).length;
+  bool get hasFinished => tasks.any((task) => task.status == UploadTaskStatus.done);
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -53,7 +53,7 @@ class R2UploadController extends ChangeNotifier {
             pickerMimeType: file.mimeType,
             bytes: bytes,
           );
-          return UploadItem(
+          return UploadTask(
             name: file.name,
             bytes: bytes,
             contentType: contentType,
@@ -61,7 +61,7 @@ class R2UploadController extends ChangeNotifier {
           );
         }),
       );
-      items.addAll(picked);
+      tasks.addAll(picked);
       return null;
     } catch (error) {
       return 'Could not open the picker: $error';
@@ -71,18 +71,18 @@ class R2UploadController extends ChangeNotifier {
     }
   }
 
-  Future<void> _upload(UploadItem item) async {
-    item.update(status: UploadItemStatus.uploading, progress: 0);
+  Future<void> _upload(UploadTask task) async {
+    task.update(status: UploadTaskStatus.uploading, progress: 0);
     try {
       final result = await _service.upload(
-        bytes: item.bytes,
-        filename: item.name,
-        contentType: item.contentType!,
-        onProgress: (value) => item.update(progress: value),
+        bytes: task.bytes,
+        filename: task.name,
+        contentType: task.contentType!,
+        onProgress: (value) => task.update(progress: value),
       );
-      item.update(status: UploadItemStatus.done, progress: 1, url: result.publicUrl ?? result.key);
+      task.update(status: UploadTaskStatus.done, progress: 1, url: result.publicUrl ?? result.key);
     } on R2UploadException catch (error) {
-      item.update(status: UploadItemStatus.failed, error: error.message);
+      task.update(status: UploadTaskStatus.failed, error: error.message);
     }
   }
 
@@ -91,36 +91,36 @@ class R2UploadController extends ChangeNotifier {
     if (uploading || _disposed) return;
     uploading = true;
     _notify();
-    for (final item in items.where((item) => item.canUpload).toList()) {
+    for (final task in tasks.where((task) => task.canUpload).toList()) {
       if (_disposed) return;
-      await _upload(item);
+      await _upload(task);
     }
     uploading = false;
     _notify();
   }
 
-  Future<void> retry(UploadItem item) async {
+  Future<void> retry(UploadTask task) async {
     if (uploading || _disposed) return;
     uploading = true;
     _notify();
-    await _upload(item);
+    await _upload(task);
     uploading = false;
     _notify();
   }
 
-  void remove(UploadItem item) {
+  void remove(UploadTask task) {
     if (uploading) return;
-    items.remove(item);
-    item.dispose();
+    tasks.remove(task);
+    task.dispose();
     _notify();
   }
 
   void clearFinished() {
     if (uploading) return;
-    final finished = items.where((item) => item.status == UploadItemStatus.done).toList();
-    items.removeWhere(finished.contains);
-    for (final item in finished) {
-      item.dispose();
+    final finished = tasks.where((task) => task.status == UploadTaskStatus.done).toList();
+    tasks.removeWhere(finished.contains);
+    for (final task in finished) {
+      task.dispose();
     }
     _notify();
   }
@@ -128,8 +128,8 @@ class R2UploadController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    for (final item in items) {
-      item.dispose();
+    for (final task in tasks) {
+      task.dispose();
     }
     super.dispose();
   }

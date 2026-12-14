@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:moviewebapp/app/providers/r2_upload_item.dart';
+import 'package:moviewebapp/app/providers/upload_task.dart';
 
 class UploadTile extends StatelessWidget {
-  const UploadTile({super.key, required this.item, this.onRemove, this.onRetry, required this.onCopy});
+  const UploadTile({super.key, required this.task, this.onRemove, this.onRetry, required this.onCopy});
 
-  final UploadItem item;
+  final UploadTask task;
   final VoidCallback? onRemove;
   final VoidCallback? onRetry;
   final ValueChanged<String> onCopy;
@@ -13,14 +13,14 @@ class UploadTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListenableBuilder(
-      listenable: item,
+      listenable: task,
       builder: (context, _) {
-        final (statusText, statusColor) = switch (item.status) {
-          UploadItemStatus.ready => ('Ready', theme.colorScheme.onSurfaceVariant),
-          UploadItemStatus.invalid => (item.error ?? 'Not supported', theme.colorScheme.error),
-          UploadItemStatus.uploading => ('Uploading ${(item.progress * 100).round()}%', theme.colorScheme.primary),
-          UploadItemStatus.done => ('Uploaded', Colors.green),
-          UploadItemStatus.failed => (item.error ?? 'Failed', theme.colorScheme.error),
+        final (statusText, statusColor) = switch (task.status) {
+          UploadTaskStatus.ready => ('Ready', theme.colorScheme.onSurfaceVariant),
+          UploadTaskStatus.invalid => (task.error ?? 'Not supported', theme.colorScheme.error),
+          UploadTaskStatus.uploading => ('Uploading ${(task.progress * 100).round()}%', theme.colorScheme.primary),
+          UploadTaskStatus.done => ('Uploaded', Colors.green),
+          UploadTaskStatus.failed => (task.error ?? 'Failed', theme.colorScheme.error),
         };
         return Card(
           clipBehavior: Clip.antiAlias,
@@ -32,13 +32,13 @@ class UploadTile extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _UploadPreview(item: item),
-                    if (item.status == UploadItemStatus.done)
+                    _UploadPreview(task: task),
+                    if (task.status == UploadTaskStatus.done)
                       const ColoredBox(
                         color: Color(0x66000000),
                         child: Center(child: Icon(Icons.check_circle, color: Colors.greenAccent, size: 40)),
                       ),
-                    if (item.status != UploadItemStatus.uploading && item.status != UploadItemStatus.done)
+                    if (task.status != UploadTaskStatus.uploading && task.status != UploadTaskStatus.done)
                       Positioned(
                         top: 4,
                         right: 4,
@@ -49,12 +49,12 @@ class UploadTile extends StatelessWidget {
                           icon: const Icon(Icons.close, size: 18),
                         ),
                       ),
-                    if (item.status == UploadItemStatus.uploading)
+                    if (task.status == UploadTaskStatus.uploading)
                       Positioned(
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        child: LinearProgressIndicator(value: item.progress, minHeight: 4),
+                        child: LinearProgressIndicator(value: task.progress, minHeight: 4),
                       ),
                   ],
                 ),
@@ -64,24 +64,24 @@ class UploadTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge),
+                    Text(task.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge),
                     const SizedBox(height: 2),
                     Text(
-                      '${_formatSize(item.bytes.length)} · $statusText',
+                      '${_formatSize(task.bytes.length)} · $statusText',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
                     ),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: switch (item.status) {
-                        UploadItemStatus.failed => TextButton.icon(
+                      child: switch (task.status) {
+                        UploadTaskStatus.failed => TextButton.icon(
                           onPressed: onRetry,
                           icon: const Icon(Icons.refresh, size: 18),
                           label: const Text('Retry'),
                         ),
-                        UploadItemStatus.done when item.url != null => TextButton.icon(
-                          onPressed: () => onCopy(item.url!),
+                        UploadTaskStatus.done when task.url != null => TextButton.icon(
+                          onPressed: () => onCopy(task.url!),
                           icon: const Icon(Icons.link, size: 18),
                           label: const Text('Copy URL'),
                         ),
@@ -105,21 +105,21 @@ class UploadTile extends StatelessWidget {
 }
 
 class _UploadPreview extends StatelessWidget {
-  const _UploadPreview({required this.item});
+  const _UploadPreview({required this.task});
 
-  final UploadItem item;
+  final UploadTask task;
 
   @override
   Widget build(BuildContext context) {
     final placeholderColor = Theme.of(context).colorScheme.surfaceContainerHighest;
-    if (item.isVideo || item.contentType == null || item.contentType!.contains('heic') || item.contentType!.contains('heif')) {
+    if (task.isVideo || task.contentType == null || task.contentType!.contains('heic') || task.contentType!.contains('heif')) {
       return ColoredBox(
         color: placeholderColor,
-        child: Icon(item.isVideo ? Icons.play_circle_outline : Icons.insert_drive_file_outlined, size: 44),
+        child: Icon(task.isVideo ? Icons.play_circle_outline : Icons.insert_drive_file_outlined, size: 44),
       );
     }
     return Image.memory(
-      item.bytes,
+      task.bytes,
       fit: BoxFit.cover,
       cacheWidth: 440,
       gaplessPlayback: true,

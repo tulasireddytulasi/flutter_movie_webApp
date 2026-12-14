@@ -88,7 +88,7 @@ class _R2UploadView extends StatelessWidget {
                   children: [
                     UploadPickerHeader(onError: (message) => _notice(context, message)),
                     Expanded(
-                      child: controller.items.isEmpty
+                      child: controller.tasks.isEmpty
                           ? const UploadEmptyState()
                           : GridView.builder(
                               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -98,14 +98,14 @@ class _R2UploadView extends StatelessWidget {
                                 crossAxisSpacing: 12,
                                 childAspectRatio: 0.72,
                               ),
-                              itemCount: controller.items.length,
+                              itemCount: controller.tasks.length,
                               itemBuilder: (context, index) {
-                                final item = controller.items[index];
+                                final task = controller.tasks[index];
                                 return UploadTile(
-                                  key: ObjectKey(item),
-                                  item: item,
-                                  onRemove: controller.uploading ? null : () => controller.remove(item),
-                                  onRetry: controller.uploading ? null : () => controller.retry(item),
+                                  key: ObjectKey(task),
+                                  task: task,
+                                  onRemove: controller.uploading ? null : () => controller.remove(task),
+                                  onRetry: controller.uploading ? null : () => controller.retry(task),
                                   onCopy: (url) => _copyUrl(context, url),
                                 );
                               },

@@ -9,7 +9,7 @@ class UploadSubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<R2UploadController>();
-    if (controller.items.isEmpty) return const SizedBox.shrink();
+    if (controller.tasks.isEmpty) return const SizedBox.shrink();
     final pending = controller.pendingCount;
     return SafeArea(
       child: Padding(
