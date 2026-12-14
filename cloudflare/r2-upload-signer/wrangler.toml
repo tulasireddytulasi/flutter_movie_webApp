@@ -14,7 +14,7 @@ APPWRITE_PROJECT_ID = "6a566f7e0020a7ca4f55"
 PUBLIC_BASE_URL = "https://cdn.thefridaymovies.com"
 # Comma-separated browser origins allowed to call this Worker. "*" is allowed as a port wildcard.
 # Mobile apps send no Origin header and are not affected by this list.
-ALLOWED_ORIGINS = "http://localhost:*,http://127.0.0.1:*"
+ALLOWED_ORIGINS = "http://localhost:*,http://127.0.0.1:*,https://thefridaymovies.com,https://www.thefridaymovies.com"
 
 # Secrets (never put these in this file):
 #   npx wrangler secret put R2_ACCESS_KEY_ID
