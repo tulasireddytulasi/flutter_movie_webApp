@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/views/auth_screen/email_login_dialog.dart';
 import 'package:provider/provider.dart';
@@ -48,10 +49,19 @@ class MovieAccountButton extends StatelessWidget {
                   ),
           ),
           onSelected: (value) {
+            if (value == 'upload') context.push('/uploads');
             if (value == 'signOut') _signOut(context, auth);
           },
           itemBuilder: (_) => [
             PopupMenuItem<String>(enabled: false, child: Text(user.email.isEmpty ? 'Signed in' : user.email)),
+            const PopupMenuItem<String>(
+              value: 'upload',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.cloud_upload_outlined),
+                title: Text('Upload media'),
+              ),
+            ),
             const PopupMenuItem<String>(value: 'signOut', child: Text('Sign out')),
           ],
         );

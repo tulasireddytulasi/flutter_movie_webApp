@@ -12,6 +12,7 @@ import 'package:moviewebapp/app/views/featured_dashboard_screen/featured_dashboa
 import 'package:moviewebapp/app/views/movie_import_screen/movie_import_screen.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
+import 'package:moviewebapp/app/views/r2_upload_screen/r2_upload_screen.dart';
 import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
 
 String buildSeoSlug(String id, String text) {
@@ -106,6 +107,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/manage-dashboard',
       builder: (context, state) => const FeaturedDashboardScreen(),
+    ),
+    GoRoute(
+      path: '/uploads',
+      builder: (context, state) => const R2UploadScreen(),
     ),
     GoRoute(
       path: '/blogs/create',
