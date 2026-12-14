@@ -37,7 +37,7 @@ class UploadPickerHeader extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.tonalIcon(
+              FilledButton.icon(
                 onPressed: disabled ? null : () => _run(context, controller.pickGallery),
                 icon: const Icon(Icons.photo_library_outlined),
                 label: const Text('Gallery'),
