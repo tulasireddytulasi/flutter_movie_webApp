@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:provider/provider.dart';
 
-/// A bordered frame that animates its child between grayscale and full
-/// color based on [hovered]. Shared by the sci-fi "manifest" surfaces.
+/// A bordered frame that renders its child grayscale or in color based on
+/// the global [DesaturationProvider] switch. [active] only sharpens the
+/// border. Shared by the sci-fi "manifest" surfaces.
 class DesaturatingFrame extends StatelessWidget {
   const DesaturatingFrame({
     super.key,
-    required this.hovered,
+    this.active = false,
     required this.child,
     this.aspectRatio,
     this.borderRadius = 0,
   });
 
-  final bool hovered;
+  final bool active;
   final Widget child;
   final double? aspectRatio;
   final double borderRadius;
@@ -41,12 +44,14 @@ class DesaturatingFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = hovered
+    final borderColor = active
         ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
         : Theme.of(context).dividerColor.withValues(alpha: 0.15);
 
+    final desaturated = context.watch<DesaturationProvider>().enabled;
+
     Widget content = TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: hovered ? 1 : 0),
+      tween: Tween(begin: 0, end: desaturated ? 0 : 1),
       duration: const Duration(milliseconds: 350),
       builder: (context, t, child) =>
           ColorFiltered(colorFilter: saturationFilter(t), child: child),

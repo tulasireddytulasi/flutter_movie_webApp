@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
+import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 
-/// Sci-fi minimal "manifest" card: monochrome portrait that colorizes on
-/// hover, an index number, and hairline typography.
-class ActorManifestCard extends StatefulWidget {
+/// Sci-fi minimal "manifest" card: an index number, a portrait, and
+/// hairline typography. Emphasis and desaturation follow the global
+/// [DesaturationProvider] switch, not hover.
+class ActorManifestCard extends StatelessWidget {
   const ActorManifestCard({
     super.key,
     required this.index,
@@ -24,58 +27,37 @@ class ActorManifestCard extends StatefulWidget {
   final String? department;
 
   @override
-  State<ActorManifestCard> createState() => _ActorManifestCardState();
-}
-
-class _ActorManifestCardState extends State<ActorManifestCard> {
-  final ValueNotifier<bool> _hovered = ValueNotifier(false);
-
-  @override
-  void dispose() {
-    _hovered.dispose();
-    super.dispose();
-  }
-
-  void _openDetails(BuildContext context) {
-    context.push(
-      '/people/${buildSeoSlug(widget.actorId, widget.actorName)}',
-      extra: const {detailPresentationExtra: detailPresentationModal},
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final indexLabel = (widget.index + 1).toString().padLeft(3, '0');
+    final indexLabel = (index + 1).toString().padLeft(3, '0');
+    final active = !context.watch<DesaturationProvider>().enabled;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => _hovered.value = true,
-      onExit: (_) => _hovered.value = false,
       child: GestureDetector(
-        onTap: () => _openDetails(context),
-        child: ValueListenableBuilder<bool>(
-          valueListenable: _hovered,
-          builder: (context, hovered, _) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _ManifestIndex(index: indexLabel, hovered: hovered),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: _ManifestPortrait(
-                    profilePath: widget.profilePath,
-                    hovered: hovered,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _ManifestCaption(
-                  name: widget.actorName,
-                  department: widget.department,
-                  hovered: hovered,
-                ),
-              ],
-            );
-          },
+        onTap: () {
+          context.push(
+            '/people/${buildSeoSlug(actorId, actorName)}',
+            extra: const {detailPresentationExtra: detailPresentationModal},
+          );
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ManifestIndex(index: indexLabel, active: active),
+            const SizedBox(height: 8),
+            Expanded(
+              child: _ManifestPortrait(
+                profilePath: profilePath,
+                active: active,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _ManifestCaption(
+              name: actorName,
+              department: department,
+              active: active,
+            ),
+          ],
         ),
       ),
     );
@@ -83,14 +65,14 @@ class _ActorManifestCardState extends State<ActorManifestCard> {
 }
 
 class _ManifestIndex extends StatelessWidget {
-  const _ManifestIndex({required this.index, required this.hovered});
+  const _ManifestIndex({required this.index, required this.active});
 
   final String index;
-  final bool hovered;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final color = hovered
+    final color = active
         ? Theme.of(context).colorScheme.onSurface
         : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35);
     return Row(
@@ -110,7 +92,7 @@ class _ManifestIndex extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: 1,
-            color: color.withValues(alpha: hovered ? 0.8 : 0.25),
+            color: color.withValues(alpha: active ? 0.8 : 0.25),
           ),
         ),
       ],
@@ -121,11 +103,11 @@ class _ManifestIndex extends StatelessWidget {
 class _ManifestPortrait extends StatelessWidget {
   const _ManifestPortrait({
     required this.profilePath,
-    required this.hovered,
+    required this.active,
   });
 
   final String profilePath;
-  final bool hovered;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +120,7 @@ class _ManifestPortrait extends StatelessWidget {
         : _placeholder();
 
     return DesaturatingFrame(
-      hovered: hovered,
+      active: active,
       aspectRatio: 2 / 3,
       child: image,
     );
@@ -152,12 +134,12 @@ class _ManifestCaption extends StatelessWidget {
   const _ManifestCaption({
     required this.name,
     required this.department,
-    required this.hovered,
+    required this.active,
   });
 
   final String name;
   final String? department;
-  final bool hovered;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +153,7 @@ class _ManifestCaption extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.6,
-            color: hovered
+            color: active
                 ? scheme.onSurface
                 : scheme.onSurface.withValues(alpha: 0.75),
           ),

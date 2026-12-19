@@ -2,84 +2,71 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
+import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/views/celeb_preview_screen/celeb_preview_screen.dart';
 
 import 'footer_widget.dart';
 
-/// Sci-fi minimal "transmission log" card: a numbered dispatch with a
-/// letterboxed monochrome photo that colorizes on hover, an uppercase
-/// byline, and hairline rules instead of a social-media chrome.
-class TransmissionCard extends StatefulWidget {
+/// Sci-fi minimal "transmission log" card: a numbered dispatch with
+/// letterboxed photos, an uppercase byline, and hairline rules instead of
+/// a social-media chrome. Emphasis and desaturation follow the global
+/// [DesaturationProvider] switch, not hover.
+class TransmissionCard extends StatelessWidget {
   const TransmissionCard({super.key, required this.post, required this.index});
 
   final PostModel post;
   final int index;
 
-  @override
-  State<TransmissionCard> createState() => _TransmissionCardState();
-}
-
-class _TransmissionCardState extends State<TransmissionCard> {
-  final ValueNotifier<bool> _hovered = ValueNotifier(false);
-
-  @override
-  void dispose() {
-    _hovered.dispose();
-    super.dispose();
-  }
-
-  void _openPreview(int index) {
+  void _openPreview(BuildContext context, int index) {
     Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute(
-        builder: (_) => ImmersivePostDetailScreen(post: widget.post, initialIndex: index),
+        builder: (_) => ImmersivePostDetailScreen(post: post, initialIndex: index),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => _hovered.value = true,
-      onExit: (_) => _hovered.value = false,
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _hovered,
-        builder: (context, hovered, _) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _LogIndex(index: widget.index, timestamp: widget.post.timestamp, hovered: hovered),
-              const SizedBox(height: 12),
-              if (widget.post.imageUrls.isNotEmpty) ...[
-                _FrameStrip(imageUrls: widget.post.imageUrls, hovered: hovered, onTapFrame: _openPreview),
-                const SizedBox(height: 14),
-              ],
-              _TransmissionBody(post: widget.post, hovered: hovered),
-              const SizedBox(height: 14),
-              Opacity(
-                opacity: hovered ? 1 : 0.55,
-                child: FooterWidget(post: widget.post),
-              ),
-              const SizedBox(height: 28),
-            ],
-          );
-        },
-      ),
+    final active = !context.watch<DesaturationProvider>().enabled;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _LogIndex(index: index, timestamp: post.timestamp, active: active),
+        const SizedBox(height: 12),
+        if (post.imageUrls.isNotEmpty) ...[
+          _FrameStrip(
+            imageUrls: post.imageUrls,
+            active: active,
+            onTapFrame: (i) => _openPreview(context, i),
+          ),
+          const SizedBox(height: 14),
+        ],
+        _TransmissionBody(post: post, active: active),
+        const SizedBox(height: 14),
+        Opacity(
+          opacity: active ? 1 : 0.55,
+          child: FooterWidget(post: post),
+        ),
+        const SizedBox(height: 28),
+      ],
     );
   }
 }
 
 /// `MEM 042 · 02H AGO ─────────` — numbered memory-bank entry header.
 class _LogIndex extends StatelessWidget {
-  const _LogIndex({required this.index, required this.timestamp, required this.hovered});
+  const _LogIndex({required this.index, required this.timestamp, required this.active});
 
   final int index;
   final String timestamp;
-  final bool hovered;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = hovered ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.4);
+    final color = active ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.4);
     return Row(
       children: [
         Text(
@@ -103,7 +90,7 @@ class _LogIndex extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: 1,
-            color: color.withValues(alpha: hovered ? 0.8 : 0.3),
+            color: color.withValues(alpha: active ? 0.8 : 0.3),
           ),
         ),
       ],
@@ -113,10 +100,10 @@ class _LogIndex extends StatelessWidget {
 
 /// Letterboxed images presented as "frames" from the transmission.
 class _FrameStrip extends StatelessWidget {
-  const _FrameStrip({required this.imageUrls, required this.hovered, required this.onTapFrame});
+  const _FrameStrip({required this.imageUrls, required this.active, required this.onTapFrame});
 
   final List<String> imageUrls;
-  final bool hovered;
+  final bool active;
   final ValueChanged<int> onTapFrame;
 
   static const double _stripHeight = 340;
@@ -128,7 +115,7 @@ class _FrameStrip extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 480),
-          child: _Frame(url: imageUrls.first, hovered: hovered, onTap: () => onTapFrame(0)),
+          child: _Frame(url: imageUrls.first, active: active, onTap: () => onTapFrame(0)),
         ),
       );
     }
@@ -142,7 +129,7 @@ class _FrameStrip extends StatelessWidget {
         itemBuilder: (context, index) => _Frame(
           key: ValueKey(imageUrls[index]),
           url: imageUrls[index],
-          hovered: hovered,
+          active: active,
           onTap: () => onTapFrame(index),
         ),
       ),
@@ -153,10 +140,10 @@ class _FrameStrip extends StatelessWidget {
 /// A frame sized to the image's natural aspect ratio so the photo is
 /// never cropped. Ratio is resolved once from the cached image stream.
 class _Frame extends StatefulWidget {
-  const _Frame({super.key, required this.url, required this.hovered, required this.onTap});
+  const _Frame({super.key, required this.url, required this.active, required this.onTap});
 
   final String url;
-  final bool hovered;
+  final bool active;
   final VoidCallback onTap;
 
   @override
@@ -214,7 +201,7 @@ class _FrameState extends State<_Frame> {
             }
             return RepaintBoundary(
               child: DesaturatingFrame(
-                hovered: widget.hovered,
+                active: widget.active,
                 aspectRatio: ratio,
                 child: CachedNetworkImage(
                   imageUrl: widget.url,
@@ -235,10 +222,10 @@ class _FrameState extends State<_Frame> {
 
 /// Byline + caption in editorial (non-social) styling.
 class _TransmissionBody extends StatelessWidget {
-  const _TransmissionBody({required this.post, required this.hovered});
+  const _TransmissionBody({required this.post, required this.active});
 
   final PostModel post;
-  final bool hovered;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +239,7 @@ class _TransmissionBody extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 2,
-            color: hovered ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.8),
+            color: active ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.8),
           ),
         ),
         const SizedBox(height: 2),
