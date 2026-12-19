@@ -6,6 +6,7 @@ class PostModel {
   final String timestamp;
   final String content;
   final List<String> imageUrls;
+  final List<double> imageRatios;
   int replyCount;
   int repostCount;
   int likeCount;
@@ -22,6 +23,7 @@ class PostModel {
     required this.timestamp,
     required this.content,
     required this.imageUrls,
+    this.imageRatios = const [],
     required this.replyCount,
     required this.repostCount,
     required this.likeCount,
@@ -40,6 +42,8 @@ class PostModel {
       timestamp: json['timestamp'] ?? '',
       content: json['content'] ?? '',
       imageUrls: (json['imageUrls'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      imageRatios:
+          (json['imageRatios'] as List<dynamic>?)?.map((e) => (e as num).toDouble()).toList() ?? [],
       replyCount: json['replyCount'] ?? 0,
       repostCount: json['repostCount'] ?? 0,
       likeCount: json['likeCount'] ?? 0,
@@ -59,6 +63,7 @@ class PostModel {
       'timestamp': timestamp,
       'content': content,
       'imageUrls': imageUrls,
+      'imageRatios': imageRatios,
       'replyCount': replyCount,
       'repostCount': repostCount,
       'likeCount': likeCount,

@@ -38,6 +38,7 @@ class TransmissionCard extends StatelessWidget {
         if (post.imageUrls.isNotEmpty) ...[
           _FrameStrip(
             imageUrls: post.imageUrls,
+            imageRatios: post.imageRatios,
             active: active,
             onTapFrame: (i) => _openPreview(context, i),
           ),
@@ -100,13 +101,23 @@ class _LogIndex extends StatelessWidget {
 
 /// Letterboxed images presented as "frames" from the transmission.
 class _FrameStrip extends StatelessWidget {
-  const _FrameStrip({required this.imageUrls, required this.active, required this.onTapFrame});
+  const _FrameStrip({
+    required this.imageUrls,
+    required this.imageRatios,
+    required this.active,
+    required this.onTapFrame,
+  });
 
   final List<String> imageUrls;
+  final List<double> imageRatios;
   final bool active;
   final ValueChanged<int> onTapFrame;
 
   static const double _stripHeight = 340;
+  static const double _fallbackRatio = 4 / 3;
+
+  double _ratioAt(int index) =>
+      index < imageRatios.length ? imageRatios[index] : _fallbackRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +126,12 @@ class _FrameStrip extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 480),
-          child: _Frame(url: imageUrls.first, active: active, onTap: () => onTapFrame(0)),
+          child: _Frame(
+            url: imageUrls.first,
+            aspectRatio: _ratioAt(0),
+            active: active,
+            onTap: () => onTapFrame(0),
+          ),
         ),
       );
     }
@@ -129,6 +145,7 @@ class _FrameStrip extends StatelessWidget {
         itemBuilder: (context, index) => _Frame(
           key: ValueKey(imageUrls[index]),
           url: imageUrls[index],
+          aspectRatio: _ratioAt(index),
           active: active,
           onTap: () => onTapFrame(index),
         ),
@@ -137,83 +154,41 @@ class _FrameStrip extends StatelessWidget {
   }
 }
 
-/// A frame sized to the image's natural aspect ratio so the photo is
-/// never cropped. Ratio is resolved once from the cached image stream.
-class _Frame extends StatefulWidget {
-  const _Frame({super.key, required this.url, required this.active, required this.onTap});
+/// A frame sized to the image's stored aspect ratio so the photo is
+/// never cropped and the layout is known before the image loads.
+class _Frame extends StatelessWidget {
+  const _Frame({
+    super.key,
+    required this.url,
+    required this.aspectRatio,
+    required this.active,
+    required this.onTap,
+  });
 
   final String url;
+  final double aspectRatio;
   final bool active;
   final VoidCallback onTap;
-
-  @override
-  State<_Frame> createState() => _FrameState();
-}
-
-class _FrameState extends State<_Frame> {
-  /// Resolved aspect ratios shared across instances so a warm rebuild
-  /// (e.g. tab switch) skips the async image-dimension probe.
-  static final Map<String, double> _ratioCache = {};
-
-  final ValueNotifier<double?> _aspectRatio = ValueNotifier(null);
-  ImageStream? _stream;
-  ImageStreamListener? _listener;
-
-  @override
-  void initState() {
-    super.initState();
-    final cached = _ratioCache[widget.url];
-    if (cached != null) {
-      _aspectRatio.value = cached;
-      return;
-    }
-    _stream = CachedNetworkImageProvider(widget.url).resolve(ImageConfiguration.empty);
-    _listener = ImageStreamListener((info, _) {
-      if (!mounted || info.image.height == 0) return;
-      final ratio = info.image.width / info.image.height;
-      _ratioCache[widget.url] = ratio;
-      _aspectRatio.value = ratio;
-    });
-    _stream!.addListener(_listener!);
-  }
-
-  @override
-  void dispose() {
-    if (_listener != null) _stream?.removeListener(_listener!);
-    _aspectRatio.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: widget.onTap,
-        child: ValueListenableBuilder<double?>(
-          valueListenable: _aspectRatio,
-          builder: (context, ratio, _) {
-            if (ratio == null) {
-              return AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
-              );
-            }
-            return RepaintBoundary(
-              child: DesaturatingFrame(
-                active: widget.active,
-                aspectRatio: ratio,
-                child: CachedNetworkImage(
-                  imageUrl: widget.url,
-                  fit: BoxFit.cover,
-                  memCacheWidth: 1024,
-                  filterQuality: FilterQuality.medium,
-                  placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
-                  errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
-                ),
-              ),
-            );
-          },
+        onTap: onTap,
+        child: RepaintBoundary(
+          child: DesaturatingFrame(
+            active: active,
+            aspectRatio: aspectRatio,
+            child: CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.cover,
+              memCacheWidth: 1024,
+              filterQuality: FilterQuality.medium,
+              placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
+              errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
+            ),
+          ),
         ),
       ),
     );

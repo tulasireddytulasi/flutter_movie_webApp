@@ -14,6 +14,7 @@ class XPostJson {
         "https://cdn.thefridaymovies.com/celebs/AmalaPaul%203.jpg",
         "https://cdn.thefridaymovies.com/celebs/AmalaPaul%204.jpg"
       ],
+      "imageRatios": [0.800, 0.800, 0.800, 0.599],
       "replyCount": 142,
       "repostCount": 528,
       "likeCount": 4200,
@@ -31,6 +32,7 @@ class XPostJson {
         "https://cdn.thefridaymovies.com/celebs/DharshaGupta%202.jpg",
         "https://cdn.thefridaymovies.com/celebs/DharshaGupta%203.jpg"
       ],
+      "imageRatios": [0.549, 0.508, 0.694],
       "replyCount": 89,
       "repostCount": 210,
       "likeCount": 3150,
@@ -47,6 +49,7 @@ class XPostJson {
         "https://cdn.thefridaymovies.com/celebs/RamyaRanganathan%201.jpg",
         "https://cdn.thefridaymovies.com/celebs/RamyaRanganathan%202.jpg"
       ],
+      "imageRatios": [0.799, 0.552],
       "replyCount": 45,
       "repostCount": 120,
       "likeCount": 1890,
@@ -62,6 +65,7 @@ class XPostJson {
       "imageUrls": [
         "https://cdn.thefridaymovies.com/celebs/Rashmikha%201.jpg"
       ],
+      "imageRatios": [0.538],
       "replyCount": 512,
       "repostCount": 2400,
       "likeCount": 28400,
@@ -80,6 +84,7 @@ class XPostJson {
         "https://cdn.thefridaymovies.com/celebs/Sam%203.jpg",
         "https://cdn.thefridaymovies.com/celebs/Sam%204.jpg"
       ],
+      "imageRatios": [0.753, 0.750, 0.588, 0.750],
       "replyCount": 830,
       "repostCount": 4100,
       "likeCount": 52000,
@@ -96,6 +101,7 @@ class XPostJson {
         "https://cdn.thefridaymovies.com/celebs/Thamizhvani%201.jpg",
         "https://cdn.thefridaymovies.com/celebs/Thamizhvani%202.jpg"
       ],
+      "imageRatios": [0.750, 0.508],
       "replyCount": 32,
       "repostCount": 95,
       "likeCount": 1450,
