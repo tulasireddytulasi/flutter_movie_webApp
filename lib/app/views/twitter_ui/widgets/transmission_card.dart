@@ -28,7 +28,9 @@ class TransmissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = !context.watch<DesaturationProvider>().enabled;
+    final desaturated =
+        context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final active = !desaturated;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,6 +42,7 @@ class TransmissionCard extends StatelessWidget {
             imageUrls: post.imageUrls,
             imageRatios: post.imageRatios,
             active: active,
+            desaturated: desaturated,
             onTapFrame: (i) => _openPreview(context, i),
           ),
           const SizedBox(height: 14),
@@ -105,12 +108,14 @@ class _FrameStrip extends StatelessWidget {
     required this.imageUrls,
     required this.imageRatios,
     required this.active,
+    required this.desaturated,
     required this.onTapFrame,
   });
 
   final List<String> imageUrls;
   final List<double> imageRatios;
   final bool active;
+  final bool desaturated;
   final ValueChanged<int> onTapFrame;
 
   static const double _stripHeight = 340;
@@ -130,6 +135,8 @@ class _FrameStrip extends StatelessWidget {
             url: imageUrls.first,
             aspectRatio: _ratioAt(0),
             active: active,
+            desaturated: desaturated,
+            memCacheWidth: 760,
             onTap: () => onTapFrame(0),
           ),
         ),
@@ -147,6 +154,8 @@ class _FrameStrip extends StatelessWidget {
           url: imageUrls[index],
           aspectRatio: _ratioAt(index),
           active: active,
+          desaturated: desaturated,
+          memCacheWidth: 600,
           onTap: () => onTapFrame(index),
         ),
       ),
@@ -162,12 +171,16 @@ class _Frame extends StatelessWidget {
     required this.url,
     required this.aspectRatio,
     required this.active,
+    required this.desaturated,
+    required this.memCacheWidth,
     required this.onTap,
   });
 
   final String url;
   final double aspectRatio;
   final bool active;
+  final bool desaturated;
+  final int memCacheWidth;
   final VoidCallback onTap;
 
   @override
@@ -178,13 +191,14 @@ class _Frame extends StatelessWidget {
         onTap: onTap,
         child: RepaintBoundary(
           child: DesaturatingFrame(
+            desaturated: desaturated,
             active: active,
             aspectRatio: aspectRatio,
             child: CachedNetworkImage(
               imageUrl: url,
               fit: BoxFit.cover,
-              memCacheWidth: 1024,
-              filterQuality: FilterQuality.medium,
+              memCacheWidth: memCacheWidth,
+              filterQuality: FilterQuality.low,
               placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
               errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
             ),

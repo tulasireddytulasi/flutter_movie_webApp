@@ -29,7 +29,9 @@ class ActorManifestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final indexLabel = (index + 1).toString().padLeft(3, '0');
-    final active = !context.watch<DesaturationProvider>().enabled;
+    final desaturated =
+        context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final active = !desaturated;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -49,6 +51,7 @@ class ActorManifestCard extends StatelessWidget {
               child: _ManifestPortrait(
                 profilePath: profilePath,
                 active: active,
+                desaturated: desaturated,
               ),
             ),
             const SizedBox(height: 10),
@@ -104,10 +107,12 @@ class _ManifestPortrait extends StatelessWidget {
   const _ManifestPortrait({
     required this.profilePath,
     required this.active,
+    required this.desaturated,
   });
 
   final String profilePath;
   final bool active;
+  final bool desaturated;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +125,7 @@ class _ManifestPortrait extends StatelessWidget {
         : _placeholder();
 
     return DesaturatingFrame(
+      desaturated: desaturated,
       active: active,
       aspectRatio: 2 / 3,
       child: image,

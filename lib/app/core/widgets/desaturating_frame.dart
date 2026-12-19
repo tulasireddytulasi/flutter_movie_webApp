@@ -1,46 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
-import 'package:provider/provider.dart';
 
-/// A bordered frame that renders its child grayscale or in color based on
-/// the global [DesaturationProvider] switch. [active] only sharpens the
+/// A bordered frame that renders its child grayscale or in color.
+/// [desaturated] selects the grayscale look; [active] only sharpens the
 /// border. Shared by the sci-fi "manifest" surfaces.
 class DesaturatingFrame extends StatelessWidget {
   const DesaturatingFrame({
     super.key,
+    required this.desaturated,
     this.active = false,
     required this.child,
     this.aspectRatio,
     this.borderRadius = 0,
   });
 
+  final bool desaturated;
   final bool active;
   final Widget child;
   final double? aspectRatio;
   final double borderRadius;
 
-  static const _grayscaleMatrix = <double>[
+  static const _grayscaleFilter = ColorFilter.matrix([
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0,
     0.2126, 0.7152, 0.0722, 0, 0,
     0, 0, 0, 1, 0,
-  ];
-
-  static const _identityMatrix = <double>[
-    1, 0, 0, 0, 0, //
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0, 0, 0, 1, 0,
-  ];
-
-  /// Interpolates from grayscale (t = 0) to full color (t = 1).
-  static ColorFilter saturationFilter(double t) {
-    final m = List<double>.generate(
-      20,
-      (i) => _grayscaleMatrix[i] + (_identityMatrix[i] - _grayscaleMatrix[i]) * t,
-    );
-    return ColorFilter.matrix(m);
-  }
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -48,28 +32,24 @@ class DesaturatingFrame extends StatelessWidget {
         ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
         : Theme.of(context).dividerColor.withValues(alpha: 0.15);
 
-    final desaturated = context.watch<DesaturationProvider>().enabled;
+    Widget content = aspectRatio != null
+        ? AspectRatio(aspectRatio: aspectRatio!, child: child)
+        : child;
 
-    Widget content = TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: desaturated ? 0 : 1),
-      duration: const Duration(milliseconds: 350),
-      builder: (context, t, child) =>
-          ColorFiltered(colorFilter: saturationFilter(t), child: child),
-      child: aspectRatio != null
-          ? AspectRatio(aspectRatio: aspectRatio!, child: child)
-          : child,
-    );
+    if (desaturated) {
+      content = ColorFiltered(colorFilter: _grayscaleFilter, child: content);
+    }
+    if (borderRadius > 0) {
+      content = ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: content,
+      );
+    }
 
-    content = ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: content,
-    );
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+    return Container(
       decoration: BoxDecoration(
         border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: borderRadius > 0 ? BorderRadius.circular(borderRadius) : null,
       ),
       child: content,
     );

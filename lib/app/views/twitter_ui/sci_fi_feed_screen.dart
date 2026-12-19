@@ -33,7 +33,7 @@ class _SciFiFeedScreenState extends State<SciFiFeedScreen>
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 32),
-              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
+              scrollCacheExtent: const ScrollCacheExtent.pixels(350),
               itemCount: _posts.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {
