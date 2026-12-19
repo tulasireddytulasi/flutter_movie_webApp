@@ -15,8 +15,7 @@ class ActorsPage extends StatefulWidget {
   final String actorId;
   final bool fullPage;
 
-  const ActorsPage({Key? key, required this.actorId, this.fullPage = false})
-    : super(key: key);
+  const ActorsPage({Key? key, required this.actorId, this.fullPage = false}) : super(key: key);
 
   @override
   State<ActorsPage> createState() => _ActorsPageState();
@@ -30,10 +29,7 @@ class _ActorsPageState extends State<ActorsPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      actorsInfoProvider = Provider.of<ActorsInfoProvider>(
-        context,
-        listen: false,
-      );
+      actorsInfoProvider = Provider.of<ActorsInfoProvider>(context, listen: false);
       actorsInfoProvider.getActorsInfoAPI(actorId: widget.actorId);
       actorsInfoProvider.getActorsImagesAPI(actorId: widget.actorId);
     });
@@ -44,9 +40,7 @@ class _ActorsPageState extends State<ActorsPage> {
     final double _screenWidth = MediaQuery.of(context).size.width;
     final bool _webView = _screenWidth >= 600;
     return Scaffold(
-      backgroundColor: Theme.of(
-        context,
-      ).colorScheme.surface.withValues(alpha: 0),
+      backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0),
       appBar: _webView
           ? null
           : AppBar(
@@ -64,14 +58,10 @@ class _ActorsPageState extends State<ActorsPage> {
               actions: [
                 InkWell(
                   onTap: () async {
-                    if (actorsInfoProvider.profilePic.isEmpty &&
-                        actorsInfoProvider.actorName.isEmpty)
-                      return;
-                    final String name =
-                        "Actor Name: ${actorsInfoProvider.actorName}";
+                    if (actorsInfoProvider.profilePic.isEmpty && actorsInfoProvider.actorName.isEmpty) return;
+                    final String name = "Actor Name: ${actorsInfoProvider.actorName}";
 
-                    final UniversalProvider universalProvider =
-                        Provider.of<UniversalProvider>(context, listen: false);
+                    final UniversalProvider universalProvider = Provider.of<UniversalProvider>(context, listen: false);
 
                     await universalProvider.shareImage(
                       context: context,
@@ -92,20 +82,14 @@ class _ActorsPageState extends State<ActorsPage> {
                   ),
                 ),
               ],
-              title: Text(
-                "Actors Screen",
-                style: Theme.of(context).appBarTheme.titleTextStyle,
-              ),
+              title: Text("Actors Screen", style: Theme.of(context).appBarTheme.titleTextStyle),
             ),
       body: SafeArea(
         child: Consumer<ActorsInfoProvider>(
           builder: (context, actorsInfoProvider, child) {
-            final double pageWidth =
-                getBottomSheetWidth(screenWidth: _screenWidth) + 30;
+            final double pageWidth = getBottomSheetWidth(screenWidth: _screenWidth) + 30;
             return ScrollConfiguration(
-              behavior: ScrollConfiguration.of(
-                context,
-              ).copyWith(scrollbars: false),
+              behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
               child: SingleChildScrollView(
                 controller: scrollController,
                 child: Center(
@@ -133,10 +117,7 @@ class _ActorsPageState extends State<ActorsPage> {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  handleDetailClose(
-                                    context,
-                                    fallbackRoute: '/people',
-                                  );
+                                  handleDetailClose(context, fallbackRoute: '/people');
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(2),
@@ -147,23 +128,13 @@ class _ActorsPageState extends State<ActorsPage> {
                               if (context.canPop())
                                 InkWell(
                                   onTap: () {
-                                    handleDetailClose(
-                                      context,
-                                      fallbackRoute: '/people',
-                                    );
+                                    handleDetailClose(context, fallbackRoute: '/people');
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.outlineVariant,
-                                        width: 2,
-                                      ),
+                                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 2),
                                       shape: BoxShape.circle,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surfaceContainerHighest,
+                                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                                     ),
                                     padding: const EdgeInsets.all(2),
                                     margin: const EdgeInsets.all(10),
@@ -184,14 +155,9 @@ class _ActorsPageState extends State<ActorsPage> {
                                 borderRadius: BorderRadius.circular(5),
                                 child: actorsInfoProvider.profilePic != ""
                                     ? Image.network(
-                                        ApiConstants.movieImageBaseUrlw500 +
-                                            actorsInfoProvider.profilePic,
-                                        height: getProfileImageSize(
-                                          screenSize: _screenWidth,
-                                        ),
-                                        width: getProfileImageSize(
-                                          screenSize: _screenWidth,
-                                        ),
+                                        ApiConstants.movieImageBaseUrlw500 + actorsInfoProvider.profilePic,
+                                        height: getProfileImageSize(screenSize: _screenWidth),
+                                        width: getProfileImageSize(screenSize: _screenWidth),
                                         fit: BoxFit.cover,
                                       )
                                     : Container(),
@@ -217,24 +183,11 @@ class _ActorsPageState extends State<ActorsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.only(
-                                        left: 0,
-                                        right: 5,
-                                        top: 10,
-                                        bottom: 0,
-                                      ),
-                                      child: Icon(
-                                        Icons.map,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
+                                      padding: const EdgeInsets.only(left: 0, right: 5, top: 10, bottom: 0),
+                                      child: Icon(Icons.map, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     ),
                                     Container(
-                                      margin: const EdgeInsets.only(
-                                        left: 0,
-                                        top: 10,
-                                      ),
+                                      margin: const EdgeInsets.only(left: 0, top: 10),
                                       child: RichText(
                                         softWrap: true,
                                         overflow: TextOverflow.ellipsis,
@@ -242,19 +195,10 @@ class _ActorsPageState extends State<ActorsPage> {
                                         text: TextSpan(
                                           children: [
                                             TextSpan(
-                                              text: actorsInfoProvider
-                                                  .totalMoviesActed
-                                                  .toString(),
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.titleLarge,
+                                              text: actorsInfoProvider.totalMoviesActed.toString(),
+                                              style: Theme.of(context).textTheme.titleLarge,
                                             ),
-                                            TextSpan(
-                                              text: " movies",
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodyLarge,
-                                            ),
+                                            TextSpan(text: " movies", style: Theme.of(context).textTheme.bodyLarge),
                                           ],
                                         ),
                                       ),
@@ -269,43 +213,24 @@ class _ActorsPageState extends State<ActorsPage> {
                                     softWrap: true,
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 4,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                                    style: Theme.of(context).textTheme.titleMedium,
                                   ),
                                 ),
                               ],
                             ),
                           ],
                         ),
-                        Divider(
-                          height: 1,
-                          color: Theme.of(context).dividerColor,
-                          thickness: 1,
-                        ),
+                        Divider(height: 1, color: Theme.of(context).dividerColor, thickness: 1),
                         Container(
-                          padding: const EdgeInsets.only(
-                            left: 0,
-                            right: 0,
-                            top: 10,
-                            bottom: 10,
-                          ),
+                          padding: const EdgeInsets.only(left: 0, right: 0, top: 10, bottom: 10),
                           child: Row(
                             mainAxisSize: MainAxisSize.max,
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Container(
-                                padding: const EdgeInsets.only(
-                                  left: 20,
-                                  right: 5,
-                                ),
-                                child: Icon(
-                                  Icons.map,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
+                                padding: const EdgeInsets.only(left: 20, right: 5),
+                                child: Icon(Icons.map, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               ),
                               SizedBox(
                                 width: pageWidth / 1.3,
@@ -317,16 +242,11 @@ class _ActorsPageState extends State<ActorsPage> {
                                     children: [
                                       TextSpan(
                                         text: actorsInfoProvider.dob,
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium,
+                                        style: Theme.of(context).textTheme.bodyMedium,
                                       ),
                                       TextSpan(
-                                        text:
-                                            " in ${actorsInfoProvider.birthPlace}",
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium,
+                                        text: " in ${actorsInfoProvider.birthPlace}",
+                                        style: Theme.of(context).textTheme.bodyMedium,
                                       ),
                                     ],
                                   ),
@@ -337,15 +257,8 @@ class _ActorsPageState extends State<ActorsPage> {
                         ),
                         Container(
                           width: pageWidth / 1,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceContainer,
-                          ),
-                          padding: const EdgeInsets.only(
-                            left: 20,
-                            top: 20,
-                            right: 10,
-                            bottom: 15,
-                          ),
+                          decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer),
+                          padding: const EdgeInsets.only(left: 20, top: 20, right: 10, bottom: 15),
                           child: ExpandableText(
                             text: actorsInfoProvider.biography,
                             maxLines: 3,
@@ -354,20 +267,18 @@ class _ActorsPageState extends State<ActorsPage> {
                         ),
                         const LabelWidget(label: "Actor Pics"),
                         Container(
-                          height: _screenWidth >= 900
-                              ? 250
-                              : 130, //getSimilarMoviesSectionHeight(screenSize: _screenWidth),
+                          height: getSimilarMoviesImageHeight(screenSize: _screenWidth),
+                          //getSimilarMoviesSectionHeight(screenSize: _screenWidth),
                           margin: const EdgeInsets.only(top: 0, left: 10),
                           child: ActorsImages(),
                         ),
                         const LabelWidget(label: "Known For"),
                         Container(
-                          height: getSimilarMoviesSectionHeight(
-                            screenSize: _screenWidth,
-                          ),
+                          height: ActorMoviesWidget.sectionHeightFor(_screenWidth),
                           margin: const EdgeInsets.only(top: 0, left: 10),
                           child: ActorMoviesWidget(actorId: widget.actorId),
                         ),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
