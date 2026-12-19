@@ -9,11 +9,21 @@ final List<PostModel> _posts =
 
 /// Sci-fi minimal take on the movie feed: posts rendered as numbered
 /// "transmission log" entries in a single editorial column.
-class SciFiFeedScreen extends StatelessWidget {
+class SciFiFeedScreen extends StatefulWidget {
   const SciFiFeedScreen({super.key});
 
   @override
+  State<SciFiFeedScreen> createState() => _SciFiFeedScreenState();
+}
+
+class _SciFiFeedScreenState extends State<SciFiFeedScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(

@@ -164,6 +164,10 @@ class _Frame extends StatefulWidget {
 }
 
 class _FrameState extends State<_Frame> {
+  /// Resolved aspect ratios shared across instances so a warm rebuild
+  /// (e.g. tab switch) skips the async image-dimension probe.
+  static final Map<String, double> _ratioCache = {};
+
   final ValueNotifier<double?> _aspectRatio = ValueNotifier(null);
   ImageStream? _stream;
   ImageStreamListener? _listener;
@@ -171,10 +175,17 @@ class _FrameState extends State<_Frame> {
   @override
   void initState() {
     super.initState();
+    final cached = _ratioCache[widget.url];
+    if (cached != null) {
+      _aspectRatio.value = cached;
+      return;
+    }
     _stream = CachedNetworkImageProvider(widget.url).resolve(ImageConfiguration.empty);
     _listener = ImageStreamListener((info, _) {
       if (!mounted || info.image.height == 0) return;
-      _aspectRatio.value = info.image.width / info.image.height;
+      final ratio = info.image.width / info.image.height;
+      _ratioCache[widget.url] = ratio;
+      _aspectRatio.value = ratio;
     });
     _stream!.addListener(_listener!);
   }
@@ -201,14 +212,16 @@ class _FrameState extends State<_Frame> {
                 child: Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
               );
             }
-            return DesaturatingFrame(
-              hovered: widget.hovered,
-              aspectRatio: ratio,
-              child: CachedNetworkImage(
-                imageUrl: widget.url,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
-                errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
+            return RepaintBoundary(
+              child: DesaturatingFrame(
+                hovered: widget.hovered,
+                aspectRatio: ratio,
+                child: CachedNetworkImage(
+                  imageUrl: widget.url,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
+                  errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
+                ),
               ),
             );
           },
