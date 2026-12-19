@@ -27,7 +27,7 @@ class PeopleScreen extends StatelessWidget {
                 dividerColor: Colors.transparent,
                 tabs: [
                   Tab(text: 'All Actors'),
-                  Tab(text: 'Movie Feed'),
+                  Tab(text: 'Memory Feed'),
                 ],
               ),
               Expanded(child: TabBarView(children: [SciFiActorsPage(), SciFiFeedScreen()])),

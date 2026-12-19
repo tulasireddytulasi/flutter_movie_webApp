@@ -68,7 +68,7 @@ class _TransmissionCardState extends State<TransmissionCard> {
   }
 }
 
-/// `LOG 042 · 02H AGO ─────────` — numbered log entry header.
+/// `MEM 042 · 02H AGO ─────────` — numbered memory-bank entry header.
 class _LogIndex extends StatelessWidget {
   const _LogIndex({required this.index, required this.timestamp, required this.hovered});
 
@@ -83,7 +83,7 @@ class _LogIndex extends StatelessWidget {
     return Row(
       children: [
         Text(
-          'LOG ${(index + 1).toString().padLeft(3, '0')}',
+          'MEM ${(index + 1).toString().padLeft(3, '0')}',
           style: TextStyle(fontFamily: 'monospace', fontSize: 11, letterSpacing: 2, color: color),
         ),
         if (timestamp.isNotEmpty) ...[

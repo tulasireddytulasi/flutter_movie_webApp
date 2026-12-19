@@ -28,9 +28,9 @@ class SciFiFeedScreen extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 24),
                     child: ManifestHeader(
-                      title: 'MOVIE FEED',
+                      title: 'MEMORY FEED',
                       loadedCount: _posts.length,
-                      countLabel: 'TRANSMISSIONS LOGGED',
+                      countLabel: 'MEMORIES IMPLANTED',
                     ),
                   );
                 }
