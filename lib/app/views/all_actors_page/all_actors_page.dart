@@ -30,11 +30,7 @@ class PeopleScreen extends StatelessWidget {
                   Tab(text: 'Movie Feed'),
                 ],
               ),
-              Expanded(
-                child: TabBarView(
-                  children: [SciFiActorsPage(), TwitterFeedScreen()],
-                ),
-              ),
+              Expanded(child: TabBarView(children: [SciFiActorsPage(), TwitterFeedScreen()])),
             ],
           ),
         ),
