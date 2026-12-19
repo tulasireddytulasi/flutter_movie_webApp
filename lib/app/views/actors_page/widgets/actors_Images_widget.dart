@@ -5,14 +5,8 @@ import 'package:moviewebapp/app/core/utils/common_functions.dart';
 import 'package:moviewebapp/app/views/image_preview_screen/image_preview_screen.dart';
 import 'package:provider/provider.dart';
 
-class ActorsImages extends StatefulWidget {
-  const ActorsImages({Key? key}) : super(key: key);
-
-  @override
-  State<ActorsImages> createState() => _ActorsImagesState();
-}
-
-class _ActorsImagesState extends State<ActorsImages> {
+class ActorsImages extends StatelessWidget {
+  const ActorsImages({super.key});
   @override
   Widget build(BuildContext context) {
     return Consumer<ActorsInfoProvider>(builder: (context, actorInfoProvider, child) {
@@ -51,33 +45,86 @@ class _ActorsImagesState extends State<ActorsImages> {
   }
 }
 
-class ActorsImagesCard extends StatelessWidget {
-  const ActorsImagesCard({Key? key, required this.actorImage, required this.voidCallback}) : super(key: key);
+class ActorsImagesCard extends StatefulWidget {
+  const ActorsImagesCard({super.key, required this.actorImage, required this.voidCallback});
 
   final String actorImage;
   final VoidCallback voidCallback;
 
   @override
+  State<ActorsImagesCard> createState() => _ActorsImagesCardState();
+}
+
+class _ActorsImagesCardState extends State<ActorsImagesCard> {
+  final ValueNotifier<int> _retryCount = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _retryCount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _retryImage() async {
+    await NetworkImage(ApiConstants.movieImageBaseUrlw185 + widget.actorImage).evict();
+    if (!mounted) return;
+    _retryCount.value++;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final double _screenWidth = MediaQuery.of(context).size.width;
-    return Column(
-      children: [
-        InkWell(
-          onTap: voidCallback,
-          child: Container(
-            padding: const EdgeInsets.only(left: 10),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(5.0),
-              child: Image.network(
-                ApiConstants.movieImageBaseUrlw185 + actorImage,
-                width: getSimilarMoviesImageWidth(screenSize: _screenWidth),
-                height: getSimilarMoviesImageHeight(screenSize: _screenWidth),
-                fit: BoxFit.cover,
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: InkWell(
+          onTap: widget.voidCallback,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5.0),
+            child: SizedBox(
+              width: getSimilarMoviesImageWidth(screenSize: screenWidth),
+              height: getSimilarMoviesImageHeight(screenSize: screenWidth),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _retryCount,
+                builder: (context, retryCount, child) => Image.network(
+                  ApiConstants.movieImageBaseUrlw185 + widget.actorImage,
+                  key: ValueKey('${widget.actorImage}_$retryCount'),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => ImageRetryPlaceholder(
+                    onRetry: _retryImage,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class ImageRetryPlaceholder extends StatelessWidget {
+  const ImageRetryPlaceholder({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.broken_image_outlined),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
