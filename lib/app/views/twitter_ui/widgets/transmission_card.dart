@@ -46,9 +46,9 @@ class TransmissionCard extends StatelessWidget {
         ],
         _TransmissionBody(post: post, active: active),
         const SizedBox(height: 14),
-        Opacity(
-          opacity: active ? 1 : 0.55,
-          child: FooterWidget(post: post),
+        FooterWidget(
+          post: post,
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: active ? 0.9 : 0.35),
         ),
         const SizedBox(height: 28),
       ],

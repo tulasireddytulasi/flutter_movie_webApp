@@ -16,13 +16,17 @@ class TwitterLikeButton extends StatefulWidget {
   final double iconSize;
   final double textSize;
 
+  /// Icon/count color while unliked. Liked state stays red.
+  final Color color;
+
   const TwitterLikeButton(
       {Key? key,
       required this.isLiked,
       required this.likeCount,
       this.onTap,
       required this.iconSize,
-      required this.textSize})
+      required this.textSize,
+      this.color = const Color(0xFF71767B)})
       : super(key: key);
 
   @override
@@ -141,7 +145,7 @@ class _TwitterLikeButtonState extends State<TwitterLikeButton> with SingleTicker
                   style: TextStyle(
                     fontSize: widget.textSize,
                     fontWeight: FontWeight.w500,
-                    color: state.isLiked ? const Color(0xFFE0245E) : const Color(0xFF71767B),
+                    color: state.isLiked ? const Color(0xFFE0245E) : widget.color,
                   ),
                 ),
               ),
@@ -176,7 +180,7 @@ class _TwitterLikeButtonState extends State<TwitterLikeButton> with SingleTicker
                           child: Icon(
                             state.isLiked ? Icons.favorite : Icons.favorite_border,
                             size: widget.iconSize,
-                            color: state.isLiked ? const Color(0xFFE0245E) : const Color(0xFF71767B),
+                            color: state.isLiked ? const Color(0xFFE0245E) : widget.color,
                           ),
                         );
                       },
