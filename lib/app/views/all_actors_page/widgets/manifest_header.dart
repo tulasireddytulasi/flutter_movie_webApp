@@ -3,9 +3,16 @@ import 'package:flutter/material.dart';
 /// Header for the sci-fi manifest screen: oversized hairline title,
 /// a subtitle with the loaded profile count, and a rule line.
 class ManifestHeader extends StatelessWidget {
-  const ManifestHeader({super.key, required this.loadedCount});
+  const ManifestHeader({
+    super.key,
+    required this.title,
+    required this.loadedCount,
+    this.countLabel = 'PROFILES INDEXED',
+  });
 
+  final String title;
   final int loadedCount;
+  final String countLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +21,7 @@ class ManifestHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'ALL ACTORS',
+          title,
           style: TextStyle(
             fontSize: 42,
             fontWeight: FontWeight.w200,
@@ -26,7 +33,7 @@ class ManifestHeader extends StatelessWidget {
         Row(
           children: [
             Text(
-              '${loadedCount.toString().padLeft(4, '0')} PROFILES INDEXED',
+              '${loadedCount.toString().padLeft(4, '0')} $countLabel',
               style: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 11,

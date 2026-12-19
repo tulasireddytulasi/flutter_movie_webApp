@@ -86,6 +86,7 @@ class _SciFiActorsPageState extends State<SciFiActorsPage>
                   ListenableBuilder(
                     listenable: _pagingController,
                     builder: (context, _) => ManifestHeader(
+                      title: 'ALL ACTORS',
                       loadedCount:
                           _pagingController.itemList?.length ?? 0,
                     ),

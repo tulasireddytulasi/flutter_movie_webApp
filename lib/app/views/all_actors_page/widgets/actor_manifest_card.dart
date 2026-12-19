@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
+import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 
@@ -44,7 +45,6 @@ class _ActorManifestCardState extends State<ActorManifestCard> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final indexLabel = (widget.index + 1).toString().padLeft(3, '0');
 
     return MouseRegion(
@@ -65,7 +65,6 @@ class _ActorManifestCardState extends State<ActorManifestCard> {
                   child: _ManifestPortrait(
                     profilePath: widget.profilePath,
                     hovered: hovered,
-                    borderColor: theme.dividerColor,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -123,35 +122,10 @@ class _ManifestPortrait extends StatelessWidget {
   const _ManifestPortrait({
     required this.profilePath,
     required this.hovered,
-    required this.borderColor,
   });
 
   final String profilePath;
   final bool hovered;
-  final Color borderColor;
-
-  static const _grayscaleMatrix = <double>[
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0,
-    0.2126, 0.7152, 0.0722, 0, 0,
-    0, 0, 0, 1, 0,
-  ];
-
-  static const _identityMatrix = <double>[
-    1, 0, 0, 0, 0, //
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0, 0, 0, 1, 0,
-  ];
-
-  /// Interpolates from grayscale (t = 0) to full color (t = 1).
-  static ColorFilter _saturationFilter(double t) {
-    final m = List<double>.generate(
-      20,
-      (i) => _grayscaleMatrix[i] + (_identityMatrix[i] - _grayscaleMatrix[i]) * t,
-    );
-    return ColorFilter.matrix(m);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,28 +137,10 @@ class _ManifestPortrait extends StatelessWidget {
           )
         : _placeholder();
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: hovered
-              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
-              : borderColor.withValues(alpha: 0.15),
-        ),
-      ),
-      child: ClipRect(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: hovered ? 1 : 0),
-          duration: const Duration(milliseconds: 350),
-          builder: (context, t, child) {
-            return ColorFiltered(
-              colorFilter: _saturationFilter(t),
-              child: child,
-            );
-          },
-          child: AspectRatio(aspectRatio: 2 / 3, child: image),
-        ),
-      ),
+    return DesaturatingFrame(
+      hovered: hovered,
+      aspectRatio: 2 / 3,
+      child: image,
     );
   }
 
