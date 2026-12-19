@@ -18,6 +18,7 @@ class ActorManifestCard extends StatelessWidget {
     required this.actorName,
     required this.profilePath,
     this.department,
+    this.imageAspectRatio = 2 / 3,
   });
 
   final int index;
@@ -25,6 +26,7 @@ class ActorManifestCard extends StatelessWidget {
   final String actorName;
   final String profilePath;
   final String? department;
+  final double imageAspectRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class ActorManifestCard extends StatelessWidget {
                 profilePath: profilePath,
                 active: active,
                 desaturated: desaturated,
+                aspectRatio: imageAspectRatio,
               ),
             ),
             const SizedBox(height: 10),
@@ -108,11 +111,13 @@ class _ManifestPortrait extends StatelessWidget {
     required this.profilePath,
     required this.active,
     required this.desaturated,
+    required this.aspectRatio,
   });
 
   final String profilePath;
   final bool active;
   final bool desaturated;
+  final double aspectRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +132,7 @@ class _ManifestPortrait extends StatelessWidget {
     return DesaturatingFrame(
       desaturated: desaturated,
       active: active,
-      aspectRatio: 2 / 3,
+      aspectRatio: aspectRatio,
       child: image,
     );
   }
