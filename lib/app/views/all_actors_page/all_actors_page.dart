@@ -6,6 +6,7 @@ import 'package:moviewebapp/app/core/utils/screen_sizes.dart';
 import 'package:moviewebapp/app/views/all_actors_page/widgets/actor_card.dart';
 import 'package:moviewebapp/app/views/home_page/widgets/circular_image_widgets.dart';
 import 'package:moviewebapp/app/providers/people_provider.dart';
+import 'package:moviewebapp/app/views/all_actors_page/sci_fi_actors_page.dart';
 import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
 
@@ -31,7 +32,7 @@ class PeopleScreen extends StatelessWidget {
               ),
               Expanded(
                 child: TabBarView(
-                  children: [AllActorsPage(), TwitterFeedScreen()],
+                  children: [SciFiActorsPage(), TwitterFeedScreen()],
                 ),
               ),
             ],
