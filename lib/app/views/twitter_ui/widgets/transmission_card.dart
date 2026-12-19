@@ -219,6 +219,8 @@ class _FrameState extends State<_Frame> {
                 child: CachedNetworkImage(
                   imageUrl: widget.url,
                   fit: BoxFit.cover,
+                  memCacheWidth: 1024,
+                  filterQuality: FilterQuality.medium,
                   placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
                   errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),
                 ),

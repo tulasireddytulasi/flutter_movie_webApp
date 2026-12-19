@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:moviewebapp/app/core/repository/json_objects/x_post_json.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
 import 'package:moviewebapp/app/views/all_actors_page/widgets/manifest_header.dart';
@@ -32,6 +33,7 @@ class _SciFiFeedScreenState extends State<SciFiFeedScreen>
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 32),
+              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
               itemCount: _posts.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {
