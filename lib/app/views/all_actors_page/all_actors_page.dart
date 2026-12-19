@@ -9,6 +9,7 @@ import 'package:moviewebapp/app/providers/people_provider.dart';
 import 'package:moviewebapp/app/views/all_actors_page/sci_fi_actors_page.dart';
 import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
+import 'package:moviewebapp/app/views/spotlight/spotlight_screen.dart';
 
 class PeopleScreen extends StatelessWidget {
   const PeopleScreen({super.key});
@@ -16,7 +17,7 @@ class PeopleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
@@ -28,9 +29,10 @@ class PeopleScreen extends StatelessWidget {
                 tabs: [
                   Tab(text: 'All Actors'),
                   Tab(text: 'Movie Feed'),
+                  Tab(text: 'Spotlight'),
                 ],
               ),
-              Expanded(child: TabBarView(children: [SciFiActorsPage(), TwitterFeedScreen()])),
+              Expanded(child: TabBarView(children: [SciFiActorsPage(), TwitterFeedScreen(), SpotlightScreen()])),
             ],
           ),
         ),
