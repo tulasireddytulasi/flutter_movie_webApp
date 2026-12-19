@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
 import 'package:moviewebapp/app/views/navigation_menu/movie_account_button.dart';
-import 'package:provider/provider.dart';
+import 'package:moviewebapp/app/views/navigation_menu/widgets/monochrome_toggle.dart';
 
 class MovieAppBar extends StatefulWidget {
   final int selectedIndex;
@@ -93,32 +92,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
                 const SizedBox(width: 20),
                 for (var i = 0; i < widget.titles.length; i++) _navItem(context, i, widget.titles[i]),
                 const Spacer(),
-                Consumer<DesaturationProvider>(
-                  builder: (context, desaturation, _) => Tooltip(
-                    message: 'Toggle monochrome',
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'B&W',
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 11,
-                            letterSpacing: 1.5,
-                            color: _idleColor,
-                          ),
-                        ),
-                        Transform.scale(
-                          scale: 0.75,
-                          child: Switch(
-                            value: desaturation.enabled,
-                            onChanged: desaturation.setEnabled,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                MonochromeToggle(color: _idleColor),
                 IconButton(
                   tooltip: 'Search',
                   onPressed: widget.onSearch ?? () => _select(widget.searchIndex),

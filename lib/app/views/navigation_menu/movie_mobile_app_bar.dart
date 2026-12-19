@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:moviewebapp/app/views/navigation_menu/movie_account_button.dart';
+import 'package:moviewebapp/app/views/navigation_menu/widgets/monochrome_toggle.dart';
 
 class MovieMobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MovieMobileAppBar({super.key, required this.title, required this.onSearch, this.onLogoTap});
@@ -50,6 +51,7 @@ class MovieMobileAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                   ),
+                  MonochromeToggle(showLabel: false, color: iconColor),
                   IconButton(
                     tooltip: 'Search',
                     onPressed: onSearch,

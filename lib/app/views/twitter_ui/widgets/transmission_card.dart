@@ -88,9 +88,9 @@ class _LogIndex extends StatelessWidget {
         ],
         const SizedBox(width: 12),
         Expanded(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: Divider(
             height: 1,
+            thickness: 1,
             color: color.withValues(alpha: active ? 0.8 : 0.3),
           ),
         ),
