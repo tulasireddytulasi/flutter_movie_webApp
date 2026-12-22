@@ -91,7 +91,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'MOVIE HUTTER',
+                  'THE FRIDAY MOVIES',
                   style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 12,
