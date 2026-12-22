@@ -48,7 +48,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
   }
 
   Color get _idleColor =>
-      widget.transparent ? Colors.white.withValues(alpha: 0.85) : Theme.of(context).colorScheme.onSurfaceVariant;
+      widget.transparent ? Colors.white.withValues(alpha: 0.95) : Theme.of(context).colorScheme.onSurfaceVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +66,19 @@ class _MovieAppBarState extends State<MovieAppBar> {
               ? LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
+                  colors: [
+                    Colors.black.withValues(alpha: 0.92),
+                    Colors.black.withValues(alpha: 0.45),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.75, 1.0],
                 )
               : null,
           border: Border(
             bottom: BorderSide(
-              color: widget.transparent ? Colors.transparent : colorScheme.outlineVariant.withValues(alpha: 0.15),
+              color: widget.transparent
+                  ? Colors.white.withValues(alpha: 0.15)
+                  : colorScheme.outlineVariant.withValues(alpha: 0.15),
             ),
           ),
         ),

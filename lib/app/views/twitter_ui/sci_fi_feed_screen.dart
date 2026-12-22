@@ -5,8 +5,7 @@ import 'package:moviewebapp/app/models/post_model.dart';
 import 'package:moviewebapp/app/views/all_actors_page/widgets/manifest_header.dart';
 import 'package:moviewebapp/app/views/twitter_ui/widgets/transmission_card.dart';
 
-final List<PostModel> _posts =
-    XPostJson.marvelMovies.map((item) => PostModel.fromJson(item)).toList();
+final List<PostModel> _posts = XPostJson.marvelMovies.map((item) => PostModel.fromJson(item)).toList();
 
 /// Sci-fi minimal take on the movie feed: posts rendered as numbered
 /// "transmission log" entries in a single editorial column.
@@ -17,8 +16,7 @@ class SciFiFeedScreen extends StatefulWidget {
   State<SciFiFeedScreen> createState() => _SciFiFeedScreenState();
 }
 
-class _SciFiFeedScreenState extends State<SciFiFeedScreen>
-    with AutomaticKeepAliveClientMixin {
+class _SciFiFeedScreenState extends State<SciFiFeedScreen> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -46,10 +44,7 @@ class _SciFiFeedScreenState extends State<SciFiFeedScreen>
                     ),
                   );
                 }
-                return TransmissionCard(
-                  post: _posts[index - 1],
-                  index: index - 1,
-                );
+                return TransmissionCard(post: _posts[index - 1], index: index - 1);
               },
             ),
           ),
