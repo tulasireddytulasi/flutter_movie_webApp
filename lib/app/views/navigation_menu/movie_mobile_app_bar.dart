@@ -43,11 +43,17 @@ class MovieMobileAppBar extends StatelessWidget implements PreferredSizeWidget {
                       layoutBuilder: (current, previous) =>
                           Stack(alignment: Alignment.centerLeft, children: [...previous, if (current != null) current]),
                       child: Text(
-                        title,
+                        title.toUpperCase(),
                         key: ValueKey(title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 15,
+                          letterSpacing: 3,
+                          color: iconColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

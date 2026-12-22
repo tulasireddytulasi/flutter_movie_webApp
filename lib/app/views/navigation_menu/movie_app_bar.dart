@@ -86,15 +86,25 @@ class _MovieAppBarState extends State<MovieAppBar> {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () => _select(0),
-                    child: Padding(padding: const EdgeInsets.all(4), child: Image.asset(movieIcon, height: 38)),
+                    child: Padding(padding: const EdgeInsets.all(4), child: Image.asset(movieIcon, height: 34)),
                   ),
                 ),
-                const SizedBox(width: 20),
+                const SizedBox(width: 10),
+                Text(
+                  'MOVIE HUTTER',
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    letterSpacing: 4,
+                    color: _idleColor,
+                  ),
+                ),
+                const SizedBox(width: 28),
                 for (var i = 0; i < widget.titles.length; i++) _navItem(context, i, widget.titles[i]),
                 const Spacer(),
                 MonochromeToggle(color: _idleColor),
                 IconButton(
-                  tooltip: 'Search',
+                  tooltip: 'SRCH',
                   onPressed: widget.onSearch ?? () => _select(widget.searchIndex),
                   style: IconButton.styleFrom(
                     backgroundColor: searchSelected ? colorScheme.primary.withValues(alpha: 0.15) : null,
@@ -108,7 +118,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Notifications',
+                  tooltip: 'ALRT',
                   onPressed: () {},
                   icon: Icon(Icons.notifications_none_rounded, color: _idleColor),
                 ),
@@ -125,25 +135,48 @@ class _MovieAppBarState extends State<MovieAppBar> {
   Widget _navItem(BuildContext context, int index, String title) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = index == widget.selectedIndex;
+    final itemColor =
+        selected ? colorScheme.onSurface : _idleColor.withValues(alpha: 0.7);
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsets.only(right: 4),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
         onTap: () => _select(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? colorScheme.primary.withValues(alpha: 0.15) : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: selected ? colorScheme.primary : _idleColor,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            border: Border(
+              bottom: BorderSide(
+                width: 1,
+                color: selected ? colorScheme.primary : Colors.transparent,
+              ),
             ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '0${index + 1}',
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  letterSpacing: 1,
+                  color: selected
+                      ? colorScheme.primary
+                      : itemColor.withValues(alpha: 0.4),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                title.toUpperCase(),
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  color: itemColor,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -34,7 +34,26 @@ class MovieAccountButton extends StatelessWidget {
         }
         final user = session.data;
         if (user == null) {
-          return TextButton(onPressed: () => showMovieLoginDialog(context), child: const Text('Login'));
+          return InkWell(
+            onTap: () => showMovieLoginDialog(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Text(
+                'LOGIN ▷',
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  letterSpacing: 2,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          );
         }
         return PopupMenuButton<String>(
           tooltip: 'Account',
