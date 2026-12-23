@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moviewebapp/app/views/account_screen/account_screen.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_view_screen.dart';
 import 'package:moviewebapp/app/views/actors_page/actors_page.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
@@ -111,6 +112,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/uploads',
       builder: (context, state) => const R2UploadScreen(),
+    ),
+    GoRoute(
+      path: '/account',
+      builder: (context, state) => const AccountScreen(),
     ),
     GoRoute(
       path: '/blogs/create',

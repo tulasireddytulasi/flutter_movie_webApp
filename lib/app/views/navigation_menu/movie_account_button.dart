@@ -7,13 +7,6 @@ import 'package:provider/provider.dart';
 class MovieAccountButton extends StatelessWidget {
   const MovieAccountButton({super.key});
 
-  Future<void> _signOut(BuildContext context, AuthSession session) async {
-    final message = await session.signOut();
-    if (context.mounted && message != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthSession>(
@@ -55,8 +48,9 @@ class MovieAccountButton extends StatelessWidget {
             ),
           );
         }
-        return PopupMenuButton<String>(
-          tooltip: 'Account',
+        return IconButton(
+          tooltip: 'Identity file',
+          onPressed: () => context.push('/account'),
           icon: CircleAvatar(
             radius: 15,
             backgroundColor: Theme.of(context).colorScheme.primary,
@@ -67,22 +61,6 @@ class MovieAccountButton extends StatelessWidget {
                     style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontWeight: FontWeight.w700),
                   ),
           ),
-          onSelected: (value) {
-            if (value == 'upload') context.push('/uploads');
-            if (value == 'signOut') _signOut(context, auth);
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem<String>(enabled: false, child: Text(user.email.isEmpty ? 'Signed in' : user.email)),
-            const PopupMenuItem<String>(
-              value: 'upload',
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.cloud_upload_outlined),
-                title: Text('Upload media'),
-              ),
-            ),
-            const PopupMenuItem<String>(value: 'signOut', child: Text('Sign out')),
-          ],
         );
       },
     );
