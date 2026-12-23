@@ -18,6 +18,12 @@ class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
   Future<void> _signOut(BuildContext context, AuthSession auth) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.8),
+      builder: (_) => const _TerminateDialog(),
+    );
+    if (confirmed != true || !context.mounted) return;
     final message = await auth.signOut();
     if (!context.mounted) return;
     if (message != null) {
@@ -81,31 +87,52 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        IconButton(
-          tooltip: 'Back',
-          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-          icon: Icon(Icons.arrow_back, size: 20, color: scheme.onSurface),
-        ),
-        const SizedBox(width: 4),
-        Text(
+    final statusColor = active ? scheme.primary : scheme.onSurface.withValues(alpha: 0.35);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 520;
+        final title = Text(
           'IDENTITY FILE',
-          style: TextStyle(fontFamily: _mono, fontSize: 13, letterSpacing: 3, color: scheme.onSurface),
-        ),
-        const SizedBox(width: 14),
-        Expanded(child: Divider(height: 1, thickness: 1, color: scheme.onSurface.withValues(alpha: 0.15))),
-        const SizedBox(width: 14),
-        Text(
-          active ? 'STATUS: ACTIVE' : 'STATUS: OFFLINE',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: _mono,
-            fontSize: 10,
-            letterSpacing: 2,
-            color: active ? scheme.primary : scheme.onSurface.withValues(alpha: 0.35),
+            fontSize: compact ? 12 : 13,
+            letterSpacing: compact ? 2 : 3,
+            color: scheme.onSurface,
           ),
-        ),
-      ],
+        );
+        final status = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 6, height: 6, color: statusColor),
+            const SizedBox(width: 6),
+            Text(
+              compact ? (active ? 'ACTIVE' : 'OFFLINE') : (active ? 'STATUS: ACTIVE' : 'STATUS: OFFLINE'),
+              style: TextStyle(fontFamily: _mono, fontSize: 10, letterSpacing: 2, color: statusColor),
+            ),
+          ],
+        );
+        return Row(
+          children: [
+            IconButton(
+              tooltip: 'Back',
+              onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+              icon: Icon(Icons.arrow_back, size: 20, color: scheme.onSurface),
+            ),
+            const SizedBox(width: 4),
+            if (compact)
+              Expanded(child: title)
+            else ...[
+              title,
+              const SizedBox(width: 14),
+              Expanded(child: Divider(height: 1, thickness: 1, color: scheme.onSurface.withValues(alpha: 0.15))),
+            ],
+            const SizedBox(width: 12),
+            status,
+          ],
+        );
+      },
     );
   }
 }
@@ -378,6 +405,104 @@ class _NoIdentity extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Blade Runner-style confirmation: hairline frame, warning header,
+/// and two monospace actions. Pops `true` to terminate.
+class _TerminateDialog extends StatelessWidget {
+  const _TerminateDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurface.withValues(alpha: 0.5);
+    return Dialog(
+      backgroundColor: scheme.surface,
+      shape: RoundedRectangleBorder(side: BorderSide(color: scheme.error.withValues(alpha: 0.6))),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(width: 6, height: 6, color: scheme.error),
+                  const SizedBox(width: 8),
+                  Text(
+                    'WARNING',
+                    style: TextStyle(fontFamily: _mono, fontSize: 10, letterSpacing: 3, color: scheme.error),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Divider(height: 1, thickness: 1, color: scheme.error.withValues(alpha: 0.3))),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'TERMINATE SESSION?',
+                style: TextStyle(
+                  fontFamily: _mono,
+                  fontSize: 15,
+                  letterSpacing: 3,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Your identity will be disconnected from this terminal.',
+                style: TextStyle(fontFamily: _mono, fontSize: 11, height: 1.6, letterSpacing: 0.5, color: muted),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DialogButton(
+                      label: 'ABORT',
+                      color: scheme.onSurface,
+                      onTap: () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _DialogButton(
+                      label: 'TERMINATE ▷',
+                      color: scheme.error,
+                      onTap: () => Navigator.of(context).pop(true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialogButton extends StatelessWidget {
+  const _DialogButton({required this.label, required this.color, required this.onTap});
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(border: Border.all(color: color.withValues(alpha: 0.5))),
+        child: Text(label, style: TextStyle(fontFamily: _mono, fontSize: 11, letterSpacing: 2.5, color: color)),
       ),
     );
   }
