@@ -28,8 +28,8 @@ class AppTheme {
   );
 
   /// Primary brand colors
-  static const Color _primaryDark = Color(0xFF89cfbe);
-  static const Color _primaryLight = Color(0xFF1B2230);
+  static const Color _primary = Color(0xFFE32636);
+  static const Color _secondary = Color(0xFF86565B);
 
   /// Dark theme surface colors
   static const Color _darkSurfaceDark = Color(0xFF1D1C1C);
@@ -53,13 +53,15 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       extensions: const [_themeColors],
-      primaryColor: _primaryLight,
+      primaryColor: _primary,
       scaffoldBackgroundColor: _lightSurfaceDark,
       colorScheme: ColorScheme.light(
-        primary: _primaryLight,
-        primaryContainer: _primaryLight.withValues(alpha: 0.1),
-        secondary: _primaryDark,
-        secondaryContainer: _primaryDark.withValues(alpha: 0.1),
+        primary: _primary,
+        primaryContainer: _primary.withValues(alpha: 0.1),
+        onPrimary: Colors.white,
+        secondary: _secondary,
+        onSecondary: Colors.white,
+        secondaryContainer: _secondary.withValues(alpha: 0.1),
         tertiary: Colors.blue,
         onTertiary: Colors.white,
         surface: _lightSurfaceDark,
@@ -108,7 +110,7 @@ class AppTheme {
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: _primaryLight,
+          backgroundColor: _primary,
           foregroundColor: Colors.white,
           elevation: 2,
           padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -126,8 +128,8 @@ class AppTheme {
       // Outlined Button Theme
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: _primaryLight,
-          side: BorderSide(color: _primaryLight),
+          foregroundColor: _primary,
+          side: BorderSide(color: _primary),
           padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
@@ -143,7 +145,7 @@ class AppTheme {
       // Text Button Theme
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: _primaryLight,
+          foregroundColor: _primary,
           textStyle: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -167,7 +169,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: _primaryLight, width: 2),
+          borderSide: BorderSide(color: _primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -190,7 +192,7 @@ class AppTheme {
       // Bottom Navigation Bar Theme
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: _lightSurfaceDark,
-        selectedItemColor: _primaryLight,
+        selectedItemColor: _primary,
         unselectedItemColor: _lightTextSecondary,
         elevation: 8,
       ),
@@ -209,13 +211,15 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       extensions: const [_themeColors],
-      primaryColor: _primaryDark,
+      primaryColor: _primary,
       scaffoldBackgroundColor: _darkSurfaceDark,
       colorScheme: ColorScheme.dark(
-        primary: _primaryDark,
-        primaryContainer: _primaryDark.withValues(alpha: 0.2),
-        secondary: _primaryLight,
-        secondaryContainer: _primaryLight.withValues(alpha: 0.2),
+        primary: _primary,
+        primaryContainer: _primary.withValues(alpha: 0.2),
+        onPrimary: Colors.white,
+        secondary: _secondary,
+        onSecondary: Colors.white,
+        secondaryContainer: _secondary.withValues(alpha: 0.2),
         tertiary: Colors.blue,
         onTertiary: Colors.white,
         surface: _darkSurfaceDark,
@@ -264,8 +268,8 @@ class AppTheme {
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: _primaryDark,
-          foregroundColor: _darkSurfaceDark,
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
           elevation: 2,
           padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
@@ -282,8 +286,8 @@ class AppTheme {
       // Outlined Button Theme
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: _primaryDark,
-          side: BorderSide(color: _primaryDark),
+          foregroundColor: _primary,
+          side: BorderSide(color: _primary),
           padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
@@ -299,7 +303,7 @@ class AppTheme {
       // Text Button Theme
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: _primaryDark,
+          foregroundColor: _primary,
           textStyle: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -323,7 +327,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: _primaryDark, width: 2),
+          borderSide: BorderSide(color: _primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),

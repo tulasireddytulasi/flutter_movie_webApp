@@ -11,6 +11,7 @@ class DesaturatingFrame extends StatelessWidget {
     required this.child,
     this.aspectRatio,
     this.borderRadius = 0,
+    this.activeBorderColor,
   });
 
   final bool desaturated;
@@ -18,6 +19,7 @@ class DesaturatingFrame extends StatelessWidget {
   final Widget child;
   final double? aspectRatio;
   final double borderRadius;
+  final Color? activeBorderColor;
 
   static const _grayscaleFilter = ColorFilter.matrix([
     0.2126, 0.7152, 0.0722, 0, 0, //
@@ -29,7 +31,7 @@ class DesaturatingFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = active
-        ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
+        ? activeBorderColor ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)
         : Theme.of(context).dividerColor.withValues(alpha: 0.15);
 
     Widget content = aspectRatio != null

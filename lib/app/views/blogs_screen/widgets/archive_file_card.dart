@@ -29,25 +29,35 @@ class ArchiveFileCard extends StatefulWidget {
 }
 
 class _ArchiveFileCardState extends State<ArchiveFileCard> {
-  bool _hovered = false;
+  final ValueNotifier<bool> _hovered = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _hovered.dispose();
+    super.dispose();
+  }
 
   static const _mono = 'monospace';
 
   String get _date => widget.createDate.replaceAll('/', '.');
 
-  String get _readTime =>
-      widget.readTime.replaceAll(RegExp(r'\s*read', caseSensitive: false), '').toUpperCase();
+  String get _readTime => widget.readTime.replaceAll(RegExp(r'\s*read', caseSensitive: false), '').toUpperCase();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: _hovered,
+    builder: (context, hovered, child) => _buildCard(context, hovered),
+  );
+
+  Widget _buildCard(BuildContext context, bool hovered) {
     final scheme = Theme.of(context).colorScheme;
     final meta = scheme.onSurface.withValues(alpha: 0.4);
-    final accent = _hovered ? scheme.primary : scheme.onSurface.withValues(alpha: 0.6);
+    final accent = hovered ? scheme.primary : scheme.onSurface.withValues(alpha: 0.6);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
+      onEnter: (_) => _hovered.value = true,
+      onExit: (_) => _hovered.value = false,
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
@@ -62,18 +72,24 @@ class _ArchiveFileCardState extends State<ArchiveFileCard> {
                     fontFamily: _mono,
                     fontSize: 11,
                     letterSpacing: 2,
-                    color: _hovered ? scheme.primary : scheme.onSurface,
+                    color: hovered ? scheme.primary : scheme.onSurface,
                   ),
                 ),
                 if (_date.isNotEmpty) ...[
                   const SizedBox(width: 10),
-                  Text(_date, style: TextStyle(fontFamily: _mono, fontSize: 11, letterSpacing: 2, color: meta)),
+                  Text(
+                    _date,
+                    style: TextStyle(fontFamily: _mono, fontSize: 11, letterSpacing: 2, color: meta),
+                  ),
                 ],
                 const SizedBox(width: 12),
                 Expanded(child: Divider(height: 1, thickness: 1, color: scheme.onSurface.withValues(alpha: 0.15))),
                 if (_readTime.isNotEmpty) ...[
                   const SizedBox(width: 12),
-                  Text(_readTime, style: TextStyle(fontFamily: _mono, fontSize: 10, letterSpacing: 2, color: meta)),
+                  Text(
+                    _readTime,
+                    style: TextStyle(fontFamily: _mono, fontSize: 10, letterSpacing: 2, color: meta),
+                  ),
                 ],
               ],
             ),
@@ -81,7 +97,8 @@ class _ArchiveFileCardState extends State<ArchiveFileCard> {
             RepaintBoundary(
               child: DesaturatingFrame(
                 desaturated: widget.desaturated,
-                active: _hovered,
+                active: hovered,
+                activeBorderColor: scheme.primary,
                 aspectRatio: 16 / 9,
                 child: Image.asset(widget.poster, fit: BoxFit.cover, filterQuality: FilterQuality.low),
               ),
