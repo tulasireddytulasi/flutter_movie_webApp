@@ -80,6 +80,9 @@ class _MainBannerState extends State<MainBanner> with SingleTickerProviderStateM
         final String youTubeVideoKey = movieBannerData?.youTubeVideoKey ?? "";
         final String description = movieBannerData?.description ?? "";
         final String poster = screenWidth600 ? movieBannerData?.backDrop ?? "" : movieBannerData?.poster ?? "";
+        final double bannerHeight = screenWidth600
+            ? (screenWidth * 9 / 21).clamp(360.0, 640.0)
+            : 560;
         return Stack(
                 children: [
                   ShaderMask(
@@ -95,8 +98,9 @@ class _MainBannerState extends State<MainBanner> with SingleTickerProviderStateM
                         ? Image.network(
                             posterSize + poster,
                             fit: BoxFit.cover,
-                            height: 560,
+                            height: bannerHeight,
                             width: double.infinity,
+                            alignment: Alignment.topCenter,
                           )
                         : Shimmer.fromColors(
                             baseColor: Colors.grey[300] ?? Colors.grey,
@@ -104,8 +108,8 @@ class _MainBannerState extends State<MainBanner> with SingleTickerProviderStateM
                             child: Image.asset(
                               movieBackDrop2,
                               width: double.infinity,
-                              height: 500,
-                              fit: BoxFit.fitWidth,
+                              height: bannerHeight,
+                              fit: BoxFit.cover,
                             ),
                           ),
                   ),
