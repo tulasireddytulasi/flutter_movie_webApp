@@ -12,12 +12,18 @@ class PreviewThumbnailStrip extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.selectedBorderColor = Colors.white,
+    this.thumbnailWidth,
+    this.thumbnailAspectRatio = 1,
+    this.centerSelected = true,
   });
 
   final List<String> imageUrls;
   final ValueListenable<int> selectedIndex;
   final ValueChanged<int> onSelected;
   final Color selectedBorderColor;
+  final double? thumbnailWidth;
+  final double thumbnailAspectRatio;
+  final bool centerSelected;
 
   @override
   State<PreviewThumbnailStrip> createState() => _PreviewThumbnailStripState();
@@ -30,9 +36,14 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
   bool _userScrolling = false;
   double? _lastExtent;
 
-  double get _thumbSize => MediaQuery.sizeOf(context).shortestSide < 600 ? 44.0 : 42.0;
+  double get _thumbSize => widget.thumbnailWidth ?? (MediaQuery.sizeOf(context).shortestSide < 600 ? 44.0 : 42.0);
 
   double get _itemExtent => _thumbSize + _gap;
+
+  double get _centerOffset => widget.centerSelected ? 0 : (_scrollController.position.viewportDimension - _itemExtent) / 2;
+
+  double _offsetFor(int index) => (index * _itemExtent - _centerOffset)
+      .clamp(0.0, _scrollController.position.maxScrollExtent).toDouble();
 
   @override
   void initState() {
@@ -59,7 +70,7 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
   void _onSelectedChanged() {
     if (_userScrolling || !_scrollController.hasClients) return;
     _scrollController.animateTo(
-      widget.selectedIndex.value * _itemExtent,
+      _offsetFor(widget.selectedIndex.value),
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
     );
@@ -73,9 +84,10 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
     }
     if (!_userScrolling) return false;
     _userScrolling = false;
-    final index = (_scrollController.offset / _itemExtent).round().clamp(0, widget.imageUrls.length - 1);
+    if (widget.imageUrls.isEmpty) return false;
+    final index = ((_scrollController.offset + _centerOffset) / _itemExtent).round().clamp(0, widget.imageUrls.length - 1);
     _scrollController.animateTo(
-      index * _itemExtent,
+      _offsetFor(index),
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
     );
@@ -92,46 +104,47 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
       _lastExtent = _itemExtent;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _scrollController.hasClients) {
-          _scrollController.jumpTo(widget.selectedIndex.value * _itemExtent);
+          _scrollController.jumpTo(_offsetFor(widget.selectedIndex.value));
         }
       });
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sidePadding = (constraints.maxWidth - thumbSize) / 2;
+        final sidePadding = widget.centerSelected ? ((constraints.maxWidth - thumbSize) / 2).clamp(0.0, double.infinity) : 0.0;
+        final list = NotificationListener<UserScrollNotification>(
+          onNotification: _onScrollNotification,
+          child: ValueListenableBuilder<int>(
+            valueListenable: widget.selectedIndex,
+            builder: (context, selected, _) => ListView.builder(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: sidePadding),
+              itemExtent: _itemExtent,
+              itemCount: widget.imageUrls.length,
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _gap / 2),
+                child: _Thumbnail(
+                  url: widget.imageUrls[index],
+                  selected: index == selected,
+                  selectedBorderColor: widget.selectedBorderColor,
+                  onTap: () => widget.onSelected(index),
+                ),
+              ),
+            ),
+          ),
+        );
         return SizedBox(
-          height: thumbSize,
-          child: ShaderMask(
+          height: thumbSize / widget.thumbnailAspectRatio,
+          child: widget.centerSelected ? ShaderMask(
             blendMode: BlendMode.dstIn,
             shaderCallback: (rect) => const LinearGradient(
               colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
               stops: [0.0, 0.15, 0.85, 1.0],
             ).createShader(rect),
-            child: NotificationListener<UserScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: ValueListenableBuilder<int>(
-                valueListenable: widget.selectedIndex,
-                builder: (context, selected, _) => ListView.builder(
-                  controller: _scrollController,
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: sidePadding),
-                  itemExtent: _itemExtent,
-                  itemCount: widget.imageUrls.length,
-                  itemBuilder: (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _gap / 2),
-                    child: _Thumbnail(
-                      url: widget.imageUrls[index],
-                      selected: index == selected,
-                      selectedBorderColor: widget.selectedBorderColor,
-                      onTap: () => widget.onSelected(index),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+            child: list,
+          ) : list,
         );
       },
     );

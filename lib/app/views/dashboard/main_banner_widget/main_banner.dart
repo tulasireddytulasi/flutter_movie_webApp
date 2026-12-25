@@ -352,6 +352,9 @@ class _BannerNavigation extends StatelessWidget {
           .toList(growable: false),
       selectedIndex: selected,
       selectedBorderColor: Theme.of(context).colorScheme.primary,
+      thumbnailWidth: desktop ? null : 48,
+      thumbnailAspectRatio: desktop ? 1 : 2 / 3,
+      centerSelected: desktop,
       onSelected: onSelected,
     );
     final count = ValueListenableBuilder<int>(
@@ -363,20 +366,34 @@ class _BannerNavigation extends StatelessWidget {
         ).textTheme.labelMedium?.copyWith(color: desktop ? Colors.white : Theme.of(context).colorScheme.onSurface),
       ),
     );
+    if (MediaQuery.sizeOf(context).width < 600) {
+      return Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _arrow(context, -1),
+            const SizedBox(width: 12),
+            count,
+            const SizedBox(width: 12),
+            _arrow(context, 1),
+          ],
+        ),
+      );
+    }
     if (!desktop) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          count,
-          const SizedBox(height: 6),
-          Row(
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 372),
+          child: Row(
             children: [
               _arrow(context, -1),
+              const SizedBox(width: 8),
               Expanded(child: strip),
+              const SizedBox(width: 8),
               _arrow(context, 1),
             ],
           ),
-        ],
+        ),
       );
     }
     return Column(
