@@ -100,7 +100,7 @@ class _MovieAppBarState extends State<MovieAppBar> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text(
+                if (MediaQuery.sizeOf(context).width >= 1250) Text(
                   'THE FRIDAY MOVIES',
                   style: TextStyle(
                     fontFamily: 'monospace',

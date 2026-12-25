@@ -10,11 +10,10 @@ import 'package:moviewebapp/app/views/blogs_screen/blogs_screen.dart';
 import 'package:moviewebapp/app/views/blogs_screen/create_blog_screen.dart';
 import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
 import 'package:moviewebapp/app/views/featured_dashboard_screen/featured_dashboard_screen.dart';
-import 'package:moviewebapp/app/views/movie_import_screen/movie_import_screen.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
 import 'package:moviewebapp/app/views/r2_upload_screen/r2_upload_screen.dart';
-import 'package:moviewebapp/app/views/twitter_ui/twitter_screen.dart';
+import 'package:moviewebapp/app/views/twitter_ui/sci_fi_feed_screen.dart';
 
 String buildSeoSlug(String id, String text) {
   final slug = text
@@ -225,6 +224,14 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/people',
               builder: (context, state) => const PeopleScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/memory-feed',
+              builder: (context, state) => const SciFiFeedScreen(),
             ),
           ],
         ),

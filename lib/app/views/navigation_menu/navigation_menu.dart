@@ -12,6 +12,7 @@ import 'package:moviewebapp/app/views/navigation_menu/movie_mobile_app_bar.dart'
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 import 'package:provider/provider.dart';
+import 'package:moviewebapp/app/views/twitter_ui/sci_fi_feed_screen.dart';
 
 class NavigationMenu extends StatefulWidget {
   const NavigationMenu({super.key, this.navigationShell});
@@ -24,11 +25,10 @@ class NavigationMenu extends StatefulWidget {
 
 class _NavigationMenuState extends State<NavigationMenu> {
   late ValueNotifier<int> _currentScreenNo;
-  final List<String> appBarTitles = ["Home", "Movies", "People", "Blogs"];
-  final List<String> mobileAppBarTitles = ["Home", "Movies", "People", "Blogs", "Search"];
-  final List<String> bottomBarTitles = ["Dashboard", "Movies", "People", "Blogs", "Search"];
-  final List<String> iconAssetPaths = [homeIcon, videoIcon, tvIcon, blogIcon, userIcon];
-  final List<IconData?> navigationIcons = [null, null, null, null, Icons.search];
+  static const appBarTitles = ["Home", "Movies", "People", "Memory Feed", "Blogs"];
+  static const mobileAppBarTitles = [...appBarTitles, "Search"];
+  static const iconAssetPaths = [homeIcon, videoIcon, tvIcon, blogIcon, blogIcon];
+  static const navigationIcons = <IconData?>[null, null, null, Icons.photo_library_outlined, null];
 
   @override
   void initState() {
@@ -39,11 +39,31 @@ class _NavigationMenuState extends State<NavigationMenu> {
   Future<bool> _canChangeScreen(int index) async => true;
 
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    _currentScreenNo.dispose();
+    super.dispose();
+  }
+
+  void _selectScreen(int index) {
+    final shell = widget.navigationShell;
+    if (shell != null) {
+      shell.goBranch(index);
+    } else {
+      _currentScreenNo.value = index;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: _currentScreenNo,
+    builder: (context, index, child) => _buildNavigation(context),
+  );
+
+  Widget _buildNavigation(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final bool isMobileOS =
         defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
-    final bool useTopNavigation = !isMobileOS && screenWidth >= 750;
+    final bool useTopNavigation = !isMobileOS && screenWidth >= 1000;
     final int currentIndex = widget.navigationShell?.currentIndex ?? _currentScreenNo.value;
     final bool isHome = currentIndex == 0;
 
@@ -58,12 +78,12 @@ class _NavigationMenuState extends State<NavigationMenu> {
                     preferredSize: const Size.fromHeight(60.0),
                     child: MovieAppBar(
                       selectedIndex: currentIndex,
-                      searchIndex: 4,
+                      searchIndex: 5,
                       transparent: transparentWebBar,
                       canChange: _canChangeScreen,
                       backGroundColor:
                           Theme.of(context).appBarTheme.backgroundColor ?? Theme.of(context).colorScheme.surface,
-                      onChange: (value) => widget.navigationShell?.goBranch(value),
+                      onChange: _selectScreen,
                       onSearch: () => context.go('/search'),
                       titles: appBarTitles,
                     ),
@@ -71,7 +91,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
                 : MovieMobileAppBar(
                     title: mobileAppBarTitles[currentIndex.clamp(0, mobileAppBarTitles.length - 1)],
                     onSearch: () => context.go('/search'),
-                    onLogoTap: () => widget.navigationShell?.goBranch(0),
+                    onLogoTap: () => _selectScreen(0),
                   ),
             extendBodyBehindAppBar: useTopNavigation && isHome,
             body: Stack(
@@ -91,6 +111,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
                               screenTitle: "Popular Movies",
                             ),
                             PeopleScreen(),
+                            SciFiFeedScreen(),
                             BlogsScreen(),
                           ],
                         );
@@ -100,16 +121,10 @@ class _NavigationMenuState extends State<NavigationMenu> {
             ),
             bottomNavigationBar: !useTopNavigation
                 ? CustomBottomNavigationBar(
-                    defaultSelectedIndex: 0,
+                    defaultSelectedIndex: currentIndex,
                     canChange: _canChangeScreen,
-                    onChange: (value) {
-                      if (widget.navigationShell != null) {
-                        widget.navigationShell!.goBranch(value);
-                      } else {
-                        _currentScreenNo.value = value;
-                      }
-                    },
-                    titles: bottomBarTitles,
+                    onChange: _selectScreen,
+                    titles: appBarTitles,
                     imgUrls: iconAssetPaths,
                     icons: navigationIcons,
                   )

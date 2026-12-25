@@ -23,9 +23,7 @@ class CustomBottomNavigationBar extends StatefulWidget {
 }
 
 class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
-  int _selectedIndex = 0;
-  List<String> _titles = [];
-  List<String> _imgUrls = [];
+  int get _selectedIndex => widget.defaultSelectedIndex;
   bool _changing = false;
 
   Future<void> _select(int index) async {
@@ -36,18 +34,9 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
       if (guard != null && !await guard(index)) return;
       if (!mounted) return;
       widget.onChange(index);
-      setState(() => _selectedIndex = index);
     } finally {
       _changing = false;
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedIndex = widget.defaultSelectedIndex;
-    _titles = widget.titles;
-    _imgUrls = widget.imgUrls;
   }
 
   @override
@@ -55,8 +44,8 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
     final double screenWidth = MediaQuery.of(context).size.width;
     List<Widget> navBarItemList = [];
 
-    for (var i = 0; i < _titles.length; i++) {
-      navBarItemList.add(buildNavBarItem(i, _titles[i], _imgUrls[i]));
+    for (var i = 0; i < widget.titles.length; i++) {
+      navBarItemList.add(Expanded(child: buildNavBarItem(i, widget.titles[i], widget.imgUrls[i])));
     }
 
     return Container(
@@ -93,7 +82,7 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
               CircleAvatar(
                 radius: 20,
                 backgroundColor: index == _selectedIndex
-                    ? Theme.of(context).colorScheme.onSurface
+                    ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).scaffoldBackgroundColor,
                 child: icon == null
                     ? Image.asset(
@@ -114,6 +103,9 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
               ),
               const SizedBox(height: 2),
               Text(title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: index == _selectedIndex
                             ? Theme.of(context).bottomNavigationBarTheme.selectedItemColor
