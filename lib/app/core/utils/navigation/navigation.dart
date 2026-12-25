@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/analytics/app_analytics.dart';
@@ -87,20 +86,10 @@ class Navigation {
     required String youTubeVideoKey,
   }) {
     AppAnalytics.trailerPlayed(youTubeVideoKey);
-    if (kIsWeb) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => MobileYouTubePlayer(videoId: youTubeVideoKey),
-        ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => MobileYouTubePlayer(videoId: youTubeVideoKey),
-        ),
-      );
-    }
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (context) => MobileYouTubePlayer(videoId: youTubeVideoKey),
+      ),
+    );
   }
 }
