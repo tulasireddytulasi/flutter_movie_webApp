@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'analytics_bootstrap.dart' if (dart.library.js_interop) 'analytics_bootstrap_web.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
@@ -15,7 +16,41 @@ class AppAnalytics {
 
   static String? _lastScreenPath;
 
-  static const bool isEnabled = true;
+  static final bool isEnabled = kIsWeb && kReleaseMode && !_isLocalHost(Uri.base.host);
+
+  static bool _isLocalHost(String host) {
+    final hostname = host.toLowerCase().replaceAll(RegExp(r'^\[|\]$|\.$'), '');
+    if (hostname.isEmpty ||
+        !hostname.contains('.') && !hostname.contains(':') ||
+        hostname == 'localhost' ||
+        hostname.endsWith('.localhost') ||
+        hostname.endsWith('.local') ||
+        hostname.endsWith('.internal') ||
+        hostname.endsWith('.lan')) {
+      return true;
+    }
+    if (hostname.contains(':')) {
+      final bytes = Uri.parseIPv6Address(hostname);
+      if (bytes.take(15).every((byte) => byte == 0) && bytes.last <= 1) return true;
+      if ((bytes.first & 0xfe) == 0xfc || bytes.first == 0xfe && (bytes[1] & 0xc0) == 0x80) return true;
+      if (bytes.take(10).every((byte) => byte == 0) && bytes[10] == 255 && bytes[11] == 255) {
+        return _isLocalIPv4(bytes.sublist(12));
+      }
+      return false;
+    }
+    final octets = hostname.split('.').map(int.tryParse).toList();
+    if (octets.length != 4 || octets.any((octet) => octet == null || octet < 0 || octet > 255)) return false;
+    return _isLocalIPv4(octets.cast<int>());
+  }
+
+  static bool _isLocalIPv4(List<int> octets) =>
+      octets[0] == 0 ||
+      octets[0] == 10 ||
+      octets[0] == 127 ||
+      octets[0] == 169 && octets[1] == 254 ||
+      octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31 ||
+      octets[0] == 192 && octets[1] == 168 ||
+      octets[0] == 100 && octets[1] >= 64 && octets[1] <= 127;
 
   static Future<void> setup() => _run('setup', () async {
     initializeWebAnalytics();
