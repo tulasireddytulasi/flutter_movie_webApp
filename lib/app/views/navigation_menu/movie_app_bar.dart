@@ -68,11 +68,14 @@ class _MovieAppBarState extends State<MovieAppBar> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.black.withValues(alpha: 0.92),
-                    Colors.black.withValues(alpha: 0.45),
-                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.82),
+                    Colors.black.withValues(alpha: 0.72),
                   ],
                   stops: const [0.0, 0.75, 1.0],
                 )
+              : null,
+          boxShadow: widget.transparent
+              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))]
               : null,
           border: Border(
             bottom: BorderSide(
