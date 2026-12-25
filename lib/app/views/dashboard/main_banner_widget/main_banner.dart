@@ -71,15 +71,25 @@ class _MainBannerState extends State<MainBanner> with SingleTickerProviderStateM
   void _preloadNext(List<MoviesList> movies, bool wide) {
     if (movies.length < 2) return;
     final next = movies[(_selected.value + 1) % movies.length];
-    final path = wide ? next.backDrop : next.poster;
-    if (path == null || path.isEmpty) return;
-    final url = (wide ? ApiConstants.movieImageBaseUrlw1280 : ApiConstants.movieImageBaseUrlw500) + path;
-    if (_preloaded == url) return;
-    _preloaded = url;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
+    final key = '${next.id}:$wide';
+    if (_preloaded == key) return;
+    _preloaded = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final path = wide ? next.backDrop : next.poster;
+      if (path != null && path.isNotEmpty) {
+        final url = (wide ? ApiConstants.movieImageBaseUrlw1280 : ApiConstants.movieImageBaseUrlw500) + path;
         precacheImage(CachedNetworkImageProvider(url), context, onError: (_, _) {});
       }
+      // Load the next movie's details before the user swipes to it.
+      final media = await _moviesProvider.fetchBannerMedia(next.id!);
+      if (!mounted || media.logo.isEmpty) return;
+      // Keep the next logo image ready to show.
+      await precacheImage(
+        CachedNetworkImageProvider(ApiConstants.movieImageBaseUrlw500 + media.logo),
+        context,
+        onError: (_, _) {},
+      );
     });
   }
 
@@ -243,7 +253,10 @@ class _BannerDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FutureBuilder<({String logo, String trailer})>(
     future: context.read<MoviesProvider>().fetchBannerMedia(movie.id!),
+    // Show saved data right away instead of briefly showing a loading state.
+    initialData: context.read<MoviesProvider>().cachedBannerMedia(movie.id!),
     builder: (context, snapshot) {
+      final loading = snapshot.data == null;
       final logo = snapshot.data?.logo ?? '';
       final trailer = snapshot.data?.trailer ?? '';
       final title = Text(
@@ -259,17 +272,25 @@ class _BannerDetails extends StatelessWidget {
           ScaleTransition(
             scale: MediaQuery.disableAnimationsOf(context) ? const AlwaysStoppedAnimation(1.0) : scale,
             alignment: Alignment.bottomLeft,
-            child: logo.isEmpty
-                ? title
-                : CachedNetworkImage(
-                    imageUrl: ApiConstants.movieImageBaseUrlw500 + logo,
-                    height: compact ? 64 : 90,
-                    width: compact ? 180 : 240,
-                    alignment: Alignment.centerLeft,
-                    fit: BoxFit.contain,
-                    placeholder: (_, _) => title,
-                    errorWidget: (_, _, _) => title,
-                  ),
+            // Keep the logo area the same size while the image loads.
+            child: SizedBox(
+              height: compact ? 64 : 90,
+              width: compact ? 180 : 240,
+              child: loading
+                  ? const SizedBox.expand()
+                  : logo.isEmpty
+                  ? Align(alignment: Alignment.centerLeft, child: title)
+                  : CachedNetworkImage(
+                      imageUrl: ApiConstants.movieImageBaseUrlw500 + logo,
+                      alignment: Alignment.centerLeft,
+                      fit: BoxFit.contain,
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
+                      // Leave the space blank instead of flashing the movie title.
+                      placeholder: (_, _) => const SizedBox.expand(),
+                      errorWidget: (_, _, _) => Align(alignment: Alignment.centerLeft, child: title),
+                    ),
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -283,38 +304,52 @@ class _BannerDetails extends StatelessWidget {
             spacing: 12,
             runSpacing: 8,
             children: [
-              ElevatedButton.icon(
-                onPressed: trailer.isEmpty
-                    ? null
-                    : () => Navigation().youTubeScreen(context: context, youTubeVideoKey: trailer),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: Colors.white24,
-                  disabledForegroundColor: Colors.white60,
-                ),
-                icon: const Icon(Icons.play_arrow),
-                label: Text(
-                  snapshot.connectionState == ConnectionState.waiting
-                      ? 'Loading trailer'
-                      : trailer.isEmpty
-                      ? 'No trailer'
-                      : 'Play',
+              // Fixed button sizes stop More Info from moving while the trailer loads.
+              Tooltip(
+                message: loading ? 'Loading trailer' : trailer.isEmpty ? 'No trailer available' : 'Play trailer',
+                child: SizedBox(
+                  width: 112,
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    onPressed: trailer.isEmpty
+                        ? null
+                        : () => Navigation().youTubeScreen(context: context, youTubeVideoKey: trailer),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: loading ? Theme.of(context).colorScheme.primary : Colors.white24,
+                      disabledForegroundColor: loading ? Colors.white : Colors.white60,
+                    ),
+                    icon: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: loading
+                          ? const CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white)
+                          : const Icon(Icons.play_arrow, size: 18),
+                    ),
+                    label: const Text('Play', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                 ),
               ),
-              FilledButton.icon(
-                onPressed: () => Navigation().navigateToMoviesInfoPage(
-                  context: context,
-                  movieId: movie.id!,
-                  screenWidth: MediaQuery.sizeOf(context).width,
-                  title: movie.title ?? 'Movie',
+              SizedBox(
+                width: 140,
+                height: 48,
+                child: FilledButton.icon(
+                  onPressed: () => Navigation().navigateToMoviesInfoPage(
+                    context: context,
+                    movieId: movie.id!,
+                    screenWidth: MediaQuery.sizeOf(context).width,
+                    title: movie.title ?? 'Movie',
+                  ),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    backgroundColor: Colors.black.withValues(alpha: 0.55),
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.info_outline, size: 18),
+                  label: const Text('More Info', maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.55),
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.info_outline, size: 18),
-                label: const Text('More Info'),
               ),
             ],
           ),

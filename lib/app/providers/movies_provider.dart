@@ -15,7 +15,12 @@ class MoviesProvider extends ChangeNotifier {
   MoviesProvider({AppwriteService? appwriteService}) : _appwriteService = appwriteService ?? AppwriteService();
 
   final AppwriteService _appwriteService;
+  // Reuse the same request when a movie is shown again.
   final Map<String, Future<({String logo, String trailer})>> _bannerMedia = {};
+  // Keep loaded data ready so the banner does not flash a loading state.
+  final Map<String, ({String logo, String trailer})> _resolvedBannerMedia = {};
+
+  ({String logo, String trailer})? cachedBannerMedia(String movieId) => _resolvedBannerMedia[movieId];
 
   Future<List<MoviesList>> fetchFeaturedBanners({bool refresh = false}) async {
     final rows = await _appwriteService.fetchFeaturedMovies(refresh: refresh);
@@ -56,7 +61,9 @@ class MoviesProvider extends ChangeNotifier {
             }
           })(),
         ]);
-        return (logo: logo, trailer: trailer);
+        final media = (logo: logo, trailer: trailer);
+        _resolvedBannerMedia[movieId] = media;
+        return media;
       });
 
   MoviesModel _getPopularMoviesModel = MoviesModel();
