@@ -44,8 +44,7 @@ class MoviesCard extends StatefulWidget {
 class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateMixin {
   late final AnimationController _press;
   late final Animation<double> _scale;
-  bool _hovered = false;
-  bool _focused = false;
+  final _interaction = ValueNotifier<({bool hovered, bool focused})>((hovered: false, focused: false));
   bool _opening = false;
 
   @override
@@ -56,11 +55,10 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
       duration: const Duration(milliseconds: 90),
       reverseDuration: const Duration(milliseconds: 260),
     );
-    _scale = Tween<double>(begin: 1, end: .94).animate(CurvedAnimation(
-      parent: _press,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeOutBack,
-    ));
+    _scale = Tween<double>(
+      begin: 1,
+      end: .94,
+    ).animate(CurvedAnimation(parent: _press, curve: Curves.easeOutCubic, reverseCurve: Curves.easeOutBack));
   }
 
   bool get _reduceMotion => MediaQuery.of(context).disableAnimations;
@@ -89,11 +87,17 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
   @override
   void dispose() {
     _press.dispose();
+    _interaction.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _interaction,
+    builder: (context, interaction, child) => _buildCard(context, interaction.hovered || interaction.focused),
+  );
+
+  Widget _buildCard(BuildContext context, bool highlighted) {
     final theme = Theme.of(context);
     final placeholder = ColoredBox(
       color: theme.colorScheme.surfaceContainerHighest,
@@ -105,11 +109,13 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
             children: [
               const Icon(Icons.local_movies_outlined, size: 28),
               const SizedBox(height: 8),
-              Text(widget.movieName,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall),
+              Text(
+                widget.movieName,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall,
+              ),
             ],
           ),
         ),
@@ -126,16 +132,13 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
             child: ScaleTransition(
               scale: _scale,
               child: AnimatedScale(
-                scale: (_hovered || _focused) && !_reduceMotion ? 1.025 : 1,
+                scale: (highlighted) && !_reduceMotion ? 1.025 : 1,
                 duration: _reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
                 child: AnimatedContainer(
                   duration: _reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: _hovered || _focused ? theme.colorScheme.primary : Colors.transparent,
-                      width: 2,
-                    ),
+                    border: Border.all(color: highlighted ? theme.colorScheme.primary : Colors.transparent, width: 2),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
@@ -145,8 +148,9 @@ class _MoviesCardState extends State<MoviesCard> with SingleTickerProviderStateM
                         onTap: _open,
                         onTapDown: (_) => _down(),
                         onTapCancel: _cancel,
-                        onHover: (value) => setState(() => _hovered = value),
-                        onFocusChange: (value) => setState(() => _focused = value),
+                        onHover: (value) => _interaction.value = (hovered: value, focused: _interaction.value.focused),
+                        onFocusChange: (value) =>
+                            _interaction.value = (hovered: _interaction.value.hovered, focused: value),
                         child: ExcludeSemantics(
                           child: AspectRatio(
                             aspectRatio: MoviesCard.aspectRatio,

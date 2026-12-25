@@ -22,44 +22,26 @@ class _AppwriteMoviesSectionsState extends State<AppwriteMoviesSections> {
     super.initState();
     final provider = context.read<DashBoardProvider>();
     _sections = [
-      _MoviesSectionData(
-        title: 'Latest Movies',
-        movies: provider.getLatestMovies(),
-      ),
+      _MoviesSectionData(title: 'Latest Movies', movies: provider.getLatestMovies()),
       _MoviesSectionData(
         title: 'MCU Movies',
-        movies: provider.getMoviesByFranchise(
-          AppwriteMoviesService.mcuFranchiseId,
-          latestFirst: true,
-        ),
+        movies: provider.getMoviesByFranchise(AppwriteMoviesService.mcuFranchiseId, latestFirst: true),
       ),
       _MoviesSectionData(
         title: 'The Conjuring Universe',
-        movies: provider.getMoviesByFranchise(
-          AppwriteMoviesService.conjuringFranchiseId,
-          latestFirst: true,
-        ),
+        movies: provider.getMoviesByFranchise(AppwriteMoviesService.conjuringFranchiseId, latestFirst: true),
       ),
       _MoviesSectionData(
         title: 'Latest Horror Movies',
-        movies: provider.getMoviesByGenre(
-          AppwriteMoviesService.horrorGenreId,
-          latestFirst: true,
-        ),
+        movies: provider.getMoviesByGenre(AppwriteMoviesService.horrorGenreId, latestFirst: true),
       ),
       _MoviesSectionData(
         title: 'Latest Monster Movies',
-        movies: provider.getMoviesByTheme(
-          AppwriteMoviesService.monsterTheme,
-          latestFirst: true,
-        ),
+        movies: provider.getMoviesByTheme(AppwriteMoviesService.monsterTheme, latestFirst: true),
       ),
       _MoviesSectionData(
         title: 'Latest Sci-Fi Movies',
-        movies: provider.getMoviesByGenre(
-          AppwriteMoviesService.sciFiGenreId,
-          latestFirst: true,
-        ),
+        movies: provider.getMoviesByGenre(AppwriteMoviesService.sciFiGenreId, latestFirst: true),
       ),
     ];
   }
@@ -67,9 +49,7 @@ class _AppwriteMoviesSectionsState extends State<AppwriteMoviesSections> {
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final section in _sections) _AppwriteMoviesSection(data: section),
-    ],
+    children: [for (final section in _sections) _AppwriteMoviesSection(data: section)],
   );
 }
 
@@ -97,13 +77,13 @@ class _AppwriteMoviesSection extends StatelessWidget {
         children: [
           MovieLabel(movieLabel: data.title),
           SizedBox(
-            height: MoviesCard.heightFor(context) + 8,
+            height: MoviesCard.heightFor(context) + 20,
             child: FutureBuilder<List<Movies>>(
               future: data.movies,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 5),
+                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                     scrollDirection: Axis.horizontal,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: 8,
@@ -112,9 +92,7 @@ class _AppwriteMoviesSection extends StatelessWidget {
                       width: MoviesCard.widthFor(context),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -128,13 +106,11 @@ class _AppwriteMoviesSection extends StatelessWidget {
 
                 final movies = snapshot.data ?? const <Movies>[];
                 if (movies.isEmpty) {
-                  return Center(
-                    child: Text('No ${data.title.toLowerCase()} found.'),
-                  );
+                  return Center(child: Text('No ${data.title.toLowerCase()} found.'));
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 5),
+                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                   itemCount: movies.length,
                   scrollDirection: Axis.horizontal,
                   separatorBuilder: (_, __) => const SizedBox(width: 5),
