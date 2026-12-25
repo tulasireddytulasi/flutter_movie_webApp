@@ -27,6 +27,10 @@ class FooterWidget extends StatelessWidget {
           color: idleColor,
           onTap: (bool newIsLiked) {
             // Callback to update state or model
+            if (post.isLiked != newIsLiked) {
+              post.likeCount += newIsLiked ? 1 : -1;
+              post.isLiked = newIsLiked;
+            }
             debugPrint('Post liked status: $newIsLiked');
           },
         ),

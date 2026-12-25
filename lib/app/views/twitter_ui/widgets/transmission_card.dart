@@ -39,6 +39,7 @@ class TransmissionCard extends StatelessWidget {
         const SizedBox(height: 12),
         if (post.imageUrls.isNotEmpty) ...[
           _FrameStrip(
+            postId: post.id,
             imageUrls: post.imageUrls,
             imageRatios: post.imageRatios,
             active: active,
@@ -105,6 +106,7 @@ class _LogIndex extends StatelessWidget {
 /// Letterboxed images presented as "frames" from the transmission.
 class _FrameStrip extends StatelessWidget {
   const _FrameStrip({
+    required this.postId,
     required this.imageUrls,
     required this.imageRatios,
     required this.active,
@@ -112,6 +114,7 @@ class _FrameStrip extends StatelessWidget {
     required this.onTapFrame,
   });
 
+  final String postId;
   final List<String> imageUrls;
   final List<double> imageRatios;
   final bool active;
@@ -145,6 +148,7 @@ class _FrameStrip extends StatelessWidget {
     return SizedBox(
       height: _stripHeight,
       child: ListView.separated(
+        key: PageStorageKey<String>('memory-feed-gallery-$postId'),
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: imageUrls.length,
@@ -198,6 +202,8 @@ class _Frame extends StatelessWidget {
               imageUrl: url,
               fit: BoxFit.cover,
               memCacheWidth: memCacheWidth,
+              fadeInDuration: Duration.zero,
+              fadeOutDuration: Duration.zero,
               filterQuality: FilterQuality.low,
               placeholder: (_, __) => Container(color: Theme.of(context).colorScheme.surfaceContainerHighest),
               errorWidget: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white24),

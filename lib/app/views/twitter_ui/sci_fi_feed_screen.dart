@@ -30,8 +30,9 @@ class _SciFiFeedScreenState extends State<SciFiFeedScreen> with AutomaticKeepAli
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView.builder(
+              key: const PageStorageKey<String>('memory-feed'),
               padding: const EdgeInsets.symmetric(horizontal: 32),
-              scrollCacheExtent: const ScrollCacheExtent.pixels(350),
+              scrollCacheExtent: ScrollCacheExtent.pixels(MediaQuery.sizeOf(context).height.clamp(350.0, 900.0).toDouble()),
               itemCount: _posts.length + 1,
               itemBuilder: (context, index) {
                 if (index == 0) {
@@ -44,7 +45,8 @@ class _SciFiFeedScreenState extends State<SciFiFeedScreen> with AutomaticKeepAli
                     ),
                   );
                 }
-                return TransmissionCard(post: _posts[index - 1], index: index - 1);
+                final post = _posts[index - 1];
+                return TransmissionCard(key: ValueKey(post.id), post: post, index: index - 1);
               },
             ),
           ),
