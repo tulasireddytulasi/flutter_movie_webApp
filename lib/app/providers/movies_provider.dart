@@ -15,6 +15,49 @@ class MoviesProvider extends ChangeNotifier {
   MoviesProvider({AppwriteService? appwriteService}) : _appwriteService = appwriteService ?? AppwriteService();
 
   final AppwriteService _appwriteService;
+  final Map<String, Future<({String logo, String trailer})>> _bannerMedia = {};
+
+  Future<List<MoviesList>> fetchFeaturedBanners({bool refresh = false}) async {
+    final rows = await _appwriteService.fetchFeaturedMovies(refresh: refresh);
+    return rows
+        .map(
+          (row) => MoviesList(
+            id: row[r'$id'].toString(),
+            title: row['title'] as String? ?? '',
+            description: row['overview'] as String? ?? '',
+            poster: row['poster_path'] as String? ?? '',
+            backDrop: row['backdrop_path'] as String? ?? '',
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<({String logo, String trailer})> fetchBannerMedia(String movieId) =>
+      _bannerMedia.putIfAbsent(movieId, () async {
+        var logo = '';
+        var trailer = '';
+        await Future.wait([
+          (() async {
+            try {
+              final result = await getMovieLogosAPI(movieId: movieId);
+              logo = result.logos?.where((item) => item.iso6391 == 'en').firstOrNull?.filePath ?? '';
+            } catch (error, stack) {
+              log('Banner logo unavailable', error: error, stackTrace: stack);
+            }
+          })(),
+          (() async {
+            try {
+              final result = await getMovieVideosAPI(movieId: movieId);
+              final trailers = result.results?.where((item) => item.type == 'Trailer' && item.site == 'YouTube');
+              trailer =
+                  trailers?.where((item) => item.official == true).firstOrNull?.key ?? trailers?.firstOrNull?.key ?? '';
+            } catch (error, stack) {
+              log('Banner trailer unavailable', error: error, stackTrace: stack);
+            }
+          })(),
+        ]);
+        return (logo: logo, trailer: trailer);
+      });
 
   MoviesModel _getPopularMoviesModel = MoviesModel();
 

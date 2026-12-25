@@ -11,11 +11,13 @@ class PreviewThumbnailStrip extends StatefulWidget {
     required this.imageUrls,
     required this.selectedIndex,
     required this.onSelected,
+    this.selectedBorderColor = Colors.white,
   });
 
   final List<String> imageUrls;
   final ValueListenable<int> selectedIndex;
   final ValueChanged<int> onSelected;
+  final Color selectedBorderColor;
 
   @override
   State<PreviewThumbnailStrip> createState() => _PreviewThumbnailStripState();
@@ -122,6 +124,7 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
                     child: _Thumbnail(
                       url: widget.imageUrls[index],
                       selected: index == selected,
+                      selectedBorderColor: widget.selectedBorderColor,
                       onTap: () => widget.onSelected(index),
                     ),
                   ),
@@ -136,11 +139,12 @@ class _PreviewThumbnailStripState extends State<PreviewThumbnailStrip> {
 }
 
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.url, required this.selected, required this.onTap});
+  const _Thumbnail({required this.url, required this.selected, required this.onTap, required this.selectedBorderColor});
 
   final String url;
   final bool selected;
   final VoidCallback onTap;
+  final Color selectedBorderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +157,7 @@ class _Thumbnail extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: selected ? Colors.white : Colors.transparent, width: 2),
+            border: Border.all(color: selected ? selectedBorderColor : Colors.transparent, width: 2),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
