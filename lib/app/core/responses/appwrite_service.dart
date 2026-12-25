@@ -41,36 +41,30 @@ class AppwriteService {
         DateTime.now().difference(cachedAt) < const Duration(minutes: 5)) {
       return cached;
     }
+    final result = await _tables.listRows(
+      databaseId: AppwriteConfig.databaseId,
+      tableId: AppwriteConfig.featuredMoviesTableId,
+      ttl: refresh ? 0 : 3600,
+      queries: [
+        Query.orderAsc('position'),
+        Query.orderAsc(r'$id'),
+        Query.select([
+          'position',
+          r'movie.$id',
+          'movie.title',
+          'movie.overview',
+          'movie.poster_path',
+          'movie.backdrop_path',
+        ]),
+        Query.limit(100),
+      ],
+    );
     final movies = <Map<String, dynamic>>[];
-    String? cursor;
-    while (true) {
-      final result = await _tables.listRows(
-        databaseId: AppwriteConfig.databaseId,
-        tableId: AppwriteConfig.featuredMoviesTableId,
-        ttl: refresh ? 0 : 3600,
-        queries: [
-          Query.orderAsc('position'),
-          Query.orderAsc(r'$id'),
-          Query.select([
-            'position',
-            r'movie.$id',
-            'movie.title',
-            'movie.overview',
-            'movie.poster_path',
-            'movie.backdrop_path',
-          ]),
-          Query.limit(100),
-          if (cursor != null) Query.cursorAfter(cursor),
-        ],
-      );
-      for (final row in result.rows) {
-        final movie = row.data['movie'];
-        if (movie is Map && (movie[r'$id']?.toString().isNotEmpty ?? false)) {
-          movies.add(Map<String, dynamic>.from(movie));
-        }
+    for (final row in result.rows) {
+      final movie = row.data['movie'];
+      if (movie is Map && (movie[r'$id']?.toString().isNotEmpty ?? false)) {
+        movies.add(Map<String, dynamic>.from(movie));
       }
-      if (result.rows.length < 100) break;
-      cursor = result.rows.last.$id;
     }
     _featuredMoviesCache = List.unmodifiable(movies);
     _featuredMoviesCachedAt = DateTime.now();
