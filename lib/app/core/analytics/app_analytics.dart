@@ -16,7 +16,10 @@ class AppAnalytics {
 
   static String? _lastScreenPath;
 
-  static final bool isEnabled = kIsWeb && kReleaseMode && !_isLocalHost(Uri.base.host);
+  static final bool isEnabled = kReleaseMode &&
+      (kIsWeb
+          ? !_isLocalHost(Uri.base.host)
+          : defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   static bool _isLocalHost(String host) {
     final hostname = host.toLowerCase().replaceAll(RegExp(r'^\[|\]$|\.$'), '');
