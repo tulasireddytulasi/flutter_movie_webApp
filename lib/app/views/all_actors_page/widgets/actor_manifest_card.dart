@@ -10,7 +10,7 @@ import 'package:moviewebapp/app/core/utils/assets_path.dart';
 /// Sci-fi minimal "manifest" card: an index number, a portrait, and
 /// hairline typography. Emphasis and desaturation follow the global
 /// [DesaturationProvider] switch, not hover.
-class ActorManifestCard extends StatelessWidget {
+class ActorManifestCard extends StatefulWidget {
   const ActorManifestCard({
     super.key,
     required this.index,
@@ -29,41 +29,77 @@ class ActorManifestCard extends StatelessWidget {
   final double imageAspectRatio;
 
   @override
-  Widget build(BuildContext context) {
-    final indexLabel = (index + 1).toString().padLeft(3, '0');
-    final desaturated =
-        context.select<DesaturationProvider, bool>((p) => p.enabled);
-    final active = !desaturated;
+  State<ActorManifestCard> createState() => _ActorManifestCardState();
+}
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () {
-          context.push(
-            '/people/${buildSeoSlug(actorId, actorName)}',
-            extra: const {detailPresentationExtra: detailPresentationModal},
-          );
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ManifestIndex(index: indexLabel, active: active),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _ManifestPortrait(
-                profilePath: profilePath,
-                active: active,
-                desaturated: desaturated,
-                aspectRatio: imageAspectRatio,
+class _ActorManifestCardState extends State<ActorManifestCard> {
+  final _interaction = ValueNotifier<({bool hovered, bool focused})>((hovered: false, focused: false));
+
+  @override
+  void dispose() {
+    _interaction.dispose();
+    super.dispose();
+  }
+
+  void _open() => context.push(
+    '/people/${buildSeoSlug(widget.actorId, widget.actorName)}',
+    extra: const {detailPresentationExtra: detailPresentationModal},
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final desaturated = context.select<DesaturationProvider, bool>((p) => p.enabled);
+    return ValueListenableBuilder(
+      valueListenable: _interaction,
+      builder: (context, interaction, child) =>
+          _buildCard(context, desaturated, interaction.hovered || interaction.focused),
+    );
+  }
+
+  Widget _buildCard(BuildContext context, bool desaturated, bool highlighted) {
+    final indexLabel = (widget.index + 1).toString().padLeft(3, '0');
+    final active = !desaturated;
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (value) => _interaction.value = (hovered: value, focused: _interaction.value.focused),
+      onFocusChange: (value) => _interaction.value = (hovered: _interaction.value.hovered, focused: value),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _open();
+            return null;
+          },
+        ),
+      },
+      child: Semantics(
+        button: true,
+        label: widget.actorName,
+        child: GestureDetector(
+          onTap: _open,
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ManifestIndex(index: indexLabel, active: active, highlighted: highlighted),
+              const SizedBox(height: 8),
+              Expanded(
+                child: _ManifestPortrait(
+                  profilePath: widget.profilePath,
+                  active: active,
+                  highlighted: highlighted,
+                  desaturated: desaturated,
+                  aspectRatio: widget.imageAspectRatio,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            _ManifestCaption(
-              name: actorName,
-              department: department,
-              active: active,
-            ),
-          ],
+              const SizedBox(height: 10),
+              _ManifestCaption(
+                name: widget.actorName,
+                department: widget.department,
+                active: active,
+                highlighted: highlighted,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -71,26 +107,21 @@ class ActorManifestCard extends StatelessWidget {
 }
 
 class _ManifestIndex extends StatelessWidget {
-  const _ManifestIndex({required this.index, required this.active});
+  const _ManifestIndex({required this.index, required this.active, required this.highlighted});
 
   final String index;
   final bool active;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
-    final color = active
-        ? Theme.of(context).colorScheme.onSurface
-        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35);
+    final scheme = Theme.of(context).colorScheme;
+    final color = highlighted ? scheme.primary : scheme.onSurface.withValues(alpha: active ? 1 : 0.35);
     return Row(
       children: [
         AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 200),
-          style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 11,
-            letterSpacing: 2,
-            color: color,
-          ),
+          style: TextStyle(fontFamily: 'monospace', fontSize: 11, letterSpacing: 2, color: color),
           child: Text(index),
         ),
         const SizedBox(width: 8),
@@ -98,7 +129,7 @@ class _ManifestIndex extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: 1,
-            color: color.withValues(alpha: active ? 0.8 : 0.25),
+            color: highlighted ? scheme.primary : color.withValues(alpha: active ? 0.8 : 0.25),
           ),
         ),
       ],
@@ -110,12 +141,14 @@ class _ManifestPortrait extends StatelessWidget {
   const _ManifestPortrait({
     required this.profilePath,
     required this.active,
+    required this.highlighted,
     required this.desaturated,
     required this.aspectRatio,
   });
 
   final String profilePath;
   final bool active;
+  final bool highlighted;
   final bool desaturated;
   final double aspectRatio;
 
@@ -129,16 +162,27 @@ class _ManifestPortrait extends StatelessWidget {
           )
         : _placeholder();
 
-    return DesaturatingFrame(
-      desaturated: desaturated,
-      active: active,
-      aspectRatio: aspectRatio,
-      child: image,
+    final theme = Theme.of(context);
+    final borderColor = highlighted
+        ? theme.colorScheme.primary
+        : active
+        ? theme.colorScheme.onSurface.withValues(alpha: 0.6)
+        : theme.dividerColor.withValues(alpha: 0.15);
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: borderColor),
+      duration: const Duration(milliseconds: 200),
+      child: RepaintBoundary(child: image),
+      builder: (context, color, child) => DesaturatingFrame(
+        desaturated: desaturated,
+        active: true,
+        activeBorderColor: color,
+        aspectRatio: aspectRatio,
+        child: child!,
+      ),
     );
   }
 
-  Widget _placeholder() =>
-      Image.asset(noProfilePic, fit: BoxFit.cover);
+  Widget _placeholder() => Image.asset(noProfilePic, fit: BoxFit.cover);
 }
 
 class _ManifestCaption extends StatelessWidget {
@@ -146,11 +190,13 @@ class _ManifestCaption extends StatelessWidget {
     required this.name,
     required this.department,
     required this.active,
+    required this.highlighted,
   });
 
   final String name;
   final String? department;
   final bool active;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -164,15 +210,9 @@ class _ManifestCaption extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.6,
-            color: active
-                ? scheme.onSurface
-                : scheme.onSurface.withValues(alpha: 0.75),
+            color: highlighted ? scheme.primary : scheme.onSurface.withValues(alpha: active ? 1 : 0.75),
           ),
-          child: Text(
-            name.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         if (department != null && department!.isNotEmpty) ...[
           const SizedBox(height: 2),
@@ -180,11 +220,7 @@ class _ManifestCaption extends StatelessWidget {
             department!.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 9,
-              letterSpacing: 2.4,
-              color: scheme.onSurface.withValues(alpha: 0.35),
-            ),
+            style: TextStyle(fontSize: 9, letterSpacing: 2.4, color: scheme.onSurface.withValues(alpha: 0.35)),
           ),
         ],
       ],
