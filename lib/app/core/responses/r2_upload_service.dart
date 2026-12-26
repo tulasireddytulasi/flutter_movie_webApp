@@ -61,7 +61,13 @@ class R2UploadService {
   }) async {
     final client = http.Client();
     try {
-      final signed = await _sign(client, filename: filename, contentType: contentType, size: bytes.length, prefix: prefix);
+      final signed = await _sign(
+        client,
+        filename: filename,
+        contentType: contentType,
+        size: bytes.length,
+        prefix: prefix,
+      );
       await _put(client, Uri.parse(signed['uploadUrl'] as String), bytes, contentType, onProgress);
       onProgress?.call(1);
       return (key: signed['key'] as String, publicUrl: signed['publicUrl'] as String?);
@@ -69,7 +75,8 @@ class R2UploadService {
       rethrow;
     } on AppwriteException catch (error) {
       throw R2UploadException(error.code == 401 ? 'Please log in again' : 'Could not verify login');
-    } catch (_) {
+    } catch (error) {
+      debugPrint('R2 upload error: $error');
       throw const R2UploadException('Network error. Check your connection and retry');
     } finally {
       client.close();
