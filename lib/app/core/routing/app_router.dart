@@ -9,7 +9,6 @@ import 'package:moviewebapp/app/views/all_movies_screen/movies_list_screen.dart'
 import 'package:moviewebapp/app/views/blogs_screen/blogs_screen.dart';
 import 'package:moviewebapp/app/views/blogs_screen/create_blog_screen.dart';
 import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
-import 'package:moviewebapp/app/views/featured_dashboard_screen/featured_dashboard_screen.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
 import 'package:moviewebapp/app/views/r2_upload_screen/r2_upload_screen.dart';
@@ -104,10 +103,6 @@ class SearchScreen extends StatelessWidget {
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(
-      path: '/manage-dashboard',
-      builder: (context, state) => const FeaturedDashboardScreen(),
-    ),
     GoRoute(
       path: '/uploads',
       builder: (context, state) => const R2UploadScreen(),

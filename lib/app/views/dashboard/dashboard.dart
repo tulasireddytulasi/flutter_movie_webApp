@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 // import 'package:moviewebapp/app/views/dashboard/main_banner_widget/main_banner.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/appwrite_movies_sections.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/movie_label.dart';
@@ -82,21 +81,7 @@ class _DashboardState extends State<Dashboard> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
-                children: [
-                  const MainBanner(),
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 8,
-                    right: 12,
-                    child: TextButton.icon(
-                      onPressed: () => context.push('/manage-dashboard'),
-                      style: TextButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.45)),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Manage dashboard'),
-                    ),
-                  ),
-                ],
-              ),
+              const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),
               // const MovieBannerCard(),
