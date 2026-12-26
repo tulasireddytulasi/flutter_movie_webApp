@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>DARK ARCHIVE — mockup</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --text: #e8e8e8;
+    --muted: rgba(232,232,232,.4);
+    --faint: rgba(232,232,232,.15);
+    --hair: rgba(232,232,232,.12);
+    --red: #8b1a1a;
+    --red-bright: #c43030;
+    --primary: #9ae6b4; /* app green, for reference strip only */
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono { font-family: 'Cascadia Code','Consolas','Courier New',monospace; }
+
+  /* vignette — the horror screen's signature */
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(ellipse at center,
+      transparent 55%, rgba(80,10,10,.18) 85%, rgba(40,0,0,.35) 100%);
+  }
+
+  /* ── app bar (unchanged sci-fi bar, for context) ─────────── */
+  .appbar {
+    height: 60px; display:flex; align-items:center; gap:28px;
+    padding: 0 24px; border-bottom:1px solid var(--hair);
+    font-family:'Cascadia Code','Consolas',monospace;
+  }
+  .logo { color:var(--text); font-size:12px; letter-spacing:3px; font-weight:600;}
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--muted); }
+  .nav .idx { color:rgba(232,232,232,.25); margin-right:6px; }
+  .nav .on { color:var(--text); border-bottom:1px solid var(--red-bright); padding-bottom:4px; }
+  .nav .on .idx { color:var(--red-bright); }
+
+  .page { max-width: 1200px; margin:0 auto; padding: 32px 24px 80px; }
+
+  /* ── header ─────────────────────────────────────────────── */
+  .status-line {
+    display:flex; align-items:center; gap:14px; margin-bottom:40px;
+  }
+  .tick { display:flex; gap:3px; }
+  .tick i { width:5px; height:14px; background:var(--red-bright); }
+  .tick i:nth-child(2){ opacity:.55 } .tick i:nth-child(3){ opacity:.25 }
+  .status-label { font-size:10px; letter-spacing:3px; color:var(--red-bright); }
+  .rule { flex:1; height:1px; background:rgba(196,48,48,.25); }
+
+  h1 {
+    font-size: 46px; font-weight:200; letter-spacing:14px; color:var(--text);
+    animation: flicker .9s 1;
+  }
+  @keyframes flicker {
+    0%,55% { opacity:1 } 8% { opacity:.4 } 12% {opacity:.9}
+    30% { opacity:.5 } 36% { opacity:1 } 60% {opacity:.8}
+  }
+  .sub { margin-top:8px; display:flex; align-items:center; gap:16px; }
+  .sub .count { font-size:11px; letter-spacing:3px; color:var(--muted); }
+  .sub .rule2 { flex:1; height:1px; background:var(--faint); }
+
+  /* jump links */
+  .toc { display:flex; gap:34px; margin:26px 0 52px; flex-wrap:wrap; }
+  .toc a {
+    font-size:11px; letter-spacing:2.5px; color:var(--muted); text-decoration:none;
+    border-left:2px solid var(--red); padding-left:10px;
+  }
+  .toc a b { color:var(--text); font-weight:400; }
+
+  /* ── section rows ───────────────────────────────────────── */
+  .section { margin-bottom:56px; }
+  .sec-head { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .sec-title { font-size:12px; letter-spacing:3.5px; color:var(--text); }
+  .sec-rule { flex:1; height:1px;
+    background: repeating-linear-gradient(90deg,var(--faint) 0 8px, transparent 8px 14px); }
+  .sec-count { font-size:10px; letter-spacing:2px; color:var(--muted); }
+
+  .row { display:flex; gap:14px; overflow:hidden; }
+  .card { width:168px; flex-shrink:0; }
+  .poster {
+    aspect-ratio: 2/3; border:1px solid rgba(196,48,48,.22);
+    background: linear-gradient(160deg,#1a1a1a,#0d0d0d);
+    position:relative; overflow:hidden;
+    transition: border-color .2s;
+  }
+  .card:hover .poster { border-color: rgba(196,48,48,.7); transform:scale(1.015); }
+  .poster { transition: border-color .2s, transform .25s; }
+  .poster .ph {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Cascadia Code',monospace; font-size:10px; letter-spacing:2px;
+    color:rgba(232,232,232,.12); text-align:center; padding:8px;
+  }
+  .card .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .card .num { font-size:10px; letter-spacing:1.5px; color:var(--red-bright); font-family:'Cascadia Code',monospace; }
+  .card .name {
+    font-family:'Cascadia Code',monospace; font-size:11px; letter-spacing:1.5px;
+    color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card .tag {
+    font-family:'Cascadia Code',monospace; font-size:9px; letter-spacing:1.5px;
+    color:var(--muted); margin-top:4px;
+  }
+
+  /* reference note */
+  .note {
+    margin-top:70px; padding-top:16px; border-top:1px solid var(--hair);
+    font-family:'Cascadia Code',monospace; font-size:10px; letter-spacing:1.5px;
+    color:var(--muted); line-height:2;
+  }
+  .sw { display:inline-block; width:10px; height:10px; vertical-align:-1px; margin:0 6px 0 0; border:1px solid #444;}
+</style>
+</head>
+<body>
+<div class="vignette"></div>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<div class="page">
+
+  <div class="status-line">
+    <div class="tick"><i></i><i></i><i></i></div>
+    <span class="status-label mono">STATUS: RESTRICTED</span>
+    <div class="rule"></div>
+  </div>
+
+  <h1>DARK ARCHIVE</h1>
+  <div class="sub">
+    <span class="count mono">0147 FILES DECLASSIFIED</span>
+    <div class="rule2"></div>
+  </div>
+
+  <div class="toc mono">
+    <a href="#s1"><b>01</b> FRANCHISES</a>
+    <a href="#s2"><b>02</b> SCI-FI × HORROR</a>
+    <a href="#s3"><b>03</b> FOLK HORROR</a>
+    <a href="#s4"><b>04</b> FOUND FOOTAGE</a>
+    <a href="#s5"><b>05</b> SLASHER</a>
+  </div>
+
+  <!-- section template rendered by JS -->
+  <div id="sections"></div>
+
+  <div class="note">
+    MOCKUP — poster frames are placeholders.<br/>
+    accent&nbsp;<span class="sw" style="background:#c43030"></span>#c43030 blood red · borders rgba(196,48,48,.22 → .7 on hover)<br/>
+    sci-fi accent for comparison&nbsp;<span class="sw" style="background:#9ae6b4"></span>#9ae6b4 (your app green)
+  </div>
+</div>
+
+<script>
+const sections = [
+  { id:'s1', n:'01', title:'FRANCHISE — ALIEN', count:'0008 FILES',
+    items:['ALIEN','ALIENS','ALIEN³','ALIEN: RESURRECTION','PROMETHEUS','ALIEN: COVENANT','ROMULUS','vs PREDATOR'] },
+  { id:'s2', n:'02', title:'SCI-FI × HORROR', count:'0012 FILES',
+    items:['THE THING','EVENT HORIZON','LIFEFORCE','PITCH BLACK','UNDER THE SKIN','ANNIHILATION','SPECIES','SPICEWORLD','PANDORUM','SUNSHINE','CLOVERFIELD','10 CL LN'] },
+  { id:'s3', n:'03', title:'FOLK HORROR', count:'0007 FILES',
+    items:['THE WICKER MAN','THE WITCH','MIDSOMMAR','APOSTLE','THE RITUAL','KILL LIST','INCANTATION'] },
+  { id:'s4', n:'04', title:'FOUND FOOTAGE', count:'0009 FILES',
+    items:['THE BLAIR WITCH','REC','PARANORMAL','CLOVERFIELD','CREEP','HOST','VHS','GONJIAM','LAKE MUNGO'] },
+  { id:'s5', n:'05', title:'SLASHER', count:'0010 FILES',
+    items:['HALLOWEEN','A NIGHTMARE','FRIDAY THE 13TH','SCREAM','TEXAS CHAINSAW','BLACK CHRISTMAS','CANDYMAN','CHILD&#39;S PLAY','MY BLOODY VAL','PEARL'] },
+];
+const el = document.getElementById('sections');
+for (const s of sections) {
+  const cards = s.items.map((t,i)=>`
+    <div class="card">
+      <div class="poster"><div class="ph">${t}</div></div>
+      <div class="meta"><span class="num">${String(i+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="tag">FRX·${s.title.split('—')[0].trim().replace(/\s+/g,'·')}</div>
+    </div>`).join('');
+  el.insertAdjacentHTML('beforeend', `
+    <div class="section" id="${s.id}">
+      <div class="sec-head mono">
+        <span class="sec-title">${s.n} ─ ${s.title}</span>
+        <div class="sec-rule"></div>
+        <span class="sec-count">${s.count}</span>
+      </div>
+      <div class="row">${cards}</div>
+    </div>`);
+}
+</script>
+</body>
+</html>

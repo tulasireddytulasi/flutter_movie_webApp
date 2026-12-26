@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>THE INVERTED ARCHIVE — mockup v2</title>
+<style>
+  :root {
+    --bg: #050505;
+    --text: #d8d8d8;
+    --muted: rgba(216,216,216,.35);
+    --faint: rgba(216,216,216,.12);
+    --red: #a11d1d;
+    --red-hot: #e03a2f;
+    --ember: #ff5c3a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { background: var(--bg); }
+  body {
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    background:
+      /* red sky bleeding from below the fold */
+      radial-gradient(ellipse 140% 60% at 50% 118%, rgba(224,58,47,.28), transparent 60%),
+      /* cold inverted sky at top */
+      radial-gradient(ellipse 120% 55% at 50% -20%, rgba(60,90,110,.12), transparent 65%),
+      var(--bg);
+  }
+  .mono { font-family:'Cascadia Code','Consolas','Courier New',monospace; }
+
+  /* film grain — static noise via repeating gradient, cheap */
+  .grain {
+    position:fixed; inset:0; z-index:8; pointer-events:none; opacity:.05;
+    background-image: repeating-conic-gradient(rgba(255,255,255,.4) 0 .6deg, transparent .6deg 2.2deg);
+    background-size: 7px 7px;
+    mix-blend-mode: overlay;
+  }
+  /* tendril roots creeping down from the top edge */
+  .roots {
+    position:fixed; top:0; left:0; right:0; height:190px; z-index:1; pointer-events:none;
+    background:
+      radial-gradient(ellipse 3px 170px at 8% -40px,  rgba(0,0,0,.9) 60%, transparent 61%),
+      radial-gradient(ellipse 4px 130px at 22% -30px, rgba(0,0,0,.85) 60%, transparent 61%),
+      radial-gradient(ellipse 2px 160px at 36% -60px, rgba(0,0,0,.9) 60%, transparent 61%),
+      radial-gradient(ellipse 5px 110px at 52% -20px, rgba(0,0,0,.8) 60%, transparent 61%),
+      radial-gradient(ellipse 3px 150px at 66% -50px, rgba(0,0,0,.9) 60%, transparent 61%),
+      radial-gradient(ellipse 2px 100px at 78% -20px, rgba(0,0,0,.85) 60%, transparent 61%),
+      radial-gradient(ellipse 4px 140px at 90% -45px, rgba(0,0,0,.9) 60%, transparent 61%);
+    filter: blur(.4px);
+  }
+  /* drifting spores */
+  .spore {
+    position:fixed; border-radius:50%; background:rgba(255,190,160,.5);
+    z-index:2; pointer-events:none;
+    animation: drift linear infinite;
+    filter: blur(1px);
+  }
+  @keyframes drift {
+    from { transform: translateY(105vh) translateX(0); }
+    to   { transform: translateY(-10vh) translateX(6vw); }
+  }
+
+  /* ── corrupted app bar ─────────────────────────────────── */
+  .appbar {
+    position:relative; z-index:3;
+    height:60px; display:flex; align-items:center; gap:28px;
+    padding:0 24px; border-bottom:1px solid var(--faint);
+    font-family:'Cascadia Code','Consolas',monospace;
+  }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; color:var(--text);
+    animation: gl 4s infinite steps(1); }
+  /* occasional letter corruption */
+  @keyframes gl {
+    0%,93%,100% { opacity:1 }
+    94% { opacity:.55; transform:translateX(1px) }
+    96% { opacity:1 }
+  }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:rgba(216,216,216,.28); }
+  .nav .idx { color:rgba(216,216,216,.15); margin-right:6px; }
+  .nav .on { color:var(--red-hot); border-bottom:1px solid var(--red-hot); padding-bottom:4px; }
+  .nav .on .idx { color:var(--red-hot); }
+
+  .page { position:relative; z-index:3; max-width:1200px; margin:0 auto; padding:30px 24px 90px; }
+
+  /* ── the upside-down hero ──────────────────────────────── */
+  .hero { text-align:center; padding:60px 0 10px; }
+  .rune { font-size:10px; letter-spacing:6px; color:var(--red-hot); margin-bottom:26px; }
+  .h-title {
+    font-family:'Cascadia Code','Consolas',monospace;
+    font-size:52px; font-weight:200; letter-spacing:18px; color:var(--text);
+    text-shadow: 0 0 30px rgba(224,58,47,.35);
+  }
+  .h-title em {
+    font-style:normal; color:var(--red-hot);
+    animation: breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100%{opacity:1} 50%{opacity:.75} }
+  /* mirrored reflection — literally upside down */
+  .h-reflect {
+    font-family:'Cascadia Code','Consolas',monospace;
+    font-size:52px; font-weight:200; letter-spacing:18px;
+    transform: scaleY(-1);
+    background: linear-gradient(to bottom, rgba(216,216,216,.16), transparent 75%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    mask-image: linear-gradient(to bottom, transparent 25%, black);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 25%, black);
+    margin-top:-6px; user-select:none;
+  }
+  .h-sub { margin-top:26px; font-size:11px; letter-spacing:4px; color:var(--muted); }
+  .h-sub b { color:var(--red-hot); font-weight:400; }
+
+  /* crack dividers */
+  .crack { display:flex; align-items:center; gap:16px; margin:64px 0 30px; }
+  .crack::before, .crack::after {
+    content:''; flex:1; height:1px;
+    background: repeating-linear-gradient(90deg, var(--faint) 0 12px, transparent 12px 20px);
+  }
+  .crack span {
+    font-family:'Cascadia Code',monospace; font-size:12px; letter-spacing:4px;
+    color:var(--text);
+  }
+  .crack .c { font-size:10px; letter-spacing:2px; color:var(--muted); }
+
+  /* rows — the same manifest cards, but the world is broken */
+  .row { display:flex; gap:14px; overflow:hidden; margin-bottom:8px; }
+  .card { width:170px; flex-shrink:0; }
+  .poster {
+    aspect-ratio:2/3; position:relative; overflow:hidden;
+    border:1px solid rgba(224,58,47,.18);
+    background:linear-gradient(165deg,#161616,#0a0a0a);
+    transition: border-color .2s, transform .3s, box-shadow .3s;
+  }
+  .card:hover .poster {
+    border-color:rgba(224,58,47,.75);
+    box-shadow: 0 0 24px rgba(161,29,29,.35), inset 0 0 40px rgba(161,29,29,.12);
+    transform: scale(1.02) translateY(-3px);
+  }
+  .poster .ph {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Cascadia Code',monospace; font-size:10px; letter-spacing:2px;
+    color:rgba(216,216,216,.10); text-align:center; padding:8px;
+  }
+  /* every Nth card slightly rotated — the world is off-axis */
+  .card:nth-child(4n+2) .poster { transform: rotate(-.5deg); }
+  .card:nth-child(4n+3) .poster { transform: rotate(.6deg); }
+  .card:nth-child(4n+2):hover .poster,
+  .card:nth-child(4n+3):hover .poster { transform: scale(1.02) translateY(-3px); }
+  .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .num { font-family:'Cascadia Code',monospace; font-size:10px; letter-spacing:1.5px; color:var(--red-hot); }
+  .name { font-family:'Cascadia Code',monospace; font-size:11px; letter-spacing:1.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tag { font-family:'Cascadia Code',monospace; font-size:9px; letter-spacing:1.5px;
+    color:var(--muted); margin-top:4px; }
+
+  .note { margin-top:80px; padding-top:16px; border-top:1px solid var(--faint);
+    font-family:'Cascadia Code',monospace; font-size:10px; letter-spacing:1.5px;
+    color:var(--muted); line-height:2; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="roots"></div>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">↯</span>HORROR</span>
+  </nav>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="rune">▲ SIGNAL FOUND BELOW ▲</div>
+    <div class="h-title">THE <em>INVERTED</em> ARCHIVE</div>
+    <div class="h-reflect">THE INVERTED ARCHIVE</div>
+    <div class="h-sub mono">0147 FILES SURFACED · <b>DO NOT TRUST THE QUIET</b></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="note">
+    V2 "UPSIDE-DOWN" — nav corrupted (↯), title mirrored, spores drifting upward,
+    root-tendrils at the top edge, red glow rising from below, cards slightly off-axis.
+  </div>
+</div>
+
+<script>
+/* spores */
+for (let i=0;i<26;i++){
+  const s=document.createElement('i'); s.className='spore';
+  const size=2+Math.random()*4;
+  s.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}vw;
+    opacity:${.15+Math.random()*.4};animation-duration:${14+Math.random()*22}s;
+    animation-delay:-${Math.random()*20}s;`;
+  document.body.appendChild(s);
+}
+
+const sections = [
+  { n:'01', title:'FRANCHISE — ALIEN', count:'0008',
+    items:['ALIEN','ALIENS','ALIEN³','RESURRECTION','PROMETHEUS','COVENANT','ROMULUS'] },
+  { n:'02', title:'SCI-FI × HORROR', count:'0012',
+    items:['THE THING','EVENT HORIZON','LIFEFORCE','PITCH BLACK','UNDER THE SKIN','ANNIHILATION','PANDORUM','SUNSHINE','SPECIES','THE FLY','VIRTUAL','DEEP RISING'] },
+  { n:'03', title:'FOLK HORROR', count:'0007',
+    items:['WICKER MAN','THE WITCH','MIDSOMMAR','APOSTLE','THE RITUAL','KILL LIST','INCANTATION'] },
+  { n:'04', title:'FOUND FOOTAGE', count:'0009',
+    items:['BLAIR WITCH','[REC]','PARANORMAL','CLOVERFIELD','CREEP','HOST','V/H/S','GONJIAM','LAKE MUNGO'] },
+  { n:'05', title:'SLASHER', count:'0010',
+    items:['HALLOWEEN','NIGHTMARE','FRIDAY 13TH','SCREAM','TEXAS','CANDYMAN','CHILD PLAY','VALENTINE','PEARL','X'] },
+];
+const el=document.getElementById('sections');
+for (const s of sections){
+  const cards=s.items.map((t,i)=>`
+    <div class="card">
+      <div class="poster"><div class="ph">${t}</div></div>
+      <div class="meta"><span class="num">${String(i+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="tag">${s.title.split('—')[0].trim()} FILE</div>
+    </div>`).join('');
+  el.insertAdjacentHTML('beforeend',`
+    <div class="crack"><span>${s.n} ─ ${s.title}</span><span class="c">${s.count} FILES</span></div>
+    <div class="row">${cards}</div>`);
+}
+</script>
+</body>
+</html>
