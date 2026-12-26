@@ -32,8 +32,8 @@ class R2UploadService {
   /// normalised to the names the Worker accepts.
   static String? contentTypeFor({required String filename, String? pickerMimeType, required Uint8List bytes}) {
     final header = bytes.length > 32 ? bytes.sublist(0, 32) : bytes;
-    final detected = (pickerMimeType?.isNotEmpty == true ? pickerMimeType : null) ??
-        lookupMimeType(filename, headerBytes: header);
+    final detected =
+        (pickerMimeType?.isNotEmpty == true ? pickerMimeType : null) ?? lookupMimeType(filename, headerBytes: header);
     return switch (detected?.toLowerCase()) {
       'image/jpg' || 'image/pjpeg' => 'image/jpeg',
       'video/mov' => 'video/quicktime',

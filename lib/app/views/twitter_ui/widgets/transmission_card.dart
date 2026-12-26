@@ -29,8 +29,7 @@ class TransmissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desaturated =
-        context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final desaturated = context.select<DesaturationProvider, bool>((p) => p.enabled);
     final active = !desaturated;
 
     return Column(
@@ -93,11 +92,7 @@ class _LogIndex extends StatelessWidget {
         ],
         const SizedBox(width: 12),
         Expanded(
-          child: Divider(
-            height: 1,
-            thickness: 1,
-            color: color.withValues(alpha: active ? 0.8 : 0.3),
-          ),
+          child: Divider(height: 1, thickness: 1, color: color.withValues(alpha: active ? 0.8 : 0.3)),
         ),
       ],
     );
@@ -125,8 +120,7 @@ class _FrameStrip extends StatelessWidget {
   static const double _stripHeight = 340;
   static const double _fallbackRatio = 4 / 3;
 
-  double _ratioAt(int index) =>
-      index < imageRatios.length ? imageRatios[index] : _fallbackRatio;
+  double _ratioAt(int index) => index < imageRatios.length ? imageRatios[index] : _fallbackRatio;
 
   @override
   Widget build(BuildContext context) {

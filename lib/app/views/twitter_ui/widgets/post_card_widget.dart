@@ -20,14 +20,10 @@ class PostCardWidget extends StatefulWidget {
 }
 
 class _PostCardWidgetState extends State<PostCardWidget> {
-
   Future<void> _openPreview({required int index}) async {
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute(
-        builder: (context) => ImmersivePostDetailScreen(
-          post: widget.post,
-          initialIndex: index,
-        ),
+        builder: (context) => ImmersivePostDetailScreen(post: widget.post, initialIndex: index),
       ),
     );
   }
@@ -85,10 +81,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
                               Flexible(
                                 child: Text(
                                   '${widget.post.handle} · ${widget.post.timestamp}',
-                                  style: const TextStyle(
-                                    color: Color(0xFF71767B),
-                                    fontSize: 14.0,
-                                  ),
+                                  style: const TextStyle(color: Color(0xFF71767B), fontSize: 14.0),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -102,11 +95,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
                     // Post Text Body
                     Text(
                       widget.post.content,
-                      style: const TextStyle(
-                        color: Color(0xFFFFFFFF),
-                        fontSize: 15.0,
-                        height: 1.35,
-                      ),
+                      style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 15.0, height: 1.35),
                     ),
                   ],
                 ),
@@ -115,10 +104,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
           ),
 
           // Dynamic Media List (if images exist)
-          if (widget.post.imageUrls.isNotEmpty) ...[
-            const SizedBox(height: 6.0),
-            _buildMediaContent(),
-          ],
+          if (widget.post.imageUrls.isNotEmpty) ...[const SizedBox(height: 6.0), _buildMediaContent()],
 
           // Footer Action Bar aligned with content
           Padding(
@@ -136,7 +122,8 @@ class _PostCardWidgetState extends State<PostCardWidget> {
         padding: const EdgeInsets.only(left: 52.0),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 380.0),
-          child: NetworkImageWithDynamicRatio(imageUrl: R2Config.sizedImageUrl(widget.post.imageUrls[0], width: 760),
+          child: NetworkImageWithDynamicRatio(
+            imageUrl: R2Config.sizedImageUrl(widget.post.imageUrls[0], width: 760),
             onTap: () => _openPreview(index: 0),
           ),
         ),
