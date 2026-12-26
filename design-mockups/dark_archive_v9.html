@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CASTELLANUM SANCTUM — v6+v8 merged mockup</title>
+<style>
+  :root {
+    --bg:#0a0507;
+    --bone:#d8cbba;
+    --dim:rgba(216,203,186,.4);
+    --faint:rgba(216,203,186,.13);
+    --blood:#cf2a1f;
+    --ember:#ff5a1f;
+    --amber:#e8a13a;
+    --violet:#a97ee0;
+    --serif:'Georgia','Times New Roman',serif;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--bone); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .mono { font-family:var(--mono); }
+
+  .emberfx { position:fixed; z-index:2; pointer-events:none; border-radius:50%;
+    background:radial-gradient(circle,#ffb37a,transparent 70%); filter:blur(.6px);
+    animation:rise linear infinite; }
+  @keyframes rise { from{transform:translateY(105vh);opacity:0}
+    15%{opacity:.8} to{transform:translateY(-8vh) translateX(-3vw);opacity:0} }
+
+  .appbar { position:relative; z-index:4; height:60px; display:flex; align-items:center;
+    gap:28px; padding:0 24px; border-bottom:1px solid var(--faint); font-family:var(--mono); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--dim); }
+  .nav .idx { color:rgba(216,203,186,.2); margin-right:6px; }
+  .nav .on { color:var(--blood); border-bottom:1px solid var(--blood); padding-bottom:4px; }
+  .nav .on .idx { color:var(--blood); }
+
+  .page { position:relative; z-index:3; max-width:1220px; margin:0 auto; padding:0 24px 100px; }
+
+  /* ── HERO (v6: castle + moon + burning horizon) ─────────── */
+  .hero { position:relative; height:440px; overflow:hidden; }
+  .hero svg { position:absolute; inset:0; width:100%; height:100%; }
+  .hero-inner { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; padding-bottom:30px; }
+  .hero-inner .o { font-family:var(--mono); font-size:10px; letter-spacing:6px;
+    color:var(--blood); margin-bottom:14px; }
+  .hero-inner h1 { font-weight:400; font-size:56px; letter-spacing:16px;
+    text-shadow:0 2px 30px #000, 0 0 60px rgba(207,42,31,.4); }
+  .hero-inner .s { font-family:var(--mono); font-size:11px; letter-spacing:4px;
+    color:var(--dim); margin-top:14px; }
+  .hero-fade { position:absolute; left:0; right:0; bottom:0; height:90px; z-index:1;
+    background:linear-gradient(to top, var(--bg) 25%, transparent); }
+
+  /* candles (v6) */
+  .candles { display:flex; justify-content:center; gap:30px; margin-top:16px; }
+  .candle .flame { width:5px; height:9px; border-radius:50%/60% 60% 40% 40%; margin:0 auto;
+    background:radial-gradient(circle at 50% 70%, #ffd98a, var(--ember));
+    box-shadow:0 0 12px 3px rgba(255,90,31,.45);
+    animation:flick .3s ease-in-out infinite alternate; transform-origin:bottom; }
+  @keyframes flick { from{transform:scaleY(1)} to{transform:scaleY(1.3) skewX(3deg)} }
+  .candle .wax { width:7px; height:22px; background:#d8cbba; opacity:.7; }
+  .candle .base { width:16px; height:3px; background:#3a2a22; border-radius:2px; }
+
+  /* ── THE EYES (v8) ─────────────────────────────────────── */
+  .hunt { margin-top:30px; padding:20px 0 24px; border-top:1px solid var(--faint);
+    border-bottom:1px solid var(--faint); }
+  .hunt-k { text-align:center; font-family:var(--mono); font-size:9px;
+    letter-spacing:4px; color:var(--dim); margin-bottom:20px; }
+  .eyes { display:flex; justify-content:center; gap:52px; flex-wrap:wrap; }
+  .eye-pair { display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; }
+  .globes { display:flex; gap:8px; }
+  .globe { width:26px; height:14px; border-radius:50% 50% 45% 45%/70% 70% 30% 30%;
+    position:relative; overflow:hidden; animation:blink 6s ease-in-out infinite; }
+  @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.08)} }
+  .eye-pair:nth-child(2) .globe { animation-delay:1.4s }
+  .eye-pair:nth-child(3) .globe { animation-delay:2.8s }
+  .eye-pair:nth-child(4) .globe { animation-delay:.7s }
+  .eye-pair:nth-child(5) .globe { animation-delay:2.1s }
+  .pupil { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+  .v-vamp .globe { background:radial-gradient(circle,#3d0808,#1a0303); box-shadow:0 0 14px rgba(207,42,31,.8); }
+  .v-vamp .pupil { width:3px; height:10px; background:#0a0000; border-radius:50%; }
+  .v-wolf .globe { background:radial-gradient(circle,#4d3208,#241503); box-shadow:0 0 14px rgba(232,161,58,.8); }
+  .v-wolf .pupil { width:9px; height:3px; background:#120800; border-radius:50%; }
+  .v-witch .globe { background:radial-gradient(circle,#2c1040,#12061c); box-shadow:0 0 14px rgba(169,126,224,.8); }
+  .v-witch .pupil { width:6px; height:6px; background:#0d0514; border-radius:50%; }
+  .v-devil .globe { background:radial-gradient(circle,#4a1204,#1c0500); box-shadow:0 0 16px rgba(255,90,31,.85); }
+  .v-devil .pupil { width:2.5px; height:11px; background:#180300; border-radius:40%; }
+  .v-dead .globe { background:radial-gradient(circle,#8f8875,#3c382c); box-shadow:0 0 12px rgba(216,203,186,.5); }
+  .v-dead .pupil { width:5px; height:5px; background:#141210; border-radius:50%; opacity:.8; }
+  .eye-name { font-family:var(--mono); font-size:9px; letter-spacing:2.5px; color:var(--dim); transition:color .2s; }
+  .eye-pair:hover .eye-name { color:var(--bone); }
+  .eye-pair.on .eye-name { color:var(--blood); }
+
+  /* featured creature (v6) */
+  .featured { display:flex; gap:28px; align-items:stretch; padding:34px 0 8px;
+    border-top:1px solid var(--faint); margin-top:40px; }
+  .feat-arch { width:148px; flex-shrink:0; }
+  .feat-body { display:flex; flex-direction:column; justify-content:center; gap:10px; min-width:0; }
+  .feat-kicker { font-family:var(--mono); font-size:10px; letter-spacing:3px; color:var(--blood); }
+  .feat-name { font-size:30px; letter-spacing:8px; }
+  .feat-desc { font-family:var(--mono); font-size:11px; letter-spacing:1px; line-height:1.9;
+    color:var(--dim); max-width:540px; }
+  .feat-cta { font-family:var(--mono); font-size:10px; letter-spacing:2.5px; margin-top:6px; }
+  .feat-cta b { color:var(--blood); font-weight:400; }
+
+  /* ── chapters ──────────────────────────────────────────── */
+  .chapter { margin-top:60px; }
+  .terr.flash .ch-head { animation:flash 1s ease; }
+  @keyframes flash { 0%,100%{opacity:1} 40%{opacity:.35} }
+  .ch-head { display:flex; align-items:center; gap:16px; }
+  .ch-emblem { width:36px; height:36px; flex-shrink:0; }
+  .ch-text .num { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--dim); }
+  .ch-text .num i { font-style:normal; color:rgba(216,203,186,.3); }
+  .ch-text .t { font-size:21px; letter-spacing:5px; margin-top:2px; }
+  .ch-vine { flex:1; height:14px;
+    background:
+      radial-gradient(circle 2px at 6px 4px, var(--faint) 2px, transparent 2.5px),
+      repeating-linear-gradient(90deg, var(--faint) 0 10px, transparent 10px 18px);
+    background-size:14px 14px, 24px 1px; background-position:0 6px, 0 7px; background-repeat:repeat-x; }
+  .ch-count { font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--dim); }
+  .ch-lore { font-family:var(--mono); font-size:10px; letter-spacing:1px;
+    color:rgba(216,203,186,.25); margin:6px 0 20px 52px; }
+
+  .row { display:flex; gap:16px; overflow:hidden; }
+  .card { width:152px; flex-shrink:0; }
+  .frame { aspect-ratio:2/3.1; position:relative; overflow:hidden;
+    background:linear-gradient(170deg,#160f11,#0b0708);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.8);
+    transition:border-color .25s, box-shadow .25s, transform .25s; }
+  .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9px; letter-spacing:2px;
+    color:rgba(216,203,186,.1); text-align:center; padding:10px; }
+  .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .num2 { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; }
+  .name { font-family:var(--mono); font-size:11px; letter-spacing:1.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .marks { display:flex; gap:4px; margin-top:5px; }
+  .marks svg { width:8px; height:8px; color:var(--faint); }
+  .marks svg.d { color:var(--blood); opacity:.8; }
+  .tag { font-family:var(--mono); font-size:9px; letter-spacing:1.5px;
+    color:rgba(216,203,186,.26); margin-top:5px; }
+
+  /* territory styles (from v8) */
+  .vamp .frame { border-radius:50% 50% 3px 3px/20% 20% 3px 3px; border:1px solid rgba(207,42,31,.3); }
+  .vamp .card:hover .frame { border-color:rgba(207,42,31,.9); box-shadow:inset 0 0 34px rgba(0,0,0,.8),0 0 26px rgba(125,16,24,.5); }
+  .vamp .num2, .vamp .ch-emblem { color:var(--blood); }
+  .drip { position:absolute; top:0; left:14px; width:5px; height:0; border-radius:0 0 3px 3px;
+    background:linear-gradient(#cf2a1f, transparent); }
+  .vamp .card:hover .drip { animation:drip .7s ease forwards; }
+  @keyframes drip { to{height:34px} }
+
+  .wolf .frame { border:1px solid rgba(232,161,58,.25); border-radius:2px; transform:rotate(-.4deg); }
+  .wolf .card:nth-child(even) .frame { transform:rotate(.5deg); }
+  .wolf .card:hover .frame { border-color:rgba(232,161,58,.9); transform:none; box-shadow:0 0 22px rgba(232,161,58,.25); }
+  .wolf .num2, .wolf .ch-emblem { color:var(--amber); }
+  .claw { position:absolute; top:8px; right:8px; color:rgba(232,161,58,.35); width:26px; height:26px; }
+
+  .witch .frame { border:1px solid rgba(169,126,224,.28); border-radius:14px 14px 2px 2px; }
+  .witch .card:hover .frame { border-color:rgba(169,126,224,.9); box-shadow:0 0 26px rgba(123,79,166,.4); }
+  .witch .num2, .witch .ch-emblem { color:var(--violet); }
+  .sig { position:absolute; top:8px; left:50%; transform:translateX(-50%); width:20px; height:20px; color:rgba(169,126,224,.6); }
+
+  .devil .frame { border:1px solid rgba(255,90,31,.28); border-radius:3px; }
+  .devil .card:hover .frame { border-color:rgba(255,90,31,.95); box-shadow:0 0 30px rgba(125,25,10,.55); }
+  .devil .num2, .devil .ch-emblem { color:var(--ember); }
+  .seal { position:absolute; top:8px; left:50%; transform:translateX(-50%); width:21px; height:21px; color:rgba(255,90,31,.75); }
+
+  .dead .frame { border:1px dashed rgba(216,203,186,.3); border-radius:0; }
+  .dead .card:hover .frame { border-color:rgba(216,203,186,.9); box-shadow:0 0 20px rgba(216,203,186,.15); }
+  .dead .num2, .dead .ch-emblem { color:var(--bone); opacity:.85; }
+
+  .old .frame { border:1px solid rgba(216,203,186,.25); border-radius:8px 8px 2px 2px; }
+  .old .card:hover .frame { border-color:rgba(216,203,186,.8); box-shadow:0 0 20px rgba(216,203,186,.12); }
+  .old .num2, .old .ch-emblem { color:var(--bone); opacity:.7; }
+
+  /* blood moon interlude (v8) */
+  .bloodmoon { margin-top:80px; position:relative; height:320px; overflow:hidden;
+    border:1px solid rgba(207,42,31,.25); }
+  .bloodmoon .disc { position:absolute; left:50%; top:50%; width:260px; aspect-ratio:1;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:radial-gradient(circle at 42% 38%, #d13a3a, #7d0f16 55%, #3d070a 90%);
+    box-shadow:0 0 90px 20px rgba(207,42,31,.35), inset -16px -12px 50px rgba(0,0,0,.55);
+    animation:pulse 6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 90px 20px rgba(207,42,31,.35),inset -16px -12px 50px rgba(0,0,0,.55)}
+    50%{box-shadow:0 0 130px 34px rgba(207,42,31,.5),inset -16px -12px 50px rgba(0,0,0,.5)} }
+  .bloodmoon .txt { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; padding-bottom:26px; text-align:center; }
+  .bloodmoon .k { font-family:var(--mono); font-size:9px; letter-spacing:4px; color:var(--blood); }
+  .bloodmoon .n { font-size:30px; letter-spacing:8px; margin-top:8px; text-shadow:0 2px 20px #000; }
+  .bloodmoon .c { font-family:var(--mono); font-size:10px; letter-spacing:2.5px; margin-top:10px; }
+  .bloodmoon .c b { color:var(--blood); font-weight:400; }
+
+  /* entry 666 (v6/v5) */
+  .damned { margin-top:64px; border:1px solid rgba(207,42,31,.35); padding:26px 30px;
+    position:relative; overflow:hidden;
+    background:linear-gradient(100deg, rgba(125,16,24,.14), transparent 55%); }
+  .damned::before { content:'666'; position:absolute; right:-10px; bottom:-48px;
+    font-family:var(--serif); font-size:130px; color:rgba(207,42,31,.08); letter-spacing:-6px; }
+  .damned .k { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--blood); }
+  .damned .n { font-size:26px; letter-spacing:7px; margin-top:6px; }
+  .damned .d { font-family:var(--mono); font-size:10px; letter-spacing:1px; line-height:1.9;
+    color:var(--dim); margin-top:8px; max-width:560px; }
+  .damned .cta { font-family:var(--mono); font-size:10px; letter-spacing:2.5px; margin-top:12px; }
+  .damned .cta b { color:var(--blood); font-weight:400; }
+
+  .foot { margin-top:80px; display:flex; justify-content:center; gap:14px; align-items:center; }
+  .foot .r { flex:0 0 120px; height:1px; background:var(--faint); }
+  .foot span { font-family:var(--mono); font-size:10px; letter-spacing:4px; color:var(--dim); }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<!-- HERO: v6 castle+ hell horizon + v8 flicker -->
+<div class="hero">
+  <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="moon" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#e8dfd2" stop-opacity=".95"/>
+        <stop offset="55%" stop-color="#c9bfae" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#c9bfae" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#120a0f"/>
+        <stop offset="55%" stop-color="#1d0f15"/>
+        <stop offset="100%" stop-color="#43100d"/>
+      </linearGradient>
+      <radialGradient id="hell" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#ff5a1f" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a2530" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#3a2530" stop-opacity=".35"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="440" fill="url(#sky)"/>
+    <circle cx="640" cy="140" r="115" fill="url(#moon)"/>
+    <circle cx="640" cy="140" r="50" fill="#dcd4c4"/>
+    <circle cx="652" cy="132" r="8" fill="#cfc6b4" opacity=".7"/>
+    <ellipse cx="600" cy="152" rx="120" ry="12" fill="#1a1019" opacity=".85">
+      <animate attributeName="cx" values="600;670;600" dur="25s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="600" cy="430" rx="560" ry="130" fill="url(#hell)"/>
+    <path d="M0 320 L150 250 L290 305 L420 240 L560 300 L700 235 L860 300 L1030 245 L1200 310 L1200 440 L0 440 Z" fill="#140a0f"/>
+    <g fill="#080406">
+      <rect x="480" y="200" width="30" height="130"/>
+      <polygon points="475,200 495,140 515,200"/>
+      <rect x="540" y="170" width="46" height="160"/>
+      <polygon points="534,170 563,100 592,170"/>
+      <rect x="610" y="215" width="26" height="115"/>
+      <polygon points="605,215 623,160 641,215"/>
+      <rect x="500" y="250" width="140" height="80"/>
+      <rect x="559" y="80" width="8" height="30"/>
+      <rect x="550" y="102" width="26" height="7"/>
+    </g>
+    <g fill="#ff5a1f">
+      <rect x="552" y="200" width="4" height="8" opacity=".9"><animate attributeName="opacity" values=".9;.4;.9" dur="3s" repeatCount="indefinite"/></rect>
+      <rect x="570" y="230" width="4" height="8" opacity=".6"/>
+      <rect x="488" y="240" width="3" height="6" opacity=".7"/>
+      <rect x="618" y="250" width="3" height="6" opacity=".8"><animate attributeName="opacity" values=".8;.3;.8" dur="4.4s" repeatCount="indefinite"/></rect>
+    </g>
+    <path d="M0 390 L200 335 L400 385 L620 340 L820 385 L1200 350 L1200 440 L0 440 Z" fill="#080406"/>
+    <g stroke="#080406" stroke-width="3" fill="none">
+      <path d="M180 400 L182 350 M182 365 L168 345 M182 360 L196 340"/>
+      <path d="M950 400 L953 345 M953 362 L938 342 M953 355 L968 335"/>
+    </g>
+    <rect x="0" y="300" width="1200" height="140" fill="url(#fog)"/>
+    <g fill="#080406">
+      <path d="M330 120 q8 -8 16 0 q8 -8 16 0 q-8 6 -16 6 q-8 0 -16 -6z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 30 -14; 0 0" dur="11s" repeatCount="indefinite"/>
+      </path>
+      <path d="M840 84 q6 -6 12 0 q6 -6 12 0 q-6 5 -12 5 q-6 0 -12 -5z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -26 12; 0 0" dur="13s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </svg>
+  <div class="hero-fade"></div>
+  <div class="hero-inner">
+    <div class="o">ARCHIVUM OCCULTUM · TERRA NOCTIS</div>
+    <h1>CASTELLANUM</h1>
+    <div class="s mono">0074 ENTRIES · 0666 SOULS · THE FORT KEEPS WATCH</div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="candles">
+    <div class="candle"><div class="flame"></div><div class="wax"></div><div class="base"></div></div>
+    <div class="candle"><div class="flame" style="animation-delay:.13s"></div><div class="wax"></div><div class="base"></div></div>
+    <div class="candle"><div class="flame" style="animation-delay:.22s"></div><div class="wax"></div><div class="base"></div></div>
+  </div>
+
+  <!-- THE EYES (v8) -->
+  <div class="hunt">
+    <div class="hunt-k">SOMETHING IS WATCHING — CHOOSE WHAT WATCHES BACK</div>
+    <div class="eyes" id="eyes"></div>
+  </div>
+
+  <!-- featured creature (v6) -->
+  <div class="featured">
+    <div class="frame feat-arch vamp" style="border-radius:50% 50% 3px 3px/20% 20% 3px 3px;border:1px solid rgba(207,42,31,.3)"><div class="ph">NOSFERATU</div></div>
+    <div class="feat-body">
+      <div class="feat-kicker mono">CREATURE OF THE NIGHT — FILE I</div>
+      <div class="feat-name">COUNT DRACULA</div>
+      <div class="feat-desc">THE FIRST ENTRY OF THE ARCHIVE. SIGHTED 1897, CARPATHIAN MOUNTAINS.
+        DO NOT APPROACH AFTER SUNSET. DO NOT ACCEPT INVITATIONS TO THE CASTLE.</div>
+      <div class="feat-cta mono"><b>OPEN THE DOSSIER ▷</b></div>
+    </div>
+  </div>
+
+  <div id="chaptersA"></div>
+
+  <!-- blood moon interlude (v8) -->
+  <div class="bloodmoon">
+    <div class="disc"></div>
+    <div class="txt">
+      <div class="k">CREATURE OF THE FULL MOON</div>
+      <div class="n">THE HOWLING</div>
+      <div class="c"><b>ENTER ITS TERRITORY ▷</b></div>
+    </div>
+  </div>
+
+  <div id="chaptersB"></div>
+
+  <!-- entry 666 -->
+  <div class="damned">
+    <div class="k mono">ENTRY 666 — SEALED TWICE</div>
+    <div class="n">THE FIRST OMEN</div>
+    <div class="d mono">THREE SIGILS BROKEN. THE FILE OPENS ITSELF AT 3AM AND
+      COUNTS THE READER'S TEETH. VIEW ONLY WITH A PRIEST PRESENT.</div>
+    <div class="cta mono"><b>BREAK THE SECOND SEAL ▷</b></div>
+  </div>
+
+  <div class="foot"><span class="r"></span><span>FINIT INCIPIT</span><span class="r"></span></div>
+</div>
+
+<script>
+for (let i=0;i<22;i++){
+  const s=document.createElement('i'); s.className='emberfx';
+  const z=2+Math.random()*4;
+  s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}vw;
+    animation-duration:${11+Math.random()*18}s;animation-delay:-${Math.random()*18}s;`;
+  document.body.appendChild(s);
+}
+const skull='<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 a4.4 4.4 0 0 1 4.4 4.4 c0 1.4-.6 2.4-1.6 3.1 V9.4 H2.2 V7.5 A4.4 4.4 0 0 1 5 0z"/></svg>';
+const claw='<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 22 q2-8 6-11 M10 23 q2-8 6-11 M16 24 q2-8 6-11"/></svg>';
+const sigil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="M12 3 L15.6 17.6 L3.5 8.4 L20.5 8.4 L8.4 17.6 Z"/></svg>';
+const em={
+ bat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M17 14 q-4-6-9-3 q-3 1-5-2 q1 8 5 10 q-1 3 1 5 q3-4 8-4 q5 0 8 4 q2-2 1-5 q4-2 5-10 q-2 3-5 2 q-5-3-9 3z"/></svg>',
+ wolf:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M6 6 l6 8 5-2 5 2 6-8 -2 10 q0 8-9 12 q-9-4-9-12 z"/></svg>',
+ cross:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M14 4 h6 v8 h8 v6 h-8 v12 h-6 v-12 h-8 v-6 h8z"/></svg>',
+ coffin:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M11 4 h12 l5 8 -4 18 h-14 l-4-18z"/></svg>',
+ moon:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M21 4 a13 13 0 1 0 9 22 a11 11 0 0 1 -9 -22z"/></svg>',
+ penta:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="17" cy="17" r="14"/><path d="M17 4 L21.7 24.6 L3.9 11.5 L30.1 11.5 L12.3 24.6 Z"/></svg>',
+ eye:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 17 q15-13 30 0 q-15 13-30 0z"/><circle cx="17" cy="17" r="4" fill="currentColor"/></svg>',
+ horn:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M5 28 q0-14 9-16 l-4 10 q4 3 7 3 t7-3 l-4-10 q9 2 9 16 -7 3-12 3 t-12-3z"/></svg>',
+ goat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 3 c-4 4 -2 9 3 11 l1 8 5 5 5-5 1-8 c5-2 7-7 3-11 -2 3 -5 4 -7 4 l-2-2 -2 2 c-2 0 -5-1 -7-4z" opacity=".9"/></svg>',
+ gate:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 30 V14 a9 9 0 0 1 18 0 v16 h-4 V14 a5 5 0 0 0-10 0 v16 z"/></svg>',
+ deadsk:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="17" cy="15" r="9"/><circle cx="13.5" cy="13" r="2"/><circle cx="20.5" cy="13" r="2"/><path d="M12 26 h10 M14 26 v-4 M20 26 v-4"/></svg>',
+};
+/* territory class → eye mapping */
+const chapters = [
+  { rn:'I', latin:'VAMPYRI', title:'VAMPIRIC BLOODLINES', e:'bat', cls:'vamp', eye:'vamp', count:'0009 FILES',
+    lore:'Entries sealed in coffins. Transylvania · London · Whitby.',
+    items:['DRACULA','NOSFERATU','INTERVIEW','LET THE RIGHT','SALEMS LOT','LOST BOYS','BRAM STOKERS','VAN HELSING','TWILIGHT'] },
+  { rn:'II', latin:'LYCANTHROPI', title:'LYCANTHROPIC', e:'wolf', cls:'wolf', eye:'wolf', count:'0007 FILES',
+    lore:'Sightings cluster at full moon. Do not walk the moors alone.',
+    items:['AM WEREWOLF','THE HOWLING','DOG SOLDIERS','GINGER SNAPS','THE CURSED','SILVER BULLET','WOLF COP'] },
+  { rn:'III', latin:'VENATORES', title:'MONSTER HUNTERS', e:'cross', cls:'old', eye:'dead', count:'0006 FILES',
+    lore:'Files kept by those who hunt what hunts us.',
+    items:['VAN HELSING','DRACULA UNTOLD','AB LINCOLN','BLADE','CONSTANTINE','HELLBOY'] },
+  { rn:'IV', latin:'ANTIQUUM', title:'THE OLD WORLD', e:'coffin', cls:'old', eye:'dead', count:'0008 FILES',
+    lore:'Period entries. Carriages, fog, and things buried too shallow.',
+    items:['NOSFERATU','THE OTHERS','CRIMSON PEAK','THE LANTERN','SLEEPY HOLLOW','BROTHERHOOD','RAVEN','BLACK SUNDAY'] },
+  { rn:'V', latin:'LUNA', title:'MOONLIT HORROR', e:'moon', cls:'witch', eye:'witch', count:'0010 FILES',
+    lore:'Everything in this chapter happens after dark.',
+    items:['THE WITCH','THE THING','30 DAYS','DAWN DEAD','NEAR DARK','FROM DUSK','DAYBREAKERS','MARTIN','VILLAGE','KINGDOM'] },
+  /* ── blood moon splits the archive here ── */
+  { rn:'VI', latin:'SATANAS', title:'THE ADVERSARY', e:'penta', cls:'devil', eye:'devil', count:'0009 FILES',
+    lore:'Entries recovered from the chapel basement. Handle with relics.',
+    items:['THE EXORCIST','HEREDITARY','THE OMEN','ROSEMARY','THE WITCH','LATE NIGHT','7TH CIRCLE','END OF DAYS','THE NINTH'] },
+  { rn:'VII', latin:'POSSESSIO', title:'POSSESSION', e:'eye', cls:'devil', eye:'devil', count:'0008 FILES',
+    lore:'The subject is no longer the subject. Documented after exposure.',
+    items:['THE MEDIUM','INCANTATION','POSSESSION','EXORCIST III','LAST EXORCISM','WAILING','CONSTANTINE','DELIVER US'] },
+  { rn:'VIII', latin:'RITUALES', title:'RITUALS & CULTS', e:'horn', cls:'witch', eye:'witch', count:'0007 FILES',
+    lore:'Where two or more gather, something else attends.',
+    items:['THE VOID','HERETIC','HOUSE OF DEVIL','BURNING WICKER','ST MARTHA','INVOKE','LORD SALEM'] },
+  { rn:'IX', latin:'DEMONIA', title:'CREATURES OF HELL', e:'goat', cls:'devil', eye:'devil', count:'0007 FILES',
+    lore:'Cross-referenced with Chapter VI. Do not read both in one night.',
+    items:['PUMPKINHEAD','NIGHTBREED','SPECIES','PHANTASM','JACOBS','THE GATE','EVENT HORIZON'] },
+  { rn:'X', latin:'DAMNATI', title:'THE DAMNED', e:'gate', cls:'dead', eye:'dead', count:'0007 FILES',
+    lore:'Final chapter. What is filed here cannot be unfiled.',
+    items:['JACOBS LADDER','HELLRAISER','DANTE 09','SANCTION','CLIVE BARKER','TORTURED','SLUMBER'] },
+];
+const eyeDefs=[
+ {k:'vamp',n:'VAMPIRES',cls:'v-vamp',t:0},
+ {k:'wolf',n:'WEREWOLVES',cls:'v-wolf',t:1},
+ {k:'witch',n:'WITCHES',cls:'v-witch',t:4},
+ {k:'devil',n:'DEVILS',cls:'v-devil',t:5},
+ {k:'dead',n:'THE DAMNED',cls:'v-dead',t:9},
+];
+const eyes=document.getElementById('eyes');
+eyes.innerHTML=eyeDefs.map(e=>`
+ <div class="eye-pair ${e.cls}" data-c="${e.t}">
+  <div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div>
+  <div class="eye-name">${e.n}</div>
+ </div>`).join('');
+
+function chapterHtml(c,i){
+  const cards=c.items.map((t,k)=>{
+    const marks=[...Array(5)].map((_,j)=>`<svg class="${j<(2+t.length%4)?'d':''}">${skull}</svg>`).join('');
+    const extra = c.cls==='vamp' ? '<div class="drip"></div>'
+      : c.cls==='wolf' ? `<div class="claw">${claw}</div>`
+      : c.cls==='witch' ? `<div class="sig">${sigil}</div>`
+      : c.cls==='devil' ? `<div class="seal">${sigil}</div>` : '';
+    return `<div class="card"><div class="frame">${extra}<div class="ph">${t}</div></div>
+      <div class="meta"><span class="num2">${String(k+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="marks">${marks}</div>
+      <div class="tag">${c.latin} · FILE</div></div>`;
+  }).join('');
+  return `<div class="chapter terr ${c.cls}" id="c-${i}">
+    <div class="ch-head">
+      <span class="ch-emblem">${em[c.e]}</span>
+      <div class="ch-text"><div class="num">CHAPTER ${c.rn} · <i>${c.latin}</i></div><div class="t">${c.title}</div></div>
+      <div class="ch-vine"></div>
+      <span class="ch-count mono">${c.count}</span>
+    </div>
+    <div class="ch-lore">${c.lore}</div>
+    <div class="row">${cards}</div>
+   </div>`;
+}
+document.getElementById('chaptersA').innerHTML=chapters.slice(0,5).map(chapterHtml).join('');
+document.getElementById('chaptersB').innerHTML=chapters.slice(5).map((c,i)=>chapterHtml(c,i+5)).join('');
+
+document.querySelectorAll('.eye-pair').forEach(e=>{
+  e.addEventListener('click',()=>{
+    document.querySelectorAll('.eye-pair.on').forEach(x=>x.classList.remove('on'));
+    e.classList.add('on');
+    const t=document.getElementById('c-'+e.dataset.c);
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+    t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1100);
+  });
+});
+</script>
+</body>
+</html>

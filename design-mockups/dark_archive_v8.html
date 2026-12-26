@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SANCTUM NOCTIS — v8 mockup</title>
+<style>
+  :root {
+    --bg:#070407;
+    --bone:#d6c8b6;
+    --dim:rgba(214,200,182,.4);
+    --faint:rgba(214,200,182,.13);
+    --blood:#c02835;
+    --ember:#ff5a1f;
+    --amber:#e8a13a;
+    --violet:#a97ee0;
+    --serif:'Georgia','Times New Roman',serif;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--bone); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .mono { font-family:var(--mono); }
+
+  .emberfx { position:fixed; z-index:2; pointer-events:none; border-radius:50%;
+    background:radial-gradient(circle,#ffb37a,transparent 70%); filter:blur(.6px);
+    animation:rise linear infinite; }
+  @keyframes rise { from{transform:translateY(105vh);opacity:0}
+    15%{opacity:.7} to{transform:translateY(-8vh) translateX(-3vw);opacity:0} }
+
+  .appbar { position:relative; z-index:4; height:60px; display:flex; align-items:center;
+    gap:28px; padding:0 24px; border-bottom:1px solid var(--faint); font-family:var(--mono); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--dim); }
+  .nav .idx { color:rgba(214,200,182,.2); margin-right:6px; }
+  .nav .on { color:var(--blood); border-bottom:1px solid var(--blood); padding-bottom:4px; }
+  .nav .on .idx { color:var(--blood); }
+
+  .page { position:relative; z-index:3; max-width:1220px; margin:0 auto; padding:0 24px 100px; }
+
+  /* ── THE SKY ────────────────────────────────────────────── */
+  .sky { position:relative; height:400px; overflow:hidden; }
+  .sky svg { position:absolute; inset:0; width:100%; height:100%; }
+  .sky-inner { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; padding-bottom:26px; }
+  .sky-inner .o { font-family:var(--mono); font-size:10px; letter-spacing:6px;
+    color:var(--blood); margin-bottom:12px; }
+  .sky-inner h1 { font-weight:400; font-size:54px; letter-spacing:16px;
+    text-shadow:0 2px 30px #000, 0 0 60px rgba(192,40,53,.4); }
+  .sky-inner .s { font-family:var(--mono); font-size:11px; letter-spacing:4px;
+    color:var(--dim); margin-top:12px; }
+  .sky-fade { position:absolute; left:0; right:0; bottom:0; height:80px; z-index:1;
+    background:linear-gradient(to top, var(--bg) 25%, transparent); }
+
+  /* ── THE EYES strip ─────────────────────────────────────── */
+  .hunt { margin-top:34px; padding:22px 0 26px; border-top:1px solid var(--faint);
+    border-bottom:1px solid var(--faint); }
+  .hunt-k { text-align:center; font-family:var(--mono); font-size:9px;
+    letter-spacing:4px; color:var(--dim); margin-bottom:22px; }
+  .eyes { display:flex; justify-content:center; gap:54px; flex-wrap:wrap; }
+  .eye-pair { display:flex; flex-direction:column; align-items:center; gap:10px;
+    cursor:pointer; }
+  .globes { display:flex; gap:8px; }
+  .globe {
+    width:26px; height:14px; border-radius:50% 50% 45% 45%/70% 70% 30% 30%;
+    position:relative; overflow:hidden;
+    animation:blink 6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.08)} }
+  .eye-pair:nth-child(2) .globe { animation-delay:1.4s }
+  .eye-pair:nth-child(3) .globe { animation-delay:2.8s }
+  .eye-pair:nth-child(4) .globe { animation-delay:.7s }
+  .eye-pair:nth-child(5) .globe { animation-delay:2.1s }
+  .globe .pupil { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+  .v-vamp .globe { background:radial-gradient(circle,#3d0808,#1a0303);
+    box-shadow:0 0 14px rgba(192,40,53,.8); }
+  .v-vamp .pupil { width:3px; height:10px; background:#0a0000; border-radius:50%; }
+  .v-wolf .globe { background:radial-gradient(circle,#4d3208,#241503);
+    box-shadow:0 0 14px rgba(232,161,58,.8); }
+  .v-wolf .pupil { width:9px; height:3px; background:#120800; border-radius:50%; }
+  .v-witch .globe { background:radial-gradient(circle,#2c1040,#12061c);
+    box-shadow:0 0 14px rgba(169,126,224,.8); }
+  .v-witch .pupil { width:6px; height:6px; background:#0d0514; border-radius:50%; }
+  .v-devil .globe { background:radial-gradient(circle,#4a1204,#1c0500);
+    box-shadow:0 0 16px rgba(255,90,31,.85); }
+  .v-devil .pupil { width:2.5px; height:11px; background:#180300; border-radius:40%; }
+  .v-dead .globe { background:radial-gradient(circle,#8f8875,#3c382c);
+    box-shadow:0 0 12px rgba(214,200,182,.5); }
+  .v-dead .pupil { width:5px; height:5px; background:#141210; border-radius:50%; opacity:.8; }
+  .eye-name { font-family:var(--mono); font-size:9px; letter-spacing:2.5px; color:var(--dim);
+    transition:color .2s; }
+  .eye-pair:hover .eye-name { color:var(--bone); }
+  .eye-pair.on .eye-name { color:var(--blood); }
+
+  /* ── territories ────────────────────────────────────────── */
+  .terr { margin-top:64px; }
+  .terr.flash .t-head { animation:flash 1s ease; }
+  @keyframes flash { 0%,100%{opacity:1} 40%{opacity:.35} }
+  .t-head { display:flex; align-items:center; gap:16px; }
+  .t-emblem { width:36px; height:36px; flex-shrink:0; }
+  .t-text .num { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--dim); }
+  .t-text .t { font-size:22px; letter-spacing:5px; margin-top:2px; }
+  .t-rule { flex:1; height:1px; }
+  .t-count { font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--dim); }
+  .t-lore { font-family:var(--mono); font-size:10px; letter-spacing:1px;
+    color:rgba(214,200,182,.25); margin:6px 0 20px 52px; }
+
+  .row { display:flex; gap:16px; overflow:hidden; }
+  .card { width:152px; flex-shrink:0; }
+  .frame { aspect-ratio:2/3.05; position:relative; overflow:hidden;
+    background:linear-gradient(170deg,#140d10,#0a0608);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.8);
+    transition:border-color .25s, box-shadow .25s, transform .25s; }
+  .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9px; letter-spacing:2px;
+    color:rgba(214,200,182,.1); text-align:center; padding:10px; }
+  .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .num2 { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; }
+  .name { font-family:var(--mono); font-size:11px; letter-spacing:1.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .marks { display:flex; gap:4px; margin-top:5px; }
+  .marks svg { width:8px; height:8px; color:var(--faint); }
+  .tag { font-family:var(--mono); font-size:9px; letter-spacing:1.5px;
+    color:rgba(214,200,182,.26); margin-top:5px; }
+
+  /* per-territory rules */
+  .vamp .frame { border-radius:50% 50% 3px 3px/20% 20% 3px 3px;
+    border:1px solid rgba(192,40,53,.3); }
+  .vamp .card:hover .frame { border-color:rgba(192,40,53,.9);
+    box-shadow:inset 0 0 30px rgba(0,0,0,.8),0 0 26px rgba(130,15,25,.5); }
+  .vamp .num2, .vamp .t-emblem { color:var(--blood); }
+  .vamp .t-rule { background:repeating-linear-gradient(90deg,rgba(192,40,53,.3) 0 10px,transparent 10px 16px); }
+  .drip { position:absolute; top:0; left:14px; width:5px; height:0;
+    background:linear-gradient(#c02835, transparent); border-radius:0 0 3px 3px; }
+  .vamp .card:hover .drip { animation:drip .7s ease forwards; }
+  @keyframes drip { to{height:34px} }
+
+  .wolf .frame { border:1px solid rgba(232,161,58,.25); border-radius:2px;
+    transform:rotate(-.4deg); }
+  .wolf .card:nth-child(even) .frame { transform:rotate(.5deg); }
+  .wolf .card:hover .frame { border-color:rgba(232,161,58,.9); transform:none;
+    box-shadow:0 0 22px rgba(232,161,58,.25); }
+  .wolf .num2, .wolf .t-emblem { color:var(--amber); }
+  .wolf .t-rule { background:repeating-linear-gradient(90deg,rgba(232,161,58,.3) 0 10px,transparent 10px 16px); }
+  .claw { position:absolute; top:8px; right:8px; color:rgba(232,161,58,.35); width:26px; height:26px; }
+
+  .witch .frame { border:1px solid rgba(169,126,224,.28); border-radius:14px 14px 2px 2px; }
+  .witch .card:hover .frame { border-color:rgba(169,126,224,.9);
+    box-shadow:0 0 26px rgba(123,79,166,.4); }
+  .witch .num2, .witch .t-emblem { color:var(--violet); }
+  .witch .t-rule { background:repeating-linear-gradient(90deg,rgba(169,126,224,.3) 0 10px,transparent 10px 16px); }
+  .sig { position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:20px; height:20px; color:rgba(169,126,224,.6); }
+
+  .devil .frame { border:1px solid rgba(255,90,31,.28); border-radius:3px; }
+  .devil .card:hover .frame { border-color:rgba(255,90,31,.95);
+    box-shadow:0 0 30px rgba(125,25,10,.55); }
+  .devil .num2, .devil .t-emblem { color:var(--ember); }
+  .devil .t-rule { background:repeating-linear-gradient(90deg,rgba(255,90,31,.3) 0 10px,transparent 10px 16px); }
+  .seal { position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:21px; height:21px; color:rgba(255,90,31,.75); }
+
+  .dead .frame { border:1px dashed rgba(214,200,182,.3); border-radius:0; }
+  .dead .card:hover .frame { border-color:rgba(214,200,182,.9);
+    box-shadow:0 0 20px rgba(214,200,182,.15); }
+  .dead .num2, .dead .t-emblem { color:var(--bone); opacity:.85; }
+  .dead .t-rule { background:repeating-linear-gradient(90deg,var(--faint) 0 6px,transparent 6px 12px); }
+
+  /* blood moon feature */
+  .bloodmoon { margin-top:80px; position:relative; height:340px; overflow:hidden;
+    border:1px solid rgba(192,40,53,.25); }
+  .bloodmoon .disc { position:absolute; left:50%; top:50%; width:270px; aspect-ratio:1;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:radial-gradient(circle at 42% 38%, #d13a3a, #7d0f16 55%, #3d070a 90%);
+    box-shadow:0 0 90px 20px rgba(192,40,53,.35), inset -16px -12px 50px rgba(0,0,0,.55);
+    animation:pulse 6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 90px 20px rgba(192,40,53,.35),inset -16px -12px 50px rgba(0,0,0,.55)}
+    50%{box-shadow:0 0 130px 34px rgba(192,40,53,.5),inset -16px -12px 50px rgba(0,0,0,.5)} }
+  .bloodmoon .txt { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-end; padding-bottom:28px; text-align:center; }
+  .bloodmoon .k { font-family:var(--mono); font-size:9px; letter-spacing:4px; color:var(--blood); }
+  .bloodmoon .n { font-size:30px; letter-spacing:8px; margin-top:8px;
+    text-shadow:0 2px 20px #000; }
+  .bloodmoon .c { font-family:var(--mono); font-size:10px; letter-spacing:2.5px;
+    margin-top:10px; }
+  .bloodmoon .c b { color:var(--blood); font-weight:400; }
+
+  .foot { margin-top:80px; display:flex; justify-content:center; gap:14px; align-items:center; }
+  .foot .r { flex:0 0 120px; height:1px; background:var(--faint); }
+  .foot span { font-family:var(--mono); font-size:10px; letter-spacing:4px; color:var(--dim); }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<!-- THE SKY -->
+<div class="sky">
+  <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="mn" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#e8dfd2" stop-opacity=".95"/>
+        <stop offset="55%" stop-color="#c9bfae" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#c9bfae" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="s8" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0e0810"/>
+        <stop offset="60%" stop-color="#1a0d14"/>
+        <stop offset="100%" stop-color="#2e0f10"/>
+      </linearGradient>
+      <linearGradient id="fg8" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#382332" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#382332" stop-opacity=".4"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="400" fill="url(#s8)"/>
+    <circle cx="600" cy="130" r="110" fill="url(#mn)"/>
+    <circle cx="600" cy="130" r="48" fill="#dcd4c4"/>
+    <circle cx="612" cy="122" r="8" fill="#cfc6b4" opacity=".7"/>
+    <ellipse cx="560" cy="148" rx="120" ry="12" fill="#1c121e" opacity=".85">
+      <animate attributeName="cx" values="560;650;560" dur="24s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- cliff + fort -->
+    <path d="M0 330 L140 255 L300 310 L460 240 L640 305 L820 235 L1000 300 L1200 260 L1200 400 L0 400 Z" fill="#120a0e"/>
+    <g fill="#070304">
+      <rect x="500" y="185" width="32" height="140"/>
+      <polygon points="496,185 516,125 536,185"/>
+      <rect x="560" y="155" width="48" height="170"/>
+      <polygon points="554,155 584,85 614,155"/>
+      <rect x="632" y="200" width="28" height="125"/>
+      <polygon points="627,200 646,145 665,200"/>
+      <rect x="520" y="245" width="145" height="80"/>
+      <rect x="580" y="70" width="8" height="26"/>
+      <rect x="572" y="88" width="24" height="7"/>
+    </g>
+    <g fill="#ff5a1f">
+      <rect x="572" y="190" width="4" height="8" opacity=".9"><animate attributeName="opacity" values=".9;.4;.9" dur="3s" repeatCount="indefinite"/></rect>
+      <rect x="592" y="220" width="4" height="8" opacity=".6"/>
+      <rect x="508" y="230" width="3" height="6" opacity=".7"/>
+      <rect x="640" y="240" width="3" height="6" opacity=".8"><animate attributeName="opacity" values=".8;.3;.8" dur="4.4s" repeatCount="indefinite"/></rect>
+    </g>
+    <path d="M0 365 L220 320 L430 370 L640 330 L860 375 L1200 340 L1200 400 L0 400 Z" fill="#070304"/>
+    <g stroke="#070304" stroke-width="3" fill="none">
+      <path d="M170 380 L172 335 M172 350 L158 332 M172 345 L186 328"/>
+      <path d="M960 380 L963 330 M963 347 L948 328 M963 340 L978 322"/>
+    </g>
+    <rect x="0" y="280" width="1200" height="120" fill="url(#fg8)"/>
+    <g fill="#070304">
+      <path d="M320 105 q8 -8 16 0 q8 -8 16 0 q-8 6 -16 6 q-8 0 -16 -6z">
+        <animateTransform attributeName="transform" type="translate" values="0 0;34 -15;0 0" dur="11s" repeatCount="indefinite"/>
+      </path>
+      <path d="M880 76 q6 -6 12 0 q6 -6 12 0 q-6 5 -12 5 q-6 0 -12 -5z">
+        <animateTransform attributeName="transform" type="translate" values="0 0;-28 12;0 0" dur="14s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </svg>
+  <div class="sky-fade"></div>
+  <div class="sky-inner">
+    <div class="o">TERRA NOCTIS · TRANSYLVANIA</div>
+    <h1>SANCTUM NOCTIS</h1>
+    <div class="s mono">0147 SOULS REGISTERED · THE FORT KEEPS WATCH</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- THE EYES -->
+  <div class="hunt">
+    <div class="hunt-k">SOMETHING IS WATCHING — CHOOSE WHAT WATCHES BACK</div>
+    <div class="eyes" id="eyes">
+      <div class="eye-pair v-vamp" data-t="vamp"><div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div><div class="eye-name">VAMPIRES</div></div>
+      <div class="eye-pair v-wolf" data-t="wolf"><div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div><div class="eye-name">WEREWOLVES</div></div>
+      <div class="eye-pair v-witch" data-t="witch"><div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div><div class="eye-name">WITCHES</div></div>
+      <div class="eye-pair v-devil" data-t="devil"><div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div><div class="eye-name">DEVILS</div></div>
+      <div class="eye-pair v-dead" data-t="dead"><div class="globes"><div class="globe"><div class="pupil"></div></div><div class="globe"><div class="pupil"></div></div></div><div class="eye-name">EVIL DEAD</div></div>
+    </div>
+  </div>
+
+  <div id="terrs"></div>
+
+  <!-- BLOOD MOON -->
+  <div class="bloodmoon">
+    <div class="disc"></div>
+    <div class="txt">
+      <div class="k">CREATURE OF THE FULL MOON</div>
+      <div class="n">THE HOWLING</div>
+      <div class="c"><b>ENTER ITS TERRITORY ▷</b></div>
+    </div>
+  </div>
+
+  <div class="foot"><span class="r"></span><span>NOCTIS AETERNA</span><span class="r"></span></div>
+</div>
+
+<script>
+for (let i=0;i<20;i++){
+  const s=document.createElement('i'); s.className='emberfx';
+  const z=2+Math.random()*4;
+  s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}vw;
+    animation-duration:${11+Math.random()*18}s;animation-delay:-${Math.random()*18}s;`;
+  document.body.appendChild(s);
+}
+const skull='<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 a4.4 4.4 0 0 1 4.4 4.4 c0 1.4-.6 2.4-1.6 3.1 V9.4 H2.2 V7.5 A4.4 4.4 0 0 1 5 0z"/></svg>';
+const claw='<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 22 q2-8 6-11 M10 23 q2-8 6-11 M16 24 q2-8 6-11"/></svg>';
+const sigil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="M12 3 L15.6 17.6 L3.5 8.4 L20.5 8.4 L8.4 17.6 Z"/></svg>';
+const em={
+ bat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M17 14 q-4-6-9-3 q-3 1-5-2 q1 8 5 10 q-1 3 1 5 q3-4 8-4 q5 0 8 4 q2-2 1-5 q4-2 5-10 q-2 3-5 2 q-5-3-9 3z"/></svg>',
+ wolf:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M6 6 l6 8 5-2 5 2 6-8 -2 10 q0 8-9 12 q-9-4-9-12 z"/></svg>',
+ moon:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M21 4 a13 13 0 1 0 9 22 a11 11 0 0 1 -9 -22z"/></svg>',
+ penta:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="17" cy="17" r="14"/><path d="M17 4 L21.7 24.6 L3.9 11.5 L30.1 11.5 L12.3 24.6 Z"/></svg>',
+ dead:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="17" cy="15" r="9"/><circle cx="13.5" cy="13" r="2"/><circle cx="20.5" cy="13" r="2"/><path d="M12 26 h10 M14 26 v-4 M20 26 v-4"/></svg>',
+};
+const T=[
+ {id:'vamp', latin:'VAMPYRI', title:'BLOODLINES OF THE CARPATHIANS', e:'bat', count:'0010 FILES',
+  lore:'The oldest territory. Entries marked in blood must be viewed before dawn.',
+  items:['DRACULA','NOSFERATU','INTERVIEW','LET THE RIGHT','SALEMS LOT','LOST BOYS','BRAM STOKERS','NEAR DARK','VAN HELSING','30 DAYS']},
+ {id:'wolf', latin:'LYCANTHROPI', title:'THE MOON-BOUND', e:'wolf', count:'0008 FILES',
+  lore:'Frames recovered from the moors. Every title smells of rain and iron.',
+  items:['THE HOWLING','AM WEREWOLF','DOG SOLDIERS','GINGER SNAPS','THE CURSED','SILVER BULLET','LATE PHASES','WOLF COP']},
+ {id:'witch', latin:'MALEFICAE', title:'THE COVEN GROUNDS', e:'moon', count:'0009 FILES',
+  lore:'Bound under violet moonlight. Chants audible in two entries.',
+  items:['THE WITCH','SUSPIRIA','THE CRAFT','HAGAZUSSA','PYEWACKET','LOVEWITCH','GRETEL','THE AUTOPSY','LORD SALEM']},
+ {id:'devil', latin:'DEMONIA', title:'THE INFERNAL PIT', e:'penta', count:'0008 FILES',
+  lore:'Seals verified weekly. Two entries attempted to escape the shelf.',
+  items:['HEREDITARY','THE EXORCIST','THE OMEN','ROSEMARY','LATE NIGHT','END OF DAYS','THE VOID','INCANTATION']},
+ {id:'dead', latin:'MORTUI', title:'EVIL DEAD — DO NOT READ ALOUD', e:'dead', count:'0007 FILES',
+  lore:'Torn frames. Missing pages. The necronomicon shelf of the sanctum.',
+  items:['EVIL DEAD','EVIL DEAD II','ARMY DARKNESS','EVIL DEAD 13','RISE','POSSESSION','DEAD ALIVE']},
+];
+const el=document.getElementById('terrs');
+for(const c of T){
+  const cards=c.items.map((t,i)=>{
+    const marks=[...Array(5)].map((_,k)=>`<svg class="${k<(2+t.length%4)?'d':''}" style="${k<(2+t.length%4)?'color:inherit':''}">${skull}</svg>`).join('');
+    const extra = c.id==='vamp' ? '<div class="drip"></div>'
+      : c.id==='wolf' ? `<div class="claw">${claw}</div>`
+      : c.id==='witch' ? `<div class="sig">${sigil}</div>`
+      : c.id==='devil' ? `<div class="seal">${sigil}</div>` : '';
+    return `<div class="card"><div class="frame">${extra}<div class="ph">${t}</div></div>
+      <div class="meta"><span class="num2">${String(i+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="marks" style="color:inherit">${marks}</div>
+      <div class="tag">${c.latin} · FILE</div></div>`;
+  }).join('');
+  el.insertAdjacentHTML('beforeend',`
+   <div class="terr ${c.id}" id="t-${c.id}">
+    <div class="t-head">
+      <span class="t-emblem">${em[c.e]}</span>
+      <div class="t-text"><div class="num">TERRITORY ${c.latin}</div><div class="t">${c.title}</div></div>
+      <div class="t-rule"></div>
+      <span class="t-count mono">${c.count}</span>
+    </div>
+    <div class="t-lore">${c.lore}</div>
+    <div class="row">${cards}</div>
+   </div>`);
+}
+/* eyes scroll to territory */
+document.querySelectorAll('.eye-pair').forEach(e=>{
+  e.addEventListener('click',()=>{
+    document.querySelectorAll('.eye-pair.on').forEach(x=>x.classList.remove('on'));
+    e.classList.add('on');
+    const t=document.getElementById('t-'+e.dataset.t);
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+    t.classList.add('flash'); setTimeout(()=>t.classList.remove('flash'),1100);
+  });
+});
+</script>
+</body>
+</html>
