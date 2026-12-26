@@ -47,7 +47,7 @@ class _HorrorVaultRowState extends State<HorrorVaultRow> {
             child: CustomPaint(
               painter: _VaultFramePainter(),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(26, 20, 26, 22),
+                padding: const EdgeInsets.fromLTRB(26, 20, 12, 22),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,9 +94,9 @@ class _VaultHeader extends StatelessWidget {
     final titleSize = width < 600 ? 15.0 : 24.0;
     return Row(
       children: [
-        Flexible(
+        Expanded(
           child: Text(
-            'THE HORROR VAULT',
+            'THE HORROR COLLECTION',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cinzel(
@@ -110,12 +110,13 @@ class _VaultHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         const _ClawMarks(),
-        const Spacer(),
+        const SizedBox(width: 8),
         InkWell(
           onTap: onEnter,
           borderRadius: BorderRadius.circular(20),
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: width < 600 ? 10 : 16, vertical: 8),
+            alignment: Alignment.centerRight,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFC22A2A), width: 1.2),
@@ -127,7 +128,7 @@ class _VaultHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'ENTER VAULT',
+                  'VIEW ALL',
                   style: TextStyle(
                     fontSize: width < 600 ? 9.5 : 11,
                     letterSpacing: width < 600 ? 1.5 : 2.5,
