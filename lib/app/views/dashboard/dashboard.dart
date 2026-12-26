@@ -4,6 +4,7 @@ import 'package:moviewebapp/app/views/dashboard/widgets/appwrite_movies_sections
 import 'package:moviewebapp/app/views/dashboard/widgets/movie_label.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/movies_list.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/top_directors.dart';
+import 'package:moviewebapp/app/views/dashboard/widgets/horror_vault_row.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/top_heroes.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/core/utils/common_functions.dart';
@@ -84,6 +85,7 @@ class _DashboardState extends State<Dashboard> {
               const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),
+              const HorrorVaultRow(),
               // const MovieBannerCard(),
               const AppwriteMoviesSections(),
             ],
