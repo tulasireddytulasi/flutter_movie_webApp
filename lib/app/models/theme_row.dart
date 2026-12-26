@@ -17,7 +17,7 @@ class ThemeRow {
   final String imageUrl;
   final String imageKey;
   final String theme;
-  final int sortOrder;
+  int sortOrder;
   bool isActive;
 
   factory ThemeRow.fromJson(Map<String, dynamic> json) {

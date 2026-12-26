@@ -74,6 +74,28 @@ class ThemeRowUploadController extends ChangeNotifier {
     }
   }
 
+  /// Reorders the saved list locally, then persists the new sort_order of the
+  /// rows that moved. Returns an error message or null.
+  Future<String?> reorderSavedRows(int oldIndex, int newIndex) async {
+    final rows = savedRows;
+    if (rows == null) return null;
+    final moved = rows.removeAt(oldIndex);
+    rows.insert(newIndex, moved);
+    _notify();
+    try {
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].sortOrder != i) {
+          await _appwrite.updateThemeRowSortOrder(rowId: rows[i].id, sortOrder: i);
+        }
+        rows[i].sortOrder = i;
+      }
+      return null;
+    } on AppwriteServiceException catch (error) {
+      loadSavedRows(); // revert to the server's order
+      return error.message;
+    }
+  }
+
   /// Returns an error message to display, or null on success/cancel.
   Future<String?> pickGallery() => _pick(_picker.pickMultiImage);
 

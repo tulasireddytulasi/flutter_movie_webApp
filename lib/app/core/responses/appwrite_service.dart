@@ -296,7 +296,7 @@ class AppwriteService {
       final result = await _tables.listRows(
         databaseId: AppwriteConfig.databaseId,
         tableId: AppwriteConfig.themeRowsTableId,
-        ttl: 300,
+        ttl: 0, // Refreshed right after uploads; a cached list would hide the new rows.
         queries: [
           Query.equal('theme', theme),
           Query.orderAsc('sort_order'),
@@ -357,6 +357,19 @@ class AppwriteService {
       return row.$id;
     } catch (error, stackTrace) {
       _throwRequestError('createThemeRow', error, stackTrace);
+    }
+  }
+
+  Future<void> updateThemeRowSortOrder({required String rowId, required int sortOrder}) async {
+    try {
+      await _tables.updateRow(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.themeRowsTableId,
+        rowId: rowId,
+        data: {'sort_order': sortOrder},
+      );
+    } catch (error, stackTrace) {
+      _throwRequestError('updateThemeRowSortOrder/$rowId', error, stackTrace);
     }
   }
 

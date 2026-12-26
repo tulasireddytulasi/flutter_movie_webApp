@@ -53,30 +53,39 @@ class SavedRowsSection extends StatelessWidget {
               ),
             )
           else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 200,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.7,
-              ),
-              itemCount: rows.length,
-              itemBuilder: (context, index) => _SavedTile(
-                row: rows[index],
-                onToggle: () async {
-                  final error = await controller.toggleRowActive(rows[index]);
+            SizedBox(
+              height: 300,
+              child: ReorderableListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: rows.length,
+                onReorderItem: (oldIndex, newIndex) async {
+                  final error = await controller.reorderSavedRows(oldIndex, newIndex);
                   if (error != null && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
                   }
                 },
-                onCopy: (url) async {
-                  await Clipboard.setData(ClipboardData(text: url));
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
-                  }
-                },
+                itemBuilder: (context, index) => Padding(
+                  key: ValueKey(rows[index].id),
+                  padding: const EdgeInsets.only(right: 12),
+                  child: SizedBox(
+                    width: 200,
+                    child: _SavedTile(
+                      row: rows[index],
+                      onToggle: () async {
+                        final error = await controller.toggleRowActive(rows[index]);
+                        if (error != null && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+                        }
+                      },
+                      onCopy: (url) async {
+                        await Clipboard.setData(ClipboardData(text: url));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
+                        }
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
         ],
