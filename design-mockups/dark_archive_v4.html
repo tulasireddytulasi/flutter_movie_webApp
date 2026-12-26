@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MIDNIGHT VIDEO — v4 mockup</title>
+<style>
+  :root {
+    --bg:#0d0d12;
+    --shelf:#17171f;
+    --ink:#e6e6e6;
+    --ink-dim:rgba(230,230,230,.42);
+    --ink-faint:rgba(230,230,230,.14);
+    --pink:#ff2e88;
+    --teal:#19e0c8;
+    --static:#8ef7a0;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--mono);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+
+  /* ── app bar ───────────────────────────────────────────── */
+  .appbar { height:60px; display:flex; align-items:center; gap:28px;
+    padding:0 24px; border-bottom:1px solid var(--ink-faint); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--ink-dim); }
+  .nav .idx { color:rgba(230,230,230,.2); margin-right:6px; }
+  .nav .on { color:var(--pink); border-bottom:1px solid var(--pink); padding-bottom:4px; }
+  .nav .on .idx { color:var(--pink); }
+
+  .page { max-width:1220px; margin:0 auto; padding:0 24px 100px; }
+
+  /* ── hero: dead TV static + neon marquee ───────────────── */
+  .hero { display:grid; grid-template-columns:1fr 360px; gap:26px;
+    padding:44px 0 10px; align-items:stretch; }
+  .marquee { display:flex; flex-direction:column; justify-content:center; }
+  .open {
+    display:inline-block; align-self:flex-start;
+    border:2px solid var(--pink); padding:8px 18px; border-radius:22px;
+    color:var(--pink); font-size:13px; letter-spacing:6px;
+    text-shadow:0 0 14px var(--pink);
+    box-shadow:0 0 18px rgba(255,46,136,.5), inset 0 0 14px rgba(255,46,136,.25);
+    animation:buzz 4.2s infinite steps(1);
+  }
+  @keyframes buzz { 0%,91%,100%{opacity:1} 92%{opacity:.4} 94%{opacity:1} 96%{opacity:.6} 97%{opacity:1} }
+  h1 { margin-top:26px; font-size:54px; font-weight:300; letter-spacing:14px; }
+  h1 em { font-style:normal; color:var(--teal); text-shadow:0 0 22px rgba(25,224,200,.55); }
+  .tagline { margin-top:16px; font-size:11px; letter-spacing:4px; color:var(--ink-dim); }
+  .hours { margin-top:8px; font-size:11px; letter-spacing:3px; color:var(--static); }
+
+  /* the dead television */
+  .tv {
+    position:relative; border-radius:14px; overflow:hidden;
+    border:3px solid #2a2a33; background:#000;
+    aspect-ratio:4/3; box-shadow:0 0 40px rgba(142,247,160,.08);
+  }
+  .static {
+    position:absolute; inset:0;
+    background:
+      repeating-conic-gradient(#fff 0 .55deg, #000 .55deg 2.4deg);
+    background-size:5px 5px;
+    opacity:.14;
+    animation:stat .12s steps(3) infinite;
+  }
+  @keyframes stat {
+    0%{transform:translate(0,0)} 33%{transform:translate(-6px,3px)}
+    66%{transform:translate(4px,-5px)} 100%{transform:translate(0,0)}
+  }
+  .tv-track {
+    position:absolute; left:0; right:0; height:34px;
+    background:rgba(255,255,255,.10);
+    animation:track 5s linear infinite;
+    filter:blur(2px);
+  }
+  @keyframes track { from{top:-40px} to{top:110%} }
+  .tv-text {
+    position:absolute; left:16px; top:14px;
+    font-size:14px; letter-spacing:3px; color:#cfcfcf;
+    text-shadow:1px 0 var(--pink), -1px 0 var(--teal);
+  }
+  .tv-time { position:absolute; right:16px; bottom:12px; font-size:11px;
+    letter-spacing:2px; color:#cfcfcf; }
+  .tv-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-size:30px; color:#ddd; opacity:.85; }
+
+  /* ── shelf aisles ───────────────────────────────────────── */
+  .aisle { margin-top:58px; }
+  .aisle-head { display:flex; align-items:flex-end; gap:18px; margin-bottom:0;
+    padding-bottom:14px; }
+  /* taped hand-label */
+  .label {
+    position:relative; background:#efe9da; color:#17171f;
+    font-size:13px; letter-spacing:3px; padding:9px 16px;
+    transform:rotate(-.7deg);
+    box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  .label::before, .label::after {
+    content:''; position:absolute; top:-8px; width:36px; height:14px;
+    background:rgba(230,225,210,.35); transform:rotate(-4deg);
+  }
+  .label::before { left:10px } .label::after { right:10px; transform:rotate(3deg) }
+  .aisle-code { font-size:10px; letter-spacing:2.5px; color:var(--ink-dim); padding-bottom:3px; }
+  .aisle-count { margin-left:auto; font-size:10px; letter-spacing:2px; color:var(--ink-dim); padding-bottom:3px; }
+
+  /* metal shelf */
+  .shelf {
+    background:var(--shelf);
+    border:1px solid rgba(230,230,230,.08);
+    border-top:3px solid rgba(230,230,230,.18);
+    padding:18px 18px 14px;
+    box-shadow: inset 0 18px 30px rgba(0,0,0,.45), 0 14px 24px rgba(0,0,0,.45);
+  }
+  .row { display:flex; gap:13px; overflow:hidden; }
+  .tape { width:138px; flex-shrink:0; }
+  /* VHS box: poster + plastic sheen + spine */
+  .box {
+    aspect-ratio:2/3; position:relative; overflow:hidden;
+    background:linear-gradient(160deg,#1d1d24,#121216);
+    border:1px solid rgba(230,230,230,.12);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .box::after { /* plastic glare */
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.09) 48%, transparent 55%);
+  }
+  .tape:hover .box { transform:translateY(-4px) rotate(-.6deg);
+    box-shadow:0 10px 22px rgba(0,0,0,.6), 0 0 18px rgba(255,46,136,.25); }
+  .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:9px; letter-spacing:2px; color:rgba(230,230,230,.12); text-align:center; padding:8px; }
+  /* spine sticker bottom of every tape */
+  .spine { position:absolute; left:0; right:0; bottom:0; height:16px;
+    background:#efe9da; color:#1a1a20; font-size:8px; letter-spacing:1.5px;
+    display:flex; align-items:center; padding:0 6px;
+    border-top:1px solid rgba(0,0,0,.4); }
+  .sticker {
+    position:absolute; top:8px; right:-4px; transform:rotate(6deg);
+    background:var(--pink); color:#0d0d12; font-weight:700;
+    font-size:9px; letter-spacing:2px; padding:3px 8px;
+    box-shadow:0 2px 4px rgba(0,0,0,.5);
+  }
+  .sticker.t { background:var(--teal); }
+  .cardmeta { margin-top:9px; display:flex; align-items:baseline; gap:7px;
+    font-size:9px; letter-spacing:1.5px; }
+  .cardmeta .n { color:var(--teal); }
+  .cardmeta .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .price { margin-top:4px; font-size:9px; letter-spacing:2px; color:var(--ink-dim); }
+
+  /* footer */
+  .foot { margin-top:90px; text-align:center; }
+  .foot .rewind {
+    display:inline-block; border:1px dashed var(--ink-dim); padding:10px 22px;
+    font-size:10px; letter-spacing:4px; color:var(--ink-dim);
+  }
+  .note { margin-top:60px; padding-top:16px; border-top:1px solid var(--ink-faint);
+    font-size:10px; letter-spacing:1.5px; color:var(--ink-dim); line-height:2; }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="marquee">
+      <span class="open">OPEN LATE</span>
+      <h1>MIDNIGHT <em>VIDEO</em></h1>
+      <div class="tagline">HORROR · SECTION 666</div>
+      <div class="hours">MON–SUN · 8PM–3AM · MEMBERS ONLY AFTER MIDNIGHT</div>
+    </div>
+    <div class="tv">
+      <div class="static"></div>
+      <div class="tv-track"></div>
+      <div class="tv-text">NOW PLAYING — CH.03</div>
+      <div class="tv-play">▶</div>
+      <div class="tv-time">SLP 0:00:00</div>
+    </div>
+  </div>
+
+  <div id="aisles"></div>
+
+  <div class="foot"><span class="rewind">⚠ BE KIND — REWIND ⚠</span></div>
+
+  <div class="note">
+    V4 "MIDNIGHT VIDEO" — 80s rental store: dead-TV static hero, taped shelf labels,
+    metal racks, VHS boxes with spine stickers + plastic glare, price tags,
+    NEW/BE KIND stickers, pink &amp; teal neon on black.
+  </div>
+</div>
+
+<script>
+const aisles = [
+  { code:'AISLE 01', label:'SLASHERS', count:'0010 TAPES', tag:'BE KIND',
+    items:['HALLOWEEN','FRIDAY 13TH','NIGHTMARE','SCREAM','TEXAS','CANDYMAN','CHILDS PLAY','BURNING','TERRIFIER','X'] },
+  { code:'AISLE 02', label:'CREATURE FEATURES', count:'0009 TAPES', tag:'NEW',
+    items:['THE THING','THE FLY','GREMLINS','TREMORS','THE DESCENT','JUON','PUMPKINHEAD','CRITTERS','Q WINGED'] },
+  { code:'AISLE 03', label:'SATANIC PANIC', count:'0008 TAPES', tag:'RARE',
+    items:['THE EXORCIST','HEREDITARY','ROSEMARY','THE OMEN','LATE NIGHT','INCANTATION','THE MEDIUM','THE VOID'] },
+  { code:'AISLE 04', label:'GHOULS & GHOSTS', count:'0011 TAPES', tag:null,
+    items:['POLTERGEIST','INSIDIOUS','THE CONJURING','SINISTER','THE RING','MAMA','THE ORPHANAGE','HOUSE','LA LLORONA','AMITYVILLE','PARANORMAL'] },
+  { code:'AISLE 05', label:'DO NOT RENT', count:'0006 TAPES', tag:'RARE',
+    items:['CANNIBAL H','A SERBIAN','MARTYRS','AUGUST UNDER','GUINEA PIG','MEN BEHIND'] },
+];
+const el=document.getElementById('aisles');
+for (const a of aisles){
+  const tapes=a.items.map((t,i)=>`
+    <div class="tape">
+      <div class="box">
+        <div class="ph">${t}</div>
+        ${a.tag && i%3===0 ? `<div class="sticker${a.tag==='NEW'?' t':''}">${a.tag}</div>`:''}
+        <div class="spine">${t} · HOR</div>
+      </div>
+      <div class="cardmeta"><span class="n">0${(i+1)}</span><span class="t">${t}</span></div>
+      <div class="price">RENT $0.66 · LATE FEE ETERNAL</div>
+    </div>`).join('');
+  el.insertAdjacentHTML('beforeend',`
+    <div class="aisle">
+      <div class="aisle-head">
+        <span class="aisle-code">${a.code}</span>
+        <span class="label">${a.label}</span>
+        <span class="aisle-count">${a.count}</span>
+      </div>
+      <div class="shelf"><div class="row">${tapes}</div></div>
+    </div>`);
+}
+</script>
+</body>
+</html>

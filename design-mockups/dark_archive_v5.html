@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>INFERNUM — gothic devil archive v5</title>
+<style>
+  :root {
+    --bg:#080404;
+    --bone:#d6c9b4;
+    --bone-dim:rgba(214,201,180,.38);
+    --bone-faint:rgba(214,201,180,.13);
+    --blood:#7d0f16;
+    --crimson:#d42a1e;
+    --hell:#ff5a1f;
+    --serif:'Georgia','Times New Roman',serif;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--bone); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .mono { font-family:var(--mono); }
+
+  /* rising embers */
+  .ember { position:fixed; z-index:2; pointer-events:none;
+    background:radial-gradient(circle,#ff8a3d, transparent 70%);
+    border-radius:50%; filter:blur(.5px);
+    animation:rise linear infinite; }
+  @keyframes rise {
+    from { transform:translateY(105vh) translateX(0); opacity:0 }
+    12% { opacity:1 }
+    to { transform:translateY(-8vh) translateX(-3vw); opacity:0 }
+  }
+
+  .appbar { position:relative; z-index:4; height:60px; display:flex; align-items:center;
+    gap:28px; padding:0 24px; border-bottom:1px solid var(--bone-faint); font-family:var(--mono); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--bone-dim); }
+  .nav .idx { color:rgba(214,201,180,.2); margin-right:6px; }
+  .nav .on { color:var(--crimson); border-bottom:1px solid var(--crimson); padding-bottom:4px; }
+  .nav .on .idx { color:var(--crimson); }
+
+  .page { position:relative; z-index:3; max-width:1220px; margin:0 auto; padding:0 24px 100px; }
+
+  /* ── HERO: black cathedral against a burning sky ───────── */
+  .hero { position:relative; height:430px; overflow:hidden; }
+  .hero svg { position:absolute; inset:0; width:100%; height:100%; }
+  .hero-inner { position:absolute; inset:0; z-index:2; display:flex;
+    flex-direction:column; align-items:center; justify-content:flex-end;
+    padding-bottom:34px; }
+  .hero-inner .o { font-family:var(--mono); font-size:10px; letter-spacing:6px;
+    color:var(--crimson); margin-bottom:14px; }
+  .hero-inner h1 { font-weight:400; font-size:58px; letter-spacing:18px;
+    color:var(--bone); text-shadow:0 2px 30px #000, 0 0 70px rgba(212,42,30,.45); }
+  .hero-inner .s { font-family:var(--mono); font-size:11px; letter-spacing:4px;
+    color:var(--bone-dim); margin-top:14px; }
+  .hero-fade { position:absolute; left:0; right:0; bottom:0; height:90px; z-index:1;
+    background:linear-gradient(to top, var(--bg) 20%, transparent); }
+
+  /* candle divider */
+  .candles { display:flex; justify-content:center; gap:26px; margin:18px 0 0; }
+  .candle { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .candle .flame { width:5px; height:9px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 70%, #ffd98a, var(--hell));
+    box-shadow:0 0 12px 3px rgba(255,90,31,.45);
+    animation:flick .3s ease-in-out infinite alternate; transform-origin:bottom; }
+  @keyframes flick { from{transform:scaleY(1)} to{transform:scaleY(1.3) skewX(3deg)} }
+  .candle .wax { width:7px; height:22px; background:#d6c9b4; opacity:.75; border-radius:1px; }
+  .candle .base { width:16px; height:3px; background:#3a2a22; border-radius:2px; }
+
+  /* ── sigil watermark between chapters ──────────────────── */
+  .sigil { display:flex; align-items:center; gap:16px; margin:70px 0 30px; }
+  .sigil::before, .sigil::after { content:''; flex:1; height:1px;
+    background:repeating-linear-gradient(90deg,var(--bone-faint) 0 10px, transparent 10px 16px); }
+  .sigil svg { width:30px; height:30px; color:var(--crimson); opacity:.85; }
+  .sigil span { font-family:var(--mono); font-size:10px; letter-spacing:4px; color:var(--bone-dim); }
+
+  /* ── chapters ──────────────────────────────────────────── */
+  .chapter { margin-top:52px; }
+  .ch-head { display:flex; align-items:center; gap:16px; }
+  .ch-emblem { width:36px; height:36px; flex-shrink:0; color:var(--crimson); }
+  .ch-text .num { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--bone-dim); }
+  .ch-text .t { font-family:var(--serif); font-size:21px; letter-spacing:5px; margin-top:2px; }
+  .ch-latin { font-family:var(--mono); font-size:9px; letter-spacing:2px;
+    color:rgba(214,201,180,.3); font-style:normal; }
+  .ch-vine { flex:1; height:14px;
+    background:
+      radial-gradient(circle 2px at 6px 4px, var(--bone-faint) 2px, transparent 2.5px),
+      repeating-linear-gradient(90deg, var(--bone-faint) 0 10px, transparent 10px 18px);
+    background-size:14px 14px, 24px 1px; background-position:0 6px, 0 7px; background-repeat:repeat-x; }
+  .ch-count { font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--bone-dim); }
+
+  .row { display:flex; gap:16px; overflow:hidden; margin-top:20px; }
+  .card { width:152px; flex-shrink:0; }
+
+  .arch {
+    aspect-ratio:2/3.1; position:relative; overflow:hidden;
+    border:1px solid rgba(214,201,180,.2);
+    border-radius:50% 50% 3px 3px / 20% 20% 3px 3px;
+    background:linear-gradient(170deg,#150c0c,#0a0505);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.8);
+    transition:border-color .25s, box-shadow .25s;
+  }
+  .arch::after { content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(var(--bone-faint),var(--bone-faint)) center/1px 100% no-repeat,
+      linear-gradient(var(--bone-faint),var(--bone-faint)) center 60%/100% 1px no-repeat;
+    opacity:.4; }
+  .card:hover .arch { border-color:rgba(212,42,30,.85);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.8), 0 0 26px rgba(125,15,22,.5); }
+  .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9px; letter-spacing:2px; color:rgba(214,201,180,.1);
+    text-align:center; padding:10px; }
+  /* condemnation seal — small sigil on every Nth card */
+  .seal { position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:22px; height:22px; color:rgba(212,42,30,.8); }
+
+  .card .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .card .num { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--crimson); }
+  .card .name { font-family:var(--mono); font-size:11px; letter-spacing:1.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .marks { display:flex; gap:4px; margin-top:5px; }
+  .card .marks svg { width:8px; height:8px; color:var(--bone-faint); }
+  .card .marks svg.d { color:var(--blood); }
+  .card .tag { font-family:var(--mono); font-size:9px; letter-spacing:1.5px;
+    color:rgba(214,201,180,.26); margin-top:5px; }
+
+  /* entry 666 spotlight */
+  .damned { margin-top:60px; border:1px solid rgba(212,42,30,.35); padding:26px 30px;
+    display:flex; gap:26px; align-items:center; position:relative; overflow:hidden;
+    background:linear-gradient(100deg, rgba(125,15,22,.12), transparent 55%); }
+  .damned::before { content:'666'; position:absolute; right:-10px; bottom:-46px;
+    font-family:var(--serif); font-size:130px; color:rgba(212,42,30,.07); letter-spacing:-6px; }
+  .damned .k { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--crimson); }
+  .damned .n { font-family:var(--serif); font-size:26px; letter-spacing:7px; margin-top:6px; }
+  .damned .d { font-family:var(--mono); font-size:10px; letter-spacing:1px; line-height:1.9;
+    color:var(--bone-dim); margin-top:8px; max-width:560px; }
+  .damned .cta { font-family:var(--mono); font-size:10px; letter-spacing:2.5px; margin-top:12px; }
+  .damned .cta b { color:var(--crimson); font-weight:400; }
+
+  .foot { margin-top:80px; display:flex; justify-content:center; gap:14px; align-items:center; }
+  .foot .r { flex:0 0 120px; height:1px; background:var(--bone-faint); }
+  .foot span { font-family:var(--mono); font-size:10px; letter-spacing:4px; color:var(--bone-dim); }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<!-- HERO: cathedral + inverted cross over a burning sky -->
+<div class="hero">
+  <svg viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#120607"/>
+        <stop offset="55%" stop-color="#2b0d0a"/>
+        <stop offset="100%" stop-color="#57150c"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#ff5a1f" stop-opacity=".8"/>
+        <stop offset="60%" stop-color="#c03010" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="#c03010" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="430" fill="url(#fire)"/>
+    <circle cx="600" cy="330" r="200" fill="url(#glow)"/>
+    <!-- city of spires / black cathedral -->
+    <g fill="#070304">
+      <rect x="0" y="300" width="1200" height="130"/>
+      <!-- main towers -->
+      <rect x="520" y="120" width="34" height="200"/>
+      <polygon points="516,120 537,40 558,120"/>
+      <rect x="648" y="120" width="34" height="200"/>
+      <polygon points="644,120 665,40 686,120"/>
+      <!-- nave -->
+      <rect x="540" y="230" width="140" height="90"/>
+      <polygon points="540,230 610,170 680,230"/>
+      <!-- side spires -->
+      <rect x="430" y="220" width="20" height="100"/>
+      <polygon points="426,220 440,160 454,220"/>
+      <rect x="752" y="220" width="20" height="100"/>
+      <polygon points="748,220 762,160 776,220"/>
+      <!-- INVERTED cross on the main tower -->
+      <rect x="596" y="140" width="8" height="60"/>
+      <rect x="582" y="182" width="36" height="8"/>
+    </g>
+    <!-- window embers -->
+    <g fill="#ff5a1f">
+      <rect x="560" y="250" width="6" height="14" opacity=".9"/>
+      <rect x="600" y="260" width="6" height="14" opacity=".7"/>
+      <rect x="640" y="250" width="6" height="14" opacity=".85"/>
+      <rect x="530" y="190" width="4" height="10" opacity=".8"/>
+      <rect x="662" y="190" width="4" height="10" opacity=".8"/>
+    </g>
+    <!-- crows -->
+    <g fill="#070304">
+      <path d="M300 90 q8 -8 16 0 q8 -8 16 0 q-8 6 -16 6 q-8 0 -16 -6z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 40 -18; 0 0" dur="13s" repeatCount="indefinite"/>
+      </path>
+      <path d="M840 70 q6 -6 12 0 q6 -6 12 0 q-6 5 -12 5 q-6 0 -12 -5z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -30 14; 0 0" dur="9s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </svg>
+  <div class="hero-fade"></div>
+  <div class="hero-inner">
+    <div class="o">GRIMORIUM CINEMATICUM · MMXXV</div>
+    <h1>INFERNUM</h1>
+    <div class="s mono">0666 SOULS CATALOGUED · LECTIO SECUNDA VESPERIS</div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="candles">
+    <div class="candle"><div class="flame"></div><div class="wax"></div><div class="base"></div></div>
+    <div class="candle"><div class="flame" style="animation-delay:.12s"></div><div class="wax"></div><div class="base"></div></div>
+    <div class="candle"><div class="flame" style="animation-delay:.21s"></div><div class="wax"></div><div class="base"></div></div>
+  </div>
+
+  <div id="chapters"></div>
+
+  <!-- entry 666 -->
+  <div class="damned">
+    <div>
+      <div class="k">ENTRY 666 — SEALED TWICE</div>
+      <div class="n">THE FIRST OMEN</div>
+      <div class="d">THREE SIGILS BROKEN. RENAME REQUIRED. THE FILE OPENS ITSELF
+        AT 3AM AND COUNTS THE READER'S TEETH. VIEW ONLY WITH A PRIEST PRESENT.</div>
+      <div class="cta"><b>BREAK THE SECOND SEAL ▷</b></div>
+    </div>
+  </div>
+
+  <div class="foot"><span class="r"></span><span>FINIT INCIPIT</span><span class="r"></span></div>
+</div>
+
+<script>
+/* embers */
+for (let i=0;i<24;i++){
+  const s=document.createElement('i'); s.className='ember';
+  const z=2+Math.random()*4;
+  s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}vw;
+    animation-duration:${10+Math.random()*18}s;animation-delay:-${Math.random()*18}s;
+    opacity:0;`;
+  document.body.appendChild(s);
+}
+
+/* emblems */
+const em = {
+  pentagram:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="17" cy="17" r="14"/><path d="M17 4 L21.7 24.6 L3.9 11.5 L30.1 11.5 L12.3 24.6 Z"/></svg>',
+  goat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 3 c-4 4 -2 9 3 11 l1 8 5 5 5-5 1-8 c5-2 7-7 3-11 -2 3 -5 4 -7 4 l-2-2 -2 2 c-2 0 -5-1 -7-4z" opacity=".9"/></svg>',
+  horn:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M5 28 q0-14 9-16 l-4 10 q4 3 7 3 t7-3 l-4-10 q9 2 9 16 -7 3-12 3 t-12-3z"/></svg>',
+  gate:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 30 V14 a9 9 0 0 1 18 0 v16 h-4 V14 a5 5 0 0 0-10 0 v16 z"/></svg>',
+  eye:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 17 q15-13 30 0 q-15 13-30 0z"/><circle cx="17" cy="17" r="4" fill="currentColor"/></svg>',
+};
+const skull='<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 a4.4 4.4 0 0 1 4.4 4.4 c0 1.4-.6 2.4-1.6 3.1 V9.4 H2.2 V7.5 A4.4 4.4 0 0 1 5 0z"/></svg>';
+const penta_small='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="M12 3 L15.6 17.6 L3.5 8.4 L20.5 8.4 L8.4 17.6 Z"/></svg>';
+
+const chapters = [
+  { rn:'I',  latin:'SATANAS', title:'THE ADVERSARY', e:'pentagram', count:'0009 FILES',
+    items:['THE EXORCIST','HEREDITARY','THE OMEN','ROSEMARY','THE WITCH','LATE NIGHT','7TH CIRCLE','END OF DAYS','THE NINTH'] },
+  { rn:'II', latin:'POSSESSIO', title:'POSSESSION', e:'eye', count:'0008 FILES',
+    items:['THE MEDIUM','INCANTATION','POSSESSION','EXORCIST III','LAST EXORCISM','WAILING','CONSTANTINE','DELIVER US'] },
+  { rn:'III', latin:'DEMONIA', title:'CREATURES OF HELL', e:'goat', count:'0008 FILES',
+    items:['PUMPKINHEAD','NIGHTBREED','SPECIES','INCREDIBLE 66','PHANTASM','JACOBS','GATE','EVENT HORIZON'] },
+  { rn:'IV', latin:'RITUALES', title:'RITUALS & CULTS', e:'horn', count:'0007 FILES',
+    items:['THE VOID','HERETIC','HOUSE OF DEVIL','BURNING WICKER','ST MARTHA','INVOKE','LORD SALEM'] },
+  { rn:'V', latin:'DAMNATI', title:'THE DAMNED', e:'gate', count:'0007 FILES',
+    items:['JACOBS LADDER','HELLRAISER','DANTE 09','SANCTION','CLIVE BARKER','TORTURED','SLUMBER'] },
+];
+
+const el=document.getElementById('chapters');
+for (const c of chapters){
+  const cards=c.items.map((t,i)=>{
+    const marks=[...Array(5)].map((_,k)=>`<svg class="${k<(2+t.length%4)?'d':''}">${skull}</svg>`).join('');
+    const sealed = (i+1)%4===0;
+    return `
+    <div class="card">
+      <div class="arch">
+        <div class="ph">${t}</div>
+        ${sealed?`<div class="seal">${penta_small}</div>`:''}
+      </div>
+      <div class="meta"><span class="num">${String(i+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="marks">${marks}</div>
+      <div class="tag">${c.latin} · FILE</div>
+    </div>`;}).join('');
+  el.insertAdjacentHTML('beforeend',`
+    <div class="chapter">
+      <div class="ch-head">
+        <span class="ch-emblem">${em[c.e]}</span>
+        <div class="ch-text">
+          <div class="num">CHAPTER ${c.rn} · <span class="ch-latin">${c.latin}</span></div>
+          <div class="t">${c.title}</div>
+        </div>
+        <div class="ch-vine"></div>
+        <span class="ch-count mono">${c.count}</span>
+      </div>
+      <div class="row">${cards}</div>
+    </div>`);
+}
+</script>
+</body>
+</html>
