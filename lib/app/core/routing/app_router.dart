@@ -12,6 +12,7 @@ import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
 import 'package:moviewebapp/app/views/r2_upload_screen/r2_upload_screen.dart';
+import 'package:moviewebapp/app/views/theme_row_upload_screen/theme_row_upload_screen.dart';
 import 'package:moviewebapp/app/views/twitter_ui/sci_fi_feed_screen.dart';
 
 String buildSeoSlug(String id, String text) {
@@ -106,6 +107,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/uploads',
       builder: (context, state) => const R2UploadScreen(),
+    ),
+    GoRoute(
+      path: '/theme-uploads',
+      builder: (context, state) => const ThemeRowUploadScreen(),
     ),
     GoRoute(
       path: '/account',

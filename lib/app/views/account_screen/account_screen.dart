@@ -53,6 +53,7 @@ class AccountScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   const MonochromeRow(),
                   AccountActionRow(label: 'UPLOADS', onTap: () => context.push('/uploads')),
+                  AccountActionRow(label: 'THEME ROW IMAGES', onTap: () => context.push('/theme-uploads')),
                   const SizedBox(height: 32),
                   const ManifestSectionHeader(title: '02  Session', count: 0),
                   const SizedBox(height: 8),

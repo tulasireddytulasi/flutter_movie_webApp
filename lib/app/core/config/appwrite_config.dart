@@ -9,4 +9,5 @@ class AppwriteConfig {
   static const likesTableId = 'likes';
   static const featuredMoviesTableId = 'featured_movies';
   static const featuredPeopleTableId = 'featured_people';
+  static const themeRowsTableId = 'theme_rows';
 }

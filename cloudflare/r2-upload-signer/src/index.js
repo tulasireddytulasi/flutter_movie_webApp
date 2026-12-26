@@ -5,6 +5,10 @@ const MAX_IMAGE_BYTES = 20 * MB;
 const MAX_VIDEO_BYTES = 200 * MB;
 const UPLOAD_URL_TTL_SECONDS = 900;
 
+// Prefixes a client may choose when signing. Anything else falls back to
+// env.KEY_PREFIX so folder layout stays server-controlled.
+const ALLOWED_PREFIXES = new Set(["celebs/", "posters/", "people/", "blogs/", "feed/", "videos/"]);
+
 // Allowed content types and their size limits. Anything else is rejected.
 const ALLOWED_TYPES = {
   "image/jpeg": MAX_IMAGE_BYTES,
@@ -53,13 +57,15 @@ async function handleSign(request, env) {
   const filename = typeof body?.filename === "string" ? body.filename : "";
   const contentType = typeof body?.contentType === "string" ? body.contentType.toLowerCase() : "";
   const size = body?.size;
+  const requestedPrefix = typeof body?.prefix === "string" ? body.prefix : "";
+  const prefix = ALLOWED_PREFIXES.has(requestedPrefix) ? requestedPrefix : env.KEY_PREFIX;
 
   const maxBytes = ALLOWED_TYPES[contentType];
   if (!maxBytes) throw new HttpError(415, `File type not allowed: ${contentType || "unknown"}`);
   if (!Number.isInteger(size) || size <= 0) throw new HttpError(400, "A valid file size is required");
   if (size > maxBytes) throw new HttpError(413, `File too large. Limit is ${maxBytes / MB} MB`);
 
-  const key = `${env.KEY_PREFIX}${crypto.randomUUID()}-${sanitizeFilename(filename)}`;
+  const key = `${prefix}${crypto.randomUUID()}-${sanitizeFilename(filename)}`;
   const objectUrl = new URL(
     `https://${env.ACCOUNT_ID}.r2.cloudflarestorage.com/${env.BUCKET}/${encodeKey(key)}`,
   );

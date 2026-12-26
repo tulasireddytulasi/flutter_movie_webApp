@@ -2,6 +2,7 @@ class R2Config {
   static const signerUrl = 'https://r2-upload-signer.thefridaymovies.workers.dev';
   static const publicBaseUrl = 'https://cdn.thefridaymovies.com';
   static const folder = 'celebs/';
+  static const postersFolder = 'posters/';
 
   /// Rewrites a CDN image URL so Cloudflare serves a resized variant
   /// instead of the full-resolution file. URLs not on our CDN are

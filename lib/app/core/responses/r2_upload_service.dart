@@ -56,11 +56,12 @@ class R2UploadService {
     required Uint8List bytes,
     required String filename,
     required String contentType,
+    String? prefix,
     ValueChanged<double>? onProgress,
   }) async {
     final client = http.Client();
     try {
-      final signed = await _sign(client, filename: filename, contentType: contentType, size: bytes.length);
+      final signed = await _sign(client, filename: filename, contentType: contentType, size: bytes.length, prefix: prefix);
       await _put(client, Uri.parse(signed['uploadUrl'] as String), bytes, contentType, onProgress);
       onProgress?.call(1);
       return (key: signed['key'] as String, publicUrl: signed['publicUrl'] as String?);
@@ -89,11 +90,17 @@ class R2UploadService {
     required String filename,
     required String contentType,
     required int size,
+    String? prefix,
   }) async {
     final response = await client.post(
       Uri.parse('${R2Config.signerUrl}/sign'),
       headers: {'Authorization': 'Bearer ${await _jwtToken()}', 'Content-Type': 'application/json'},
-      body: jsonEncode({'filename': filename, 'contentType': contentType, 'size': size}),
+      body: jsonEncode({
+        'filename': filename,
+        'contentType': contentType,
+        'size': size,
+        if (prefix != null) 'prefix': prefix,
+      }),
     );
     final body = _decode(response.body);
     if (response.statusCode == 401) _jwt = null;

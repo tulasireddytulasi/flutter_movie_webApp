@@ -291,6 +291,88 @@ class AppwriteService {
     }
   }
 
+  Future<List<Map<String, dynamic>>> fetchThemeRows(String theme) async {
+    try {
+      final result = await _tables.listRows(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.themeRowsTableId,
+        ttl: 300,
+        queries: [
+          Query.equal('theme', theme),
+          Query.orderAsc('sort_order'),
+          Query.limit(100),
+        ],
+      );
+      return List<Map<String, dynamic>>.unmodifiable(
+        result.rows.map((row) => <String, dynamic>{r'$id': row.$id, ...row.data}),
+      );
+    } catch (error, stackTrace) {
+      _throwRequestError('fetchThemeRows/$theme', error, stackTrace);
+    }
+  }
+
+  /// Next free sort_order for [theme]; 0 when the theme has no rows yet.
+  Future<int> nextThemeRowSortOrder(String theme) async {
+    try {
+      final result = await _tables.listRows(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.themeRowsTableId,
+        ttl: 0,
+        queries: [
+          Query.equal('theme', theme),
+          Query.orderDesc('sort_order'),
+          Query.select(['sort_order']),
+          Query.limit(1),
+        ],
+      );
+      if (result.rows.isEmpty) return 0;
+      return ((result.rows.first.data['sort_order'] as num?)?.toInt() ?? -1) + 1;
+    } catch (error, stackTrace) {
+      _throwRequestError('nextThemeRowSortOrder/$theme', error, stackTrace);
+    }
+  }
+
+  Future<String> createThemeRow({
+    required String title,
+    required String imageUrl,
+    required String imageKey,
+    required String theme,
+    required int sortOrder,
+    bool isActive = true,
+  }) async {
+    try {
+      final row = await _tables.createRow(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.themeRowsTableId,
+        rowId: ID.unique(),
+        data: {
+          'title': title,
+          'image_url': imageUrl,
+          'image_key': imageKey,
+          'theme': theme,
+          'sort_order': sortOrder,
+          'is_active': isActive,
+        },
+      );
+      return row.$id;
+    } catch (error, stackTrace) {
+      _throwRequestError('createThemeRow', error, stackTrace);
+    }
+  }
+
+  Future<void> updateThemeRowActive({required String rowId, required bool isActive}) async {
+    try {
+      await _tables.updateRow(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.themeRowsTableId,
+        rowId: rowId,
+        data: {'is_active': isActive},
+      );
+    } catch (error, stackTrace) {
+      _throwRequestError('updateThemeRowActive/$rowId', error, stackTrace);
+    }
+  }
+
   Never _throwRequestError(String operation, Object error, StackTrace stackTrace) {
     final appwriteError = error is AppwriteException ? error : null;
     Error.throwWithStackTrace(

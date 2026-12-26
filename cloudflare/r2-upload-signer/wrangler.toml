@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 ACCOUNT_ID = "2489d76312a5fda03eb724bbc929978a"
-BUCKET = "celebrity-pics"
+BUCKET = "friday-movies"
 KEY_PREFIX = "celebs/"
 APPWRITE_ENDPOINT = "https://nyc.cloud.appwrite.io/v1"
 APPWRITE_PROJECT_ID = "6a566f7e0020a7ca4f55"
