@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Horror Row — dashboard gateway mockup</title>
+<style>
+  :root {
+    --bg:#0a0a0a;
+    --bone:#d8cbba;
+    --dim:rgba(216,203,186,.4);
+    --faint:rgba(216,203,186,.13);
+    --blood:#cf2a1f;
+    --ember:#ff5a1f;
+    --serif:'Georgia','Times New Roman',serif;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--bone); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .mono { font-family:var(--mono); }
+
+  .appbar { height:60px; display:flex; align-items:center; gap:28px;
+    padding:0 24px; border-bottom:1px solid var(--faint); font-family:var(--mono); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--dim); }
+  .nav .idx { color:rgba(216,203,186,.2); margin-right:6px; }
+  .nav .on { color:var(--bone); border-bottom:1px solid var(--bone); padding-bottom:4px; }
+
+  .page { max-width:1200px; margin:0 auto; padding:24px; }
+
+  .sec { margin-top:30px; }
+  .sec-title { font-family:var(--mono); font-size:12px; letter-spacing:3px;
+    color:#e8e8e8; margin-bottom:14px; }
+  .sec-title small { color:rgba(232,232,232,.35); letter-spacing:2px; margin-left:14px; font-size:10px; }
+  .srow { display:flex; gap:12px; overflow:hidden; }
+  .mposter { width:120px; aspect-ratio:2/3; background:linear-gradient(160deg,#1d1d1d,#111);
+    border:1px solid rgba(232,232,232,.08); border-radius:3px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:8px; letter-spacing:1px;
+    color:rgba(232,232,232,.15); text-align:center; padding:6px; }
+
+  /* ── THE HORROR ROW: one continuous painted panorama ─────── */
+  .gate {
+    margin-top:44px; position:relative; height:170px; overflow:hidden;
+    cursor:pointer; border:1px solid rgba(207,42,31,.28);
+    transition:border-color .25s, box-shadow .3s;
+  }
+  .gate:hover { border-color:rgba(207,42,31,.85);
+    box-shadow:0 0 40px rgba(125,16,24,.5); }
+  .gate .scene { position:absolute; inset:0; }
+  .gate .scene svg { width:100%; height:100%; display:block; }
+
+  /* creature sigils — v6 chapter emblems, unified in blood red */
+  .sigils { display:flex; gap:22px; margin-bottom:14px; }
+  .sigil-ic { width:26px; height:26px; color:var(--blood);
+    filter:drop-shadow(0 0 6px rgba(207,42,31,.55));
+    transition:filter .25s, transform .25s; }
+  .gate:hover .sigil-ic { filter:drop-shadow(0 0 12px rgba(207,42,31,.9)); }
+  .gate:hover .sigil-ic:nth-child(2n) { transform:translateY(1px); }
+
+  /* title type into the scene — left, where the fog is deepest */
+  .title-block { position:absolute; left:34px; top:0; bottom:0; z-index:3;
+    display:flex; flex-direction:column; justify-content:center; pointer-events:none; }
+  .lab-k { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--blood); }
+  .lab-t { font-size:38px; letter-spacing:10px; margin-top:8px;
+    text-shadow:0 2px 24px #000, 0 0 50px rgba(207,42,31,.35); }
+  .lab-s { font-family:var(--mono); font-size:9.5px; letter-spacing:2.5px;
+    color:var(--dim); margin-top:10px; text-shadow:0 1px 8px #000; }
+
+  /* enter cue — right, over the fort side */
+  .enter { position:absolute; right:28px; top:0; bottom:0; z-index:3;
+    display:flex; flex-direction:column; justify-content:center; align-items:flex-end;
+    gap:8px; pointer-events:none; }
+  .enter .count { font-family:var(--mono); font-size:9px; letter-spacing:2px; color:var(--dim); }
+  .enter .go { font-family:var(--mono); font-size:14px; letter-spacing:3px; color:var(--blood);
+    text-shadow:0 0 16px rgba(207,42,31,.6); transition:letter-spacing .25s; }
+  .gate:hover .go { letter-spacing:5.5px; }
+
+  /* ── ROW 2: the neon vacancy sign ───────────────────────── */
+  .neon {
+    margin-top:44px; height:150px; position:relative; overflow:hidden;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse 80% 140% at 50% 50%, #16060a, #050204 75%);
+    border:1px solid rgba(207,42,31,.2);
+    transition:border-color .25s;
+  }
+  .neon:hover { border-color:rgba(207,42,31,.7); }
+
+  /* the neon sign frame — double tube */
+  .sign {
+    position:relative; padding:26px 58px;
+    border:2px solid rgba(207,42,31,.85); border-radius:6px;
+    box-shadow:
+      0 0 18px rgba(207,42,31,.55),
+      0 0 60px rgba(207,42,31,.18),
+      inset 0 0 26px rgba(207,42,31,.25);
+    animation:buzz 3s infinite steps(1);
+  }
+  .sign::before { /* inner tube */
+    content:''; position:absolute; inset:5px;
+    border:1px solid rgba(255,90,31,.7); border-radius:4px;
+    box-shadow:0 0 10px rgba(255,90,31,.4), inset 0 0 10px rgba(255,90,31,.25);
+  }
+  @keyframes buzz { 0%,91%,100%{opacity:1} 92%{opacity:.4} 94%{opacity:1} 96%{opacity:.6} 97%{opacity:1} }
+  .sign-t { font-size:34px; letter-spacing:12px; color:#ffd9c9;
+    text-shadow:0 0 8px var(--ember), 0 0 26px var(--blood), 0 0 60px var(--blood);
+    text-align:center; white-space:nowrap; }
+  .sign-k { font-family:var(--mono); font-size:9px; letter-spacing:5px;
+    color:#ffb49a; text-shadow:0 0 10px rgba(255,90,31,.8);
+    text-align:center; margin-top:10px; }
+
+  /* vacancy indicator, motel-style */
+  .vac { position:absolute; right:30px; top:0; bottom:0;
+    display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; }
+  .vac .dot { width:8px; height:8px; border-radius:50%;
+    background:var(--blood); box-shadow:0 0 12px 3px rgba(207,42,31,.8);
+    animation:vpulse 1.6s ease-in-out infinite; }
+  @keyframes vpulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .vac .vt { font-family:var(--mono); font-size:9px; letter-spacing:3px;
+    color:#ffb49a; text-shadow:0 0 8px rgba(255,90,31,.7); writing-mode:vertical-rl; }
+
+  .neon .enter2 { position:absolute; left:30px; top:0; bottom:0;
+    display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:6px; }
+  .enter2 .go2 { font-family:var(--mono); font-size:12px; letter-spacing:3px; color:var(--blood);
+    text-shadow:0 0 12px rgba(207,42,31,.7); }
+  .neon:hover .go2 { text-shadow:0 0 20px rgba(207,42,31,1); }
+  .enter2 .cn { font-family:var(--mono); font-size:8px; letter-spacing:2px; color:var(--dim); }
+
+  /* ── ROW 3: the hunter's warrant (Van Helsing) ──────────── */
+  .warrant {
+    margin-top:44px; height:150px; position:relative; overflow:hidden;
+    cursor:pointer; display:flex; align-items:stretch;
+    background:
+      radial-gradient(ellipse 60% 120% at 20% 50%, rgba(120,84,30,.10), transparent 60%),
+      linear-gradient(160deg,#141010,#0c0808 70%);
+    border:1px solid rgba(190,140,60,.35);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.7);
+    transition:border-color .25s, box-shadow .3s;
+  }
+  .warrant:hover { border-color:rgba(190,140,60,.75);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.7), 0 0 30px rgba(150,90,20,.3); }
+  /* engraved artwork behind the plate */
+  .wart { position:absolute; inset:0; }
+  .wart svg { width:100%; height:100%; display:block; }
+  .wart::after { content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(12,8,8,.55) 30%, rgba(12,8,8,.15) 65%, rgba(12,8,8,.7)); }
+
+  /* brass rivets */
+  .warrant .rv { position:absolute; width:7px; height:7px; border-radius:50%; z-index:3;
+    background:radial-gradient(circle at 35% 30%, #c99b4e, #5c4318 70%);
+    box-shadow:0 1px 2px rgba(0,0,0,.8); }
+  .rv1{left:10px;top:10px}.rv2{right:10px;top:10px}.rv3{left:10px;bottom:10px}.rv4{right:10px;bottom:10px}
+
+  /* medallion of the Order — crescent in a ring */
+  .medal { width:120px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    border-right:1px solid rgba(190,140,60,.3); position:relative; z-index:2; }
+  .medal svg { width:74px; height:74px; color:#c99b4e;
+    filter:drop-shadow(0 0 8px rgba(190,140,60,.5)); }
+  .warrant:hover .medal svg { filter:drop-shadow(0 0 16px rgba(207,42,31,.7)); }
+
+  .wbody { flex:1; display:flex; align-items:center; justify-content:space-between;
+    padding:0 30px; min-width:0; position:relative; z-index:2; }
+  .w-k { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:#c99b4e; }
+  .w-t { font-size:32px; letter-spacing:9px; margin-top:8px; color:var(--bone);
+    text-shadow:0 1px 0 #000, 0 0 30px rgba(190,140,60,.25); }
+  .w-s { font-family:var(--mono); font-size:9.5px; letter-spacing:2.5px;
+    color:var(--dim); margin-top:10px; }
+  .w-stamp { display:inline-block; border:1px solid rgba(207,42,31,.6); color:var(--blood);
+    font-family:var(--mono); font-size:8px; letter-spacing:2px; padding:3px 8px;
+    transform:rotate(-2deg); margin-left:12px; }
+
+  /* scope reticle */
+  .scope { position:relative; width:76px; height:76px; flex-shrink:0; }
+  .scope .ring { position:absolute; inset:0; border:1.5px solid rgba(190,140,60,.55);
+    border-radius:50%; transition:inset .3s, border-color .3s; }
+  .scope .ring2 { position:absolute; inset:14px; border:1px dashed rgba(190,140,60,.4);
+    border-radius:50%; transition:inset .3s, border-color .3s; }
+  .scope .ch::before, .scope .ch::after { content:''; position:absolute;
+    background:rgba(190,140,60,.5); }
+  .scope .ch::before { left:50%; top:0; bottom:0; width:1px; }
+  .scope .ch::after { top:50%; left:0; right:0; height:1px; }
+  .scope .c { position:absolute; left:50%; top:50%; width:6px; height:6px;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:var(--blood); box-shadow:0 0 8px rgba(207,42,31,.9); }
+  .warrant:hover .scope .ring { inset:5px; border-color:rgba(207,42,31,.8); }
+  .warrant:hover .scope .ring2 { inset:22px; border-color:rgba(207,42,31,.6); }
+
+  .note { margin-top:36px; font-family:var(--mono); font-size:10px; letter-spacing:1.5px;
+    color:var(--dim); line-height:2; }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+  </nav>
+</div>
+
+<div class="page">
+  <div class="sec">
+    <div class="sec-title">TOP HOLLYWOOD MOVIES<small>0020 ENTRIES</small></div>
+    <div class="srow">
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+    </div>
+  </div>
+
+  <!-- THE HORROR ROW — full-bleed panorama, text typewritten into the scene -->
+  <div class="gate" onclick="location.href='dark_archive_v9.html'" title="Enter the Sanctum">
+    <div class="scene">
+      <svg viewBox="0 0 1200 170" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#100812"/>
+            <stop offset="55%" stop-color="#190c14"/>
+            <stop offset="100%" stop-color="#2b0d0c"/>
+          </linearGradient>
+          <radialGradient id="gm" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#e8dfd2" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#e8dfd2" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gmist" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1a121e" stop-opacity=".85"/>
+            <stop offset="45%" stop-color="#1a121e" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#1a121e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="170" fill="url(#gsky)"/>
+        <!-- moon upper-left-center -->
+        <circle cx="450" cy="46" r="60" fill="url(#gm)"/>
+        <circle cx="450" cy="46" r="24" fill="#dcd4c4"/>
+        <circle cx="444" cy="40" r="4" fill="#cfc6b4" opacity=".7"/>
+        <!-- cloud slicing the moon -->
+        <ellipse cx="430" cy="52" rx="70" ry="7" fill="#170f1b" opacity=".9">
+          <animate attributeName="cx" values="430;480;430" dur="22s" repeatCount="indefinite"/>
+        </ellipse>
+        <!-- hell backlight behind the ridge so silhouettes read -->
+        <ellipse cx="1000" cy="135" rx="380" ry="90" fill="url(#backglow)"/>
+        <defs>
+          <radialGradient id="backglow" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#8d1a14" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#8d1a14" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- back ridge -->
+        <path d="M0 130 L160 95 L320 128 L520 88 L720 125 L920 92 L1200 118 L1200 170 L0 170 Z" fill="#120910"/>
+        <!-- fort on the right cliff — bigger, backlit -->
+        <g fill="#040103">
+          <path d="M860 170 L930 100 L1030 118 L1120 88 L1200 110 L1200 170 Z"/>
+          <rect x="962" y="34" width="22" height="92"/>
+          <polygon points="958,34 973,-2 988,34"/>
+          <rect x="996" y="16" width="32" height="112"/>
+          <polygon points="990,16 1012,-22 1034,16"/>
+          <rect x="1038" y="46" width="19" height="82"/>
+          <polygon points="1034,46 1047,22 1061,46"/>
+          <rect x="978" y="98" width="96" height="44"/>
+          <!-- inverted cross, bigger -->
+          <rect x="1008" y="-38" width="6" height="22"/>
+          <rect x="1000" y="-26" width="22" height="5"/>
+        </g>
+        <!-- fort windows, larger + brighter -->
+        <g fill="#ff5a1f">
+          <rect x="1004" y="42" width="4" height="8" opacity=".95"><animate attributeName="opacity" values=".95;.4;.95" dur="3.4s" repeatCount="indefinite"/></rect>
+          <rect x="1020" y="62" width="4" height="8" opacity=".7"/>
+          <rect x="968" y="56" width="3" height="6" opacity=".8"/>
+          <rect x="1044" y="66" width="3" height="6" opacity=".9"><animate attributeName="opacity" values=".9;.35;.9" dur="4.2s" repeatCount="indefinite"/></rect>
+          <rect x="990" y="108" width="4" height="7" opacity=".6"/>
+          <rect x="1050" y="108" width="4" height="7" opacity=".7"/>
+        </g>
+        <!-- graveyard midground — larger, higher contrast -->
+        <g fill="#060203">
+          <rect x="630" y="108" width="6" height="42"/><rect x="620" y="120" width="26" height="6"/>
+          <rect x="700" y="118" width="6" height="34"/><rect x="690" y="128" width="26" height="6"/>
+          <rect x="556" y="114" width="14" height="34" rx="6"/>
+          <rect x="592" y="124" width="12" height="26" rx="6"/>
+          <rect x="762" y="110" width="14" height="38" rx="6"/>
+          <rect x="812" y="126" width="11" height="24" rx="5"/>
+        </g>
+        <!-- dead trees, thicker -->
+        <g stroke="#040103" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M700 160 L704 104 M704 124 L688 106 M704 116 L718 98 M704 132 L716 118"/>
+          <path d="M150 160 L147 104 M147 120 L133 102 M147 112 L161 96 M147 128 L136 116"/>
+        </g>
+        <!-- mist band left (where the title sits) -->
+        <rect x="0" y="0" width="560" height="170" fill="url(#gmist)">
+          <animate attributeName="x" values="0;40;0" dur="18s" repeatCount="indefinite"/>
+        </rect>
+        <!-- bats, larger -->
+        <g fill="#040103">
+          <path d="M540 54 q10 -10 20 0 q10 -10 20 0 q-10 7 -20 7 q-10 0 -20 -7z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;34 -14;0 0" dur="10s" repeatCount="indefinite"/>
+          </path>
+          <path d="M870 30 q7 -7 14 0 q7 -7 14 0 q-7 5 -14 5 q-7 0 -14 -5z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;-24 12;0 0" dur="13s" repeatCount="indefinite"/>
+          </path>
+          <path d="M320 80 q6 -6 12 0 q6 -6 12 0 q-6 4 -12 4 q-6 0 -12 -4z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;20 -8;0 0" dur="8s" repeatCount="indefinite"/>
+          </path>
+        </g>
+      </svg>
+    </div>
+
+    <div class="title-block">
+      <div class="sigils">
+        <svg class="sigil-ic" viewBox="0 0 34 34" fill="currentColor"><path d="M17 14 q-4-6-9-3 q-3 1-5-2 q1 8 5 10 q-1 3 1 5 q3-4 8-4 q5 0 8 4 q2-2 1-5 q4-2 5-10 q-2 3-5 2 q-5-3-9 3z"/></svg>
+        <svg class="sigil-ic" viewBox="0 0 34 34" fill="currentColor"><path d="M6 6 l6 8 5-2 5 2 6-8 -2 10 q0 8-9 12 q-9-4-9-12 z"/></svg>
+        <svg class="sigil-ic" viewBox="0 0 34 34" fill="currentColor"><path d="M14 4 h6 v8 h8 v6 h-8 v12 h-6 v-12 h-8 v-6 h8z"/></svg>
+        <svg class="sigil-ic" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="17" cy="17" r="14"/><path d="M17 4 L21.7 24.6 L3.9 11.5 L30.1 11.5 L12.3 24.6 Z"/></svg>
+        <svg class="sigil-ic" viewBox="0 0 34 34" fill="currentColor"><path d="M8 3 c-4 4 -2 9 3 11 l1 8 5 5 5-5 1-8 c5-2 7-7 3-11 -2 3 -5 4 -7 4 l-2-2 -2 2 c-2 0 -5-1 -7-4z" opacity=".9"/></svg>
+      </div>
+      <div class="lab-k">TERRA NOCTIS · TRANSYLVANIA</div>
+      <div class="lab-t">SANCTUM NOCTIS</div>
+      <div class="lab-s">VAMPIRES · WEREWOLVES · DEVILS · WITCHES · EVIL DEAD</div>
+    </div>
+    <div class="enter">
+      <span class="count">0147 SOULS</span>
+      <span class="go">ENTER ▷</span>
+    </div>
+  </div>
+
+  <!-- ROW 2: neon vacancy sign — same destination, different universe -->
+  <div class="neon" onclick="location.href='dark_archive_v9.html'" title="Check in">
+    <div class="enter2">
+      <span class="go2">ENTER ▷</span>
+      <span class="cn">RT. 666 · TRANSYLVANIA</span>
+    </div>
+    <div class="sign">
+      <div class="sign-t">SANCTUM NOCTIS</div>
+      <div class="sign-k">SOULS WELCOME · OPEN ALL NIGHT</div>
+    </div>
+    <div class="vac">
+      <span class="dot"></span>
+      <span class="vt">VACANCY</span>
+    </div>
+  </div>
+
+  <!-- ROW 3: the hunter's warrant -->
+  <div class="warrant" onclick="location.href='dark_archive_v9.html'" title="Accept the hunt">
+    <div class="wart">
+      <svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#171216"/>
+            <stop offset="100%" stop-color="#231014"/>
+          </linearGradient>
+          <radialGradient id="wmoon" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#e8e0cf" stop-opacity=".95"/>
+            <stop offset="100%" stop-color="#e8e0cf" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1200" height="150" fill="url(#wsky)"/>
+        <circle cx="760" cy="52" r="95" fill="url(#wmoon)"/>
+        <circle cx="760" cy="52" r="40" fill="#ddd5c4"/>
+        <!-- engraved rooftops: Paris 1887 -->
+        <g fill="#0a0507">
+          <path d="M0 150 L0 110 L60 110 L60 96 L86 96 L86 150 Z"/>
+          <rect x="96" y="112" width="56" height="38"/>
+          <rect x="104" y="100" width="8" height="14"/><rect x="124" y="98" width="8" height="16"/>
+          <path d="M152 150 L152 118 L220 118 L220 106 L236 106 L236 150 Z"/>
+          <rect x="246" y="120" width="70" height="30"/>
+          <path d="M316 150 L316 104 L352 104 L352 92 L368 92 L368 150 Z"/>
+          <!-- chimney smoke -->
+        </g>
+        <path d="M120 96 q10 -22 26 -26" stroke="#0a0507" stroke-width="6" fill="none" opacity=".8"/>
+        <!-- the HUNTER on the roof, crossbow drawn (amber rim-lit) -->
+        <ellipse cx="290" cy="75" rx="85" ry="60" fill="url(#wmoon)" opacity=".55"/>
+        <g fill="#040103" stroke="#a87f3a" stroke-width="1.4" transform="translate(268,40)">
+          <!-- wide-brim hat + head -->
+          <ellipse cx="10" cy="14" rx="15" ry="5"/>
+          <circle cx="10" cy="11" r="7"/>
+          <!-- coat body, flared -->
+          <path d="M2 20 L18 20 L26 60 L-6 60 Z"/>
+          <!-- legs in stride -->
+          <path d="M4 58 L12 58 L14 86 L6 86 Z"/>
+          <path d="M14 58 L20 58 L28 80 L22 86 Z"/>
+          <!-- crossbow arm -->
+          <path d="M16 26 L52 20 L52 26 L18 32 Z"/>
+          <path d="M46 14 L56 30" stroke="#040103" stroke-width="3" fill="none"/>
+        </g>
+        <!-- werewolf mid-leap — silhouetted against the moon -->
+        <g fill="#040103" stroke="#e8e0cf" stroke-width="1.5" transform="translate(700,30)">
+          <path d="M0 30 q14 -26 40 -22 q10 -10 24 -6 q16 4 18 18 l-8 2 q-2 12 -14 16 q-18 8 -34 2 l-6 -2 -4 10 -8 -2 4 -10 q-14 -2 -12 -6z"/>
+          <path d="M40 2 q-4 -8 -12 -10 l2 8z"/>
+          <path d="M56 6 l12 -4 -8 8z"/>
+          <!-- claws out -->
+          <path d="M14 22 l-8 6 9 0z M22 26 l-6 8 8 -2z" fill="#040103" stroke="none"/>
+          <!-- amber eyes -->
+          <circle cx="66" cy="14" r="2.5" fill="#e8a13a" stroke="none">
+            <animate attributeName="opacity" values="1;.2;1" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="74" cy="16" r="2.5" fill="#e8a13a" stroke="none">
+            <animate attributeName="opacity" values=".3;1;.3" dur="3s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+        <!-- bat swarm near moon -->
+        <g fill="#040103" stroke="#e8e0cf" stroke-width=".8">
+          <path d="M820 34 q7 -7 14 0 q7 -7 14 0 q-7 5 -14 5 q-7 0 -14 -5z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;30 -12;0 0" dur="9s" repeatCount="indefinite"/>
+          </path>
+          <path d="M900 20 q5 -5 10 0 q5 -5 10 0 q-5 4 -10 4 q-5 0 -10 -4z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;-18 10;0 0" dur="11s" repeatCount="indefinite"/>
+          </path>
+          <path d="M960 60 q6 -6 12 0 q6 -6 12 0 q-6 5 -12 5 q-6 0 -12 -5z">
+            <animateTransform attributeName="transform" type="translate" values="0 0;16 -8;0 0" dur="13s" repeatCount="indefinite"/>
+          </path>
+        </g>
+        <!-- crossbow bolt tracer -->
+        <g stroke="#d9a948" stroke-width="2.5" opacity=".85">
+          <line x1="332" y1="62" x2="560" y2="68" stroke-dasharray="4 8">
+            <animate attributeName="x2" values="560;700;560" dur="2.2s" repeatCount="indefinite"/>
+          </line>
+        </g>
+      </svg>
+    </div>
+    <span class="rv rv1"></span><span class="rv rv2"></span><span class="rv rv3"></span><span class="rv rv4"></span>
+    <div class="medal">
+      <svg viewBox="0 0 74 74" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="37" cy="37" r="34"/>
+        <circle cx="37" cy="37" r="27"/>
+        <path d="M37 10 a27 27 0 0 0 0 54 a21 21 0 0 1 0-54z" fill="currentColor" stroke="none"/>
+        <path d="M37 3 v-8 M33 1 h8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="wbody">
+      <div>
+        <div class="w-k">BY ORDER OF THE HOLY SEE · KNIGHT ERRANT</div>
+        <div class="w-t">SANCTUM NOCTIS<span class="w-stamp">CLASSIFIED</span></div>
+        <div class="w-s">TRACK THE UNNATURAL · VAMPIRES · WEREWOLVES · DEVILS</div>
+      </div>
+      <div class="scope">
+        <div class="ring"></div><div class="ring2"></div>
+        <div class="ch"></div><div class="c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">TRENDING NOW<small>0020 ENTRIES</small></div>
+    <div class="srow">
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+      <div class="mposter">MOVIE</div><div class="mposter">MOVIE</div><div class="mposter">MOVIE</div>
+    </div>
+  </div>
+
+  <div class="note">
+    GATEWAY ROWS — panorama + v6 sigils · neon motel sign ·
+    Van Helsing warrant plate (brass medallion, rifle scope, CLASSIFIED stamp).
+    All click → v9 screen.
+  </div>
+</div>
+</body>
+</html>
