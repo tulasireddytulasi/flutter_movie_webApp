@@ -230,7 +230,7 @@
   <div class="hero-inner">
     <div class="o">ARCHIVUM OCCULTUM · GRIMORIUM CINEMATICUM</div>
     <h1>CASTELLANUM</h1>
-    <div class="s mono">0147 CREATURES · 0666 SOULS · CANDLELIT SINCE 1897</div>
+    <div class="s mono">0074 ENTRIES · 0666 SOULS · CANDLELIT SINCE 1897</div>
   </div>
 </div>
 
@@ -285,6 +285,11 @@ const em = {
   cross:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M14 4 h6 v8 h8 v6 h-8 v12 h-6 v-12 h-8 v-6 h8z"/></svg>',
   pentagram:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="17" cy="17" r="14"/><path d="M17 4 L21.7 24.6 L3.9 11.5 L30.1 11.5 L12.3 24.6 Z"/></svg>',
   goat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 3 c-4 4 -2 9 3 11 l1 8 5 5 5-5 1-8 c5-2 7-7 3-11 -2 3 -5 4 -7 4 l-2-2 -2 2 c-2 0 -5-1 -7-4z" opacity=".9"/></svg>',
+  coffin:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M11 4 h12 l5 8 -4 18 h-14 l-4-18z"/></svg>',
+  moon:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M21 4 a13 13 0 1 0 9 22 a11 11 0 0 1 -9 -22z"/></svg>',
+  eye:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 17 q15-13 30 0 q-15 13-30 0z"/><circle cx="17" cy="17" r="4" fill="currentColor"/></svg>',
+  horn:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M5 28 q0-14 9-16 l-4 10 q4 3 7 3 t7-3 l-4-10 q9 2 9 16 -7 3-12 3 t-12-3z"/></svg>',
+  gate:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M8 30 V14 a9 9 0 0 1 18 0 v16 h-4 V14 a5 5 0 0 0-10 0 v16 z"/></svg>',
 };
 const skull='<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 0 a4.4 4.4 0 0 1 4.4 4.4 c0 1.4-.6 2.4-1.6 3.1 V9.4 H2.2 V7.5 A4.4 4.4 0 0 1 5 0z"/></svg>';
 const penta='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="M12 3 L15.6 17.6 L3.5 8.4 L20.5 8.4 L8.4 17.6 Z"/></svg>';
@@ -299,12 +304,27 @@ const chapters = [
   { rn:'III', latin:'VENATORES', title:'MONSTER HUNTERS', e:'cross', count:'0006 FILES',
     lore:'Files kept by those who hunt what hunts us.',
     items:['VAN HELSING','DRACULA UNTOLD','AB LINCOLN','BLADE','CONSTANTINE','HELLBOY'] },
-  { rn:'IV', latin:'SATANAS', title:'THE ADVERSARY', e:'pentagram', count:'0009 FILES',
+  { rn:'IV', latin:'ANTIQUUM', title:'THE OLD WORLD', e:'coffin', count:'0008 FILES',
+    lore:'Period entries. Carriages, fog, and things buried too shallow.',
+    items:['NOSFERATU','THE OTHERS','CRIMSON PEAK','THE LANTERN','SLEEPY HOLLOW','BROTHERHOOD','RAVEN','BLACK SUNDAY'] },
+  { rn:'V', latin:'LUNA', title:'MOONLIT HORROR', e:'moon', count:'0010 FILES',
+    lore:'Everything in this chapter happens after dark.',
+    items:['THE WITCH','THE THING','30 DAYS','DAWN DEAD','NEAR DARK','FROM DUSK','DAYBREAKERS','MARTIN','VILLAGE','KINGDOM'] },
+  { rn:'VI', latin:'SATANAS', title:'THE ADVERSARY', e:'pentagram', count:'0009 FILES',
     lore:'Entries recovered from the chapel basement. Handle with relics.',
     items:['THE EXORCIST','HEREDITARY','THE OMEN','ROSEMARY','THE WITCH','LATE NIGHT','7TH CIRCLE','END OF DAYS','THE NINTH'] },
-  { rn:'V', latin:'DEMONIA', title:'CREATURES OF HELL', e:'goat', count:'0007 FILES',
-    lore:'Cross-referenced with Chapter IV. Do not read both in one night.',
+  { rn:'VII', latin:'POSSESSIO', title:'POSSESSION', e:'eye', count:'0008 FILES',
+    lore:'The subject is no longer the subject. Documented after exposure.',
+    items:['THE MEDIUM','INCANTATION','POSSESSION','EXORCIST III','LAST EXORCISM','WAILING','CONSTANTINE','DELIVER US'] },
+  { rn:'VIII', latin:'RITUALES', title:'RITUALS & CULTS', e:'horn', count:'0007 FILES',
+    lore:'Where two or more gather, something else attends.',
+    items:['THE VOID','HERETIC','HOUSE OF DEVIL','BURNING WICKER','ST MARTHA','INVOKE','LORD SALEM'] },
+  { rn:'IX', latin:'DEMONIA', title:'CREATURES OF HELL', e:'goat', count:'0007 FILES',
+    lore:'Cross-referenced with Chapter VI. Do not read both in one night.',
     items:['PUMPKINHEAD','NIGHTBREED','SPECIES','PHANTASM','JACOBS','THE GATE','EVENT HORIZON'] },
+  { rn:'X', latin:'DAMNATI', title:'THE DAMNED', e:'gate', count:'0007 FILES',
+    lore:'Final chapter. What is filed here cannot be unfiled.',
+    items:['JACOBS LADDER','HELLRAISER','DANTE 09','SANCTION','CLIVE BARKER','TORTURED','SLUMBER'] },
 ];
 
 const el=document.getElementById('chapters');
