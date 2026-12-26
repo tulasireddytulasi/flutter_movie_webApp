@@ -83,46 +83,52 @@ class _HorrorVaultRowState extends State<HorrorVaultRow> {
 
 const double _cardAspect = 2 / 3;
 
-class _VaultHeader extends StatelessWidget {
+class _VaultHeader extends StatefulWidget {
   const _VaultHeader({required this.onEnter});
 
   final VoidCallback? onEnter;
 
   @override
+  State<_VaultHeader> createState() => _VaultHeaderState();
+}
+
+class _VaultHeaderState extends State<_VaultHeader> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final titleSize = width < 600 ? 15.0 : 24.0;
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            'THE HORROR COLLECTION',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.cinzel(
-              fontSize: titleSize,
-              fontWeight: FontWeight.w700,
-              letterSpacing: width < 600 ? 2 : 4,
-              color: const Color(0xFFD93636),
-              shadows: const [Shadow(color: Color(0x99FF2020), blurRadius: 14)],
-            ),
-          ),
-        ),
+        const Expanded(child: _BuzzTitle()),
         const SizedBox(width: 8),
         const _ClawMarks(),
         const SizedBox(width: 8),
-        InkWell(
-          onTap: onEnter,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            onTap: widget.onEnter,
+            child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
             padding: EdgeInsets.symmetric(horizontal: width < 600 ? 10 : 16, vertical: 8),
             alignment: Alignment.centerRight,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFC22A2A), width: 1.2),
+              border: Border.all(
+                color: _hovered ? const Color(0xFFFF4D4D) : const Color(0xFFC22A2A),
+                width: 1.2,
+              ),
               gradient: const LinearGradient(
                 colors: [Color(0xFF3A0B0B), Color(0xFF200505)],
               ),
+              boxShadow: _hovered
+                  ? const [
+                      BoxShadow(color: Color(0xAAFF2020), blurRadius: 18, spreadRadius: 1),
+                      BoxShadow(color: Color(0x55FF2020), blurRadius: 34),
+                    ]
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -140,9 +146,82 @@ class _VaultHeader extends StatelessWidget {
                 Icon(Icons.chevron_right_rounded, size: 16, color: Colors.redAccent.shade100),
               ],
             ),
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The vault title with the neon-sign buzz: a quick double-blink every 3
+/// seconds, the same pattern as the OPEN LATE sign in the V4 mockup.
+class _BuzzTitle extends StatefulWidget {
+  const _BuzzTitle();
+
+  @override
+  State<_BuzzTitle> createState() => _BuzzTitleState();
+}
+
+class _BuzzTitleState extends State<_BuzzTitle> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 3));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!MediaQuery.of(context).disableAnimations && !_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Glow level for a 0..1 position in the 3s cycle: bright, two quick dips at
+  /// the start of each cycle, then steady light for the rest.
+  static double _glow(double t) {
+    if (t < 0.03) return 0.4;
+    if (t < 0.06) return 1.0;
+    if (t < 0.09) return 0.55;
+    if (t < 0.12) return 1.0;
+    return 1.0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final glow = _glow(_controller.value);
+        return Opacity(
+          opacity: 0.55 + 0.45 * glow,
+          child: Text(
+            'THE HORROR COLLECTION',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.cinzel(
+              fontSize: width < 600 ? 15.0 : 24.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: width < 600 ? 2 : 4,
+              color: const Color(0xFFD93636),
+              shadows: [
+                Shadow(color: const Color(0x99FF2020).withValues(alpha: 0.6 * glow), blurRadius: 16 * glow),
+                Shadow(color: const Color(0xFFFF3030).withValues(alpha: 0.35 * glow), blurRadius: 34 * glow),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
