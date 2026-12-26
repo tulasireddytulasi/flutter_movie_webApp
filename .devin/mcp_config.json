@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cloudflare-bindings": {
+      "url": "https://bindings.mcp.cloudflare.com/mcp",
+      "transport": "http"
+    },
+    "cloudflare-api": {
+      "url": "https://mcp.cloudflare.com/mcp",
+      "transport": "http"
+    }
+  }
+}

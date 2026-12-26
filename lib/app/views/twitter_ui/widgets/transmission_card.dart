@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:moviewebapp/app/core/config/r2_config.dart';
 import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
 import 'package:moviewebapp/app/providers/desaturation_provider.dart';
@@ -199,7 +200,9 @@ class _Frame extends StatelessWidget {
             active: active,
             aspectRatio: aspectRatio,
             child: CachedNetworkImage(
-              imageUrl: url,
+              // Ask Cloudflare for a small file; memCacheWidth alone is
+              // ignored by the web image loader.
+              imageUrl: R2Config.sizedImageUrl(url, width: memCacheWidth),
               fit: BoxFit.cover,
               memCacheWidth: memCacheWidth,
               fadeInDuration: Duration.zero,

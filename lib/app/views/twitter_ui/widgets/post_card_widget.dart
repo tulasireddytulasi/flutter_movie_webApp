@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:moviewebapp/app/core/config/r2_config.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
 import 'package:moviewebapp/app/views/celeb_preview_screen/celeb_preview_screen.dart';
 import 'footer_widget.dart';
@@ -46,7 +47,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.0),
                 child: CachedNetworkImage(
-                  imageUrl: widget.post.avatarUrl,
+                  imageUrl: R2Config.sizedImageUrl(widget.post.avatarUrl, width: 96),
                   width: 40.0,
                   height: 40.0,
                   fit: BoxFit.cover,
@@ -135,7 +136,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
         padding: const EdgeInsets.only(left: 52.0),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 380.0),
-          child: NetworkImageWithDynamicRatio(imageUrl: widget.post.imageUrls[0],
+          child: NetworkImageWithDynamicRatio(imageUrl: R2Config.sizedImageUrl(widget.post.imageUrls[0], width: 760),
             onTap: () => _openPreview(index: 0),
           ),
         ),
@@ -154,7 +155,7 @@ class _PostCardWidgetState extends State<PostCardWidget> {
             padding: EdgeInsets.only(left: index == 0 ? 52.0 : 0.0),
             child: NetworkImageWithDynamicRatio(
               key: ValueKey(widget.post.imageUrls[index]),
-              imageUrl: widget.post.imageUrls[index],
+              imageUrl: R2Config.sizedImageUrl(widget.post.imageUrls[index], width: 600),
               onTap: () => _openPreview(index: index),
             ),
           );
