@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CASTELLANUM — gothic archive mockup v3</title>
+<style>
+  :root {
+    --bg:#0b0708;
+    --panel:#120b0c;
+    --bone:#d9cfc0;
+    --bone-dim:rgba(217,207,192,.4);
+    --bone-faint:rgba(217,207,192,.14);
+    --blood:#8d1422;
+    --crimson:#c02835;
+    --silver:#8a92a0;
+    --serif:'Georgia','Times New Roman',serif;
+    --mono:'Cascadia Code','Consolas','Courier New',monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--bone); font-family:var(--serif);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .mono { font-family:var(--mono); }
+
+  /* faint dust in the air */
+  .dust { position:fixed; border-radius:50%; background:rgba(217,207,192,.5);
+    z-index:2; pointer-events:none; filter:blur(1px); animation:rise linear infinite; }
+  @keyframes rise { from{transform:translateY(105vh)} to{transform:translateY(-8vh) translateX(-4vw)} }
+
+  /* ── app bar (unchanged) ───────────────────────────────── */
+  .appbar { position:relative; z-index:4; height:60px; display:flex; align-items:center;
+    gap:28px; padding:0 24px; border-bottom:1px solid var(--bone-faint); font-family:var(--mono); }
+  .logo { font-size:12px; letter-spacing:3px; font-weight:600; }
+  .nav { display:flex; gap:26px; }
+  .nav span { font-size:11px; letter-spacing:2px; color:var(--bone-dim); }
+  .nav .idx { color:rgba(217,207,192,.2); margin-right:6px; }
+  .nav .on { color:var(--crimson); border-bottom:1px solid var(--crimson); padding-bottom:4px; }
+  .nav .on .idx { color:var(--crimson); }
+
+  .page { position:relative; z-index:3; max-width:1200px; margin:0 auto; padding:0 24px 90px; }
+
+  /* ── HERO: painted gothic banner ───────────────────────── */
+  .hero { position:relative; height:420px; overflow:hidden; margin-bottom:0; }
+  .hero svg { position:absolute; inset:0; width:100%; height:100%; }
+  .hero-title {
+    position:absolute; left:0; right:0; bottom:52px; text-align:center; z-index:2;
+  }
+  .hero-title .o { font-family:var(--mono); font-size:10px; letter-spacing:6px;
+    color:var(--crimson); margin-bottom:14px; }
+  .hero-title h1 { font-family:var(--serif); font-weight:400; font-size:56px;
+    letter-spacing:16px; color:var(--bone);
+    text-shadow:0 2px 30px rgba(0,0,0,.9), 0 0 60px rgba(192,40,53,.3); }
+  .hero-title .s { font-family:var(--mono); font-size:11px; letter-spacing:4px;
+    color:var(--bone-dim); margin-top:16px; }
+  .hero-fade { position:absolute; left:0; right:0; bottom:0; height:120px;
+    background:linear-gradient(to top, var(--bg), transparent); }
+
+  /* creature-feature strip under the hero */
+  .featured {
+    display:flex; gap:28px; align-items:stretch; padding:34px 0 10px;
+    border-top:1px solid var(--bone-faint); margin-top:-30px; position:relative; z-index:2;
+  }
+  .feat-arch { width:150px; flex-shrink:0; }
+  .feat-body { display:flex; flex-direction:column; justify-content:center; gap:10px; min-width:0; }
+  .feat-kicker { font-family:var(--mono); font-size:10px; letter-spacing:3px; color:var(--crimson); }
+  .feat-name { font-family:var(--serif); font-size:30px; letter-spacing:8px; }
+  .feat-desc { font-family:var(--mono); font-size:11px; letter-spacing:1px;
+    line-height:1.9; color:var(--bone-dim); max-width:520px; }
+  .feat-cta { font-family:var(--mono); font-size:10px; letter-spacing:2.5px;
+    color:var(--bone); margin-top:8px; }
+  .feat-cta b { color:var(--crimson); font-weight:400; }
+
+  /* ── chapter rows ──────────────────────────────────────── */
+  .chapter { margin-top:64px; }
+  .ch-head { display:flex; align-items:center; gap:16px; margin-bottom:6px; }
+  .ch-emblem { width:34px; height:34px; flex-shrink:0; color:var(--crimson); opacity:.9; }
+  .ch-text .num { font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--bone-dim); }
+  .ch-text .t { font-family:var(--serif); font-size:20px; letter-spacing:5px; color:var(--bone); margin-top:2px; }
+  .ch-vine { flex:1; height:14px;
+    background:
+      radial-gradient(circle 2px at 6px 4px, var(--bone-faint) 2px, transparent 2.5px),
+      repeating-linear-gradient(90deg, var(--bone-faint) 0 10px, transparent 10px 18px);
+    background-size:14px 14px, 24px 1px; background-position:0 6px, 0 7px; background-repeat:repeat-x;
+    opacity:.9; }
+  .ch-count { font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--bone-dim); }
+  .ch-lore { font-family:var(--mono); font-size:10px; letter-spacing:1px; color:rgba(217,207,192,.25);
+    margin:4px 0 20px 50px; }
+
+  .row { display:flex; gap:16px; overflow:hidden; }
+  .card { width:158px; flex-shrink:0; }
+
+  /* the gothic arch poster — cathedral window */
+  .arch {
+    aspect-ratio:2/3.1; position:relative; overflow:hidden;
+    border:1px solid rgba(217,207,192,.22);
+    border-radius: 50% 50% 3px 3px / 22% 22% 3px 3px;
+    background:linear-gradient(170deg,#1a1416,#0c0809);
+    box-shadow: inset 0 0 30px rgba(0,0,0,.7);
+    transition: border-color .25s, box-shadow .25s;
+  }
+  /* iron crossbar lines inside the arch */
+  .arch::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(var(--bone-faint),var(--bone-faint)) center/1px 100% no-repeat,
+      linear-gradient(var(--bone-faint),var(--bone-faint)) center 62%/100% 1px no-repeat;
+    opacity:.5;
+  }
+  .card:hover .arch { border-color:rgba(192,40,53,.8);
+    box-shadow: inset 0 0 30px rgba(0,0,0,.7), 0 0 26px rgba(141,20,34,.4); }
+  .arch .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9px; letter-spacing:2px; text-align:center;
+    color:rgba(217,207,192,.12); padding:10px; }
+
+  .card .meta { margin-top:10px; display:flex; align-items:baseline; gap:8px; }
+  .card .num { font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--crimson); }
+  .card .name { font-family:var(--mono); font-size:11px; letter-spacing:1.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .curse { display:flex; gap:3px; margin-top:5px; }
+  .card .curse i { width:4px; height:4px; border-radius:50%; background:var(--bone-faint); }
+  .card .curse i.f { background:var(--blood); }
+  .card .tag { font-family:var(--mono); font-size:9px; letter-spacing:1.5px;
+    color:rgba(217,207,192,.28); margin-top:5px; }
+
+  .note { margin-top:80px; padding-top:16px; border-top:1px solid var(--bone-faint);
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--bone-dim); line-height:2; }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">THE FRIDAY MOVIES</span>
+  <nav class="nav">
+    <span><span class="idx">01</span>HOME</span>
+    <span><span class="idx">02</span>MOVIES</span>
+    <span><span class="idx">03</span>PEOPLE</span>
+    <span><span class="idx">04</span>BLOGS</span>
+    <span class="on"><span class="idx">05</span>HORROR</span>
+  </nav>
+</div>
+
+<!-- HERO: moonlit Transylvanian castle, painted in SVG -->
+<div class="hero">
+  <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="moon" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#e8dfd2" stop-opacity=".95"/>
+        <stop offset="55%" stop-color="#c9bfae" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#c9bfae" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#150d12"/>
+        <stop offset="60%" stop-color="#1c1016"/>
+        <stop offset="100%" stop-color="#241014"/>
+      </linearGradient>
+      <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a2530" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#3a2530" stop-opacity=".35"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="420" fill="url(#sky)"/>
+    <circle cx="640" cy="150" r="120" fill="url(#moon)"/>
+    <circle cx="640" cy="150" r="52" fill="#dcd4c4"/>
+    <circle cx="652" cy="140" r="9" fill="#cfc6b4" opacity=".7"/>
+    <circle cx="626" cy="162" r="6" fill="#cfc6b4" opacity=".6"/>
+    <!-- drifting cloud over the moon -->
+    <ellipse cx="610" cy="165" rx="130" ry="14" fill="#241722" opacity=".85">
+      <animate attributeName="cx" values="610;680;610" dur="26s" repeatCount="indefinite"/>
+    </ellipse>
+    <!-- distant ridge -->
+    <path d="M0 320 L150 250 L290 305 L420 240 L560 300 L700 235 L860 300 L1030 245 L1200 310 L1200 420 L0 420 Z" fill="#150b10"/>
+    <!-- castle silhouette -->
+    <g fill="#0a0608">
+      <rect x="480" y="200" width="30" height="130"/>
+      <polygon points="475,200 495,140 515,200"/>
+      <rect x="540" y="170" width="46" height="160"/>
+      <polygon points="534,170 563,100 592,170"/>
+      <rect x="610" y="215" width="26" height="115"/>
+      <polygon points="605,215 623,160 641,215"/>
+      <rect x="500" y="250" width="140" height="80"/>
+    </g>
+    <!-- lit windows — red pinpricks -->
+    <g fill="#c02835">
+      <rect x="552" y="200" width="4" height="8" opacity=".9"/>
+      <rect x="570" y="230" width="4" height="8" opacity=".6"/>
+      <rect x="488" y="240" width="3" height="6" opacity=".7"/>
+      <rect x="618" y="250" width="3" height="6" opacity=".8"/>
+    </g>
+    <!-- foreground ridge + dead trees -->
+    <path d="M0 380 L200 330 L400 375 L620 335 L820 380 L1200 345 L1200 420 L0 420 Z" fill="#0a0608"/>
+    <g stroke="#0a0608" stroke-width="3" fill="none">
+      <path d="M180 390 L182 345 M182 360 L168 340 M182 355 L196 335"/>
+      <path d="M950 390 L953 340 M953 358 L938 338 M953 350 L968 330"/>
+    </g>
+    <rect x="0" y="300" width="1200" height="120" fill="url(#fog)"/>
+    <!-- bats -->
+    <g fill="#0a0608">
+      <path d="M330 120 q8 -8 16 0 q8 -8 16 0 q-8 6 -16 6 q-8 0 -16 -6z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 30 -14; 0 0" dur="11s" repeatCount="indefinite"/>
+      </path>
+      <path d="M380 96 q6 -6 12 0 q6 -6 12 0 q-6 5 -12 5 q-6 0 -12 -5z">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -24 10; 0 0" dur="14s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </svg>
+  <div class="hero-fade"></div>
+  <div class="hero-title">
+    <div class="o">ARCHIVUM OCCULTUM · TRANSYLVANIA</div>
+    <h1>CASTELLANUM</h1>
+    <div class="s mono">0147 CREATURES CATALOGUED · CANDLELIT SINCE 1897</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- featured creature -->
+  <div class="featured">
+    <div class="arch feat-arch"><div class="ph">NOSFERATU</div></div>
+    <div class="feat-body">
+      <div class="feat-kicker mono">CREATURE OF THE NIGHT — FILE I</div>
+      <div class="feat-name">COUNT DRACULA</div>
+      <div class="feat-desc">THE FIRST ENTRY OF THE ARCHIVE. SIGHTED 1897, CARPATHIAN MOUNTAINS.
+        DO NOT APPROACH AFTER SUNSET. DO NOT ACCEPT INVITATIONS TO THE CASTLE.</div>
+      <div class="feat-cta mono"><b>OPEN THE DOSSIER ▷</b></div>
+    </div>
+  </div>
+
+  <div id="chapters"></div>
+
+  <div class="note">
+    V3 "CASTELLANUM" — SVG-painted hero (moon, castle, fog, bats), arched cathedral-window
+    posters with iron crossbars, creature emblems per chapter, Curse-Level dots under each card,
+    featured creature dossier. Posters are placeholders.
+  </div>
+</div>
+
+<script>
+/* dust motes */
+for (let i=0;i<20;i++){
+  const s=document.createElement('i'); s.className='dust';
+  const z=2+Math.random()*3;
+  s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}vw;
+    opacity:${.08+Math.random()*.25};animation-duration:${18+Math.random()*25}s;
+    animation-delay:-${Math.random()*20}s;`;
+  document.body.appendChild(s);
+}
+
+/* SVG emblems per chapter */
+const em = {
+  bat:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M17 14 q-4-6-9-3 q-3 1-5-2 q1 8 5 10 q-1 3 1 5 q3-4 8-4 q5 0 8 4 q2-2 1-5 q4-2 5-10 q-2 3-5 2 q-5-3-9 3z"/></svg>',
+  wolf:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M6 6 l6 8 5-2 5 2 6-8 -2 10 q0 8-9 12 q-9-4-9-12 z"/></svg>',
+  cross:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M14 4 h6 v8 h8 v6 h-8 v12 h-6 v-12 h-8 v-6 h8z"/></svg>',
+  coffin:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M11 4 h12 l5 8 -4 18 h-14 l-4-18z"/></svg>',
+  moon:'<svg viewBox="0 0 34 34" fill="currentColor"><path d="M21 4 a13 13 0 1 0 9 22 a11 11 0 0 1 -9 -22z"/></svg>',
+};
+
+const chapters = [
+  { rn:'I',    title:'VAMPIRIC BLOODLINES', e:'bat',   count:'0009 FILES',
+    lore:'Entries sealed in coffins. Transylvania · London · Whitby.',
+    items:['DRACULA','NOSFERATU','INTERVIEW','LET THE RIGHT','SALEMS LOT','LOST BOYS','BRAM STOKERS','VAN HELSING','TWILIGHT'] },
+  { rn:'II',   title:'LYCANTHROPIC', e:'wolf',  count:'0007 FILES',
+    lore:'Sightings cluster at full moon. Do not walk the moors alone.',
+    items:['AM WEREWOLF','THE HOWLING','DOG SOLDIERS','GINGER SNAPS','THE CURSED','SILVER BULLET','WOLF COP'] },
+  { rn:'III',  title:'MONSTER HUNTERS', e:'cross', count:'0006 FILES',
+    lore:'Files kept by those who hunt what hunts us.',
+    items:['VAN HELSING','DRACULA UNTOLD','AB LINCOLN','BLADE','CONSTANTINE','HELLBOY'] },
+  { rn:'IV',   title:'THE OLD WORLD', e:'coffin', count:'0008 FILES',
+    lore:'Period entries. Carriages, fog, and things buried too shallow.',
+    items:['NOSFERATU','THE OTHERS','CRIMSON PEAK','THE LANTERN','SLEEPY HOLLOW','BROTHERHOOD','RAVEN','BLACK SUNDAY'] },
+  { rn:'V',    title:'MOONLIT HORROR', e:'moon', count:'0010 FILES',
+    lore:'Everything in this chapter happens after dark.',
+    items:['THE WITCH','THE THING','30 DAYS','DAWN DEAD','DESCRY','NEAR DARK','FROM DUSK','DAYBREAKERS','MARTIN','SALEMS LOT'] },
+];
+
+const el=document.getElementById('chapters');
+for (const c of chapters){
+  const cards=c.items.map((t,i)=>{
+    const curse = 2 + (t.length % 4); /* fake 2-5 curse level */
+    const dots=[...Array(5)].map((_,k)=>`<i class="${k<curse?'f':''}"></i>`).join('');
+    return `
+    <div class="card">
+      <div class="arch"><div class="ph">${t}</div></div>
+      <div class="meta"><span class="num">${String(i+1).padStart(3,'0')} ─</span><span class="name">${t}</span></div>
+      <div class="curse">${dots}</div>
+      <div class="tag">${c.title} FILE</div>
+    </div>`;}).join('');
+  el.insertAdjacentHTML('beforeend',`
+    <div class="chapter">
+      <div class="ch-head">
+        <span class="ch-emblem">${em[c.e]}</span>
+        <div class="ch-text"><div class="num">CHAPTER ${c.rn}</div><div class="t">${c.title}</div></div>
+        <div class="ch-vine"></div>
+        <span class="ch-count mono">${c.count}</span>
+      </div>
+      <div class="ch-lore">${c.lore}</div>
+      <div class="row">${cards}</div>
+    </div>`);
+}
+</script>
+</body>
+</html>
