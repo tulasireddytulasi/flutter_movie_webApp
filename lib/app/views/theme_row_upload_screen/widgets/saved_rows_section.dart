@@ -139,13 +139,12 @@ class _SavedTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text('#${row.sortOrder}', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Switch(
-                        value: row.isActive,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        onChanged: (_) => onToggle(),
-                      ),
+                    Switch(
+                      value: row.isActive,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onChanged: (_) => onToggle(),
                     ),
                     IconButton(
                       tooltip: 'Copy URL',
