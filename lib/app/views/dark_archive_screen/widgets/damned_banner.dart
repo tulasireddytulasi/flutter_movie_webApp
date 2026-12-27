@@ -9,6 +9,7 @@ class DamnedBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       margin: const EdgeInsets.only(top: 64),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
