@@ -47,10 +47,14 @@ class _ArchiveHeroState extends State<ArchiveHero> with SingleTickerProviderStat
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) => CustomPaint(
-              painter: _CastleScenePainter(t: _controller.value),
+          // ClipRect stands in for the mockup's `.hero { overflow:hidden }` —
+          // the hell-glow ellipse extends past the painted 440px scene.
+          ClipRect(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) => CustomPaint(
+                painter: _CastleScenePainter(t: _controller.value),
+              ),
             ),
           ),
           // Fade into the page background at the bottom edge.
