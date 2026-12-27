@@ -86,7 +86,7 @@ class _DashboardState extends State<Dashboard> {
               const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),
-              HorrorVaultRow(onEnter: () => context.push('/horror')),
+              HorrorVaultRow(onEnter: () => context.push('/horror-2')),
               // const MovieBannerCard(),
               const AppwriteMoviesSections(),
             ],

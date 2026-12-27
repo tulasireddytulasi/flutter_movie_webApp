@@ -291,7 +291,10 @@ class AppwriteService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchThemeRows(int theme) async {
+  Future<List<Map<String, dynamic>>> fetchThemeRows(
+    int theme, {
+    int? sortOrder,
+  }) async {
     try {
       final result = await _tables.listRows(
         databaseId: AppwriteConfig.databaseId,
@@ -299,8 +302,9 @@ class AppwriteService {
         ttl: 0, // Refreshed right after uploads; a cached list would hide the new rows.
         queries: [
           Query.equal('theme', theme),
+          if (sortOrder != null) Query.equal('sort_order', sortOrder),
           Query.orderAsc('sort_order'),
-          Query.limit(100),
+          Query.limit(sortOrder == null ? 100 : 1),
         ],
       );
       return List<Map<String, dynamic>>.unmodifiable(
