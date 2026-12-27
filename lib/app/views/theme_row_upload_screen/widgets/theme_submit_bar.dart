@@ -15,7 +15,7 @@ class ThemeSubmitBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: FilledButton.icon(
-          onPressed: controller.uploading || pending == 0 ? null : controller.uploadAll,
+          onPressed: controller.uploading || pending == 0 || controller.theme == null ? null : controller.uploadAll,
           icon: controller.uploading
               ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.cloud_upload_outlined),

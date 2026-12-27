@@ -23,7 +23,10 @@ class SavedRowsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Saved · ${controller.theme}', style: theme.textTheme.titleMedium),
+              Text(
+                controller.theme == null ? 'Saved' : 'Saved · theme ${controller.theme}',
+                style: theme.textTheme.titleMedium,
+              ),
               const Spacer(),
               if (rows != null)
                 Text('${rows.length} image${rows.length == 1 ? '' : 's'}', style: theme.textTheme.bodySmall),
@@ -48,7 +51,9 @@ class SavedRowsSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'No ${controller.theme} row images yet',
+                controller.theme == null
+                    ? 'Enter a theme ID to see its saved images'
+                    : 'No images saved for theme ${controller.theme} yet',
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             )

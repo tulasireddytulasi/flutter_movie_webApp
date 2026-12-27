@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:moviewebapp/app/core/config/r2_config.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_service.dart';
+import 'package:moviewebapp/app/core/utils/constants.dart';
 import 'package:moviewebapp/app/models/theme_row.dart';
 import 'package:moviewebapp/app/views/widgets/movies_card.dart';
 
@@ -21,7 +22,7 @@ class HorrorVaultRow extends StatefulWidget {
 
 class _HorrorVaultRowState extends State<HorrorVaultRow> {
   late final Future<List<ThemeRow>> _rows = AppwriteService()
-      .fetchThemeRows('horror')
+      .fetchThemeRows(Constants.horrorThemeId)
       .then((rows) => rows.map(ThemeRow.fromJson).where((row) => row.isActive).toList());
 
   @override

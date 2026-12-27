@@ -15,14 +15,13 @@ class ThemeRowUploadController extends ChangeNotifier {
       _appwrite = appwrite,
       _picker = picker ?? ImagePicker();
 
-  static const themes = ['horror'];
-
   final R2UploadService _service;
   final AppwriteService _appwrite;
   final ImagePicker _picker;
   final List<ThemeUploadTask> tasks = [];
 
-  String theme = themes.first;
+  /// Raw text of the theme-id field; the parsed value is [theme].
+  String themeInput = '';
   List<ThemeRow>? savedRows;
   String? savedError;
   bool uploading = false;
@@ -38,14 +37,25 @@ class ThemeRowUploadController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  void setTheme(String value) {
-    if (value == theme) return;
-    theme = value;
-    loadSavedRows();
+  /// Parsed theme id, or null when the input is empty or not a number.
+  int? get theme => int.tryParse(themeInput.trim());
+
+  void setThemeInput(String value) {
+    final before = theme;
+    themeInput = value;
+    if (theme != before) loadSavedRows();
     _notify();
   }
 
   Future<void> loadSavedRows() async {
+    final theme = this.theme;
+    if (theme == null) {
+      _savedRequestId++;
+      savedRows = null;
+      savedError = null;
+      loadingSaved = false;
+      return;
+    }
     final requestId = ++_savedRequestId;
     loadingSaved = true;
     savedError = null;
@@ -167,7 +177,7 @@ class ThemeRowUploadController extends ChangeNotifier {
         title: task.title.isEmpty ? task.name : task.title,
         imageUrl: task.url ?? '',
         imageKey: task.imageKey ?? '',
-        theme: theme,
+        theme: theme!,
         sortOrder: sortOrder,
       );
       task.update(status: ThemeUploadStatus.done, progress: 1);
@@ -178,10 +188,10 @@ class ThemeRowUploadController extends ChangeNotifier {
 
   // Upload one file at a time to keep memory and bandwidth predictable on phones.
   Future<void> uploadAll() async {
-    if (uploading || _disposed) return;
+    if (uploading || _disposed || theme == null) return;
     uploading = true;
     _notify();
-    int sortOrder = await _appwrite.nextThemeRowSortOrder(theme).catchError((_) => -1);
+    int sortOrder = await _appwrite.nextThemeRowSortOrder(theme!).catchError((_) => -1);
     for (final task in tasks.where((task) => task.canUpload).toList()) {
       if (_disposed) return;
       await _upload(task, sortOrder < 0 ? 0 : sortOrder);
@@ -193,10 +203,10 @@ class ThemeRowUploadController extends ChangeNotifier {
   }
 
   Future<void> retry(ThemeUploadTask task) async {
-    if (uploading || _disposed) return;
+    if (uploading || _disposed || theme == null) return;
     uploading = true;
     _notify();
-    final sortOrder = await _appwrite.nextThemeRowSortOrder(theme).catchError((_) => 0);
+    final sortOrder = await _appwrite.nextThemeRowSortOrder(theme!).catchError((_) => 0);
     await _upload(task, sortOrder);
     uploading = false;
     loadSavedRows();

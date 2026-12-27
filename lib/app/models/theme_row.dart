@@ -16,7 +16,7 @@ class ThemeRow {
   final String title;
   final String imageUrl;
   final String imageKey;
-  final String theme;
+  final int theme;
   int sortOrder;
   bool isActive;
 
@@ -26,7 +26,7 @@ class ThemeRow {
       title: json['title']?.toString() ?? '',
       imageUrl: json['image_url']?.toString() ?? '',
       imageKey: json['image_key']?.toString() ?? '',
-      theme: json['theme']?.toString() ?? '',
+      theme: (json['theme'] as num?)?.toInt() ?? -1,
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isActive: json['is_active'] as bool? ?? true,
     );

@@ -291,7 +291,7 @@ class AppwriteService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchThemeRows(String theme) async {
+  Future<List<Map<String, dynamic>>> fetchThemeRows(int theme) async {
     try {
       final result = await _tables.listRows(
         databaseId: AppwriteConfig.databaseId,
@@ -312,7 +312,7 @@ class AppwriteService {
   }
 
   /// Next free sort_order for [theme]; 0 when the theme has no rows yet.
-  Future<int> nextThemeRowSortOrder(String theme) async {
+  Future<int> nextThemeRowSortOrder(int theme) async {
     try {
       final result = await _tables.listRows(
         databaseId: AppwriteConfig.databaseId,
@@ -336,7 +336,7 @@ class AppwriteService {
     required String title,
     required String imageUrl,
     required String imageKey,
-    required String theme,
+    required int theme,
     required int sortOrder,
     bool isActive = true,
   }) async {
