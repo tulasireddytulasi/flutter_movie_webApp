@@ -50,11 +50,19 @@ class _ArchiveHeroState extends State<ArchiveHero> with SingleTickerProviderStat
           // ClipRect stands in for the mockup's `.hero { overflow:hidden }` —
           // the hell-glow ellipse extends past the painted 440px scene.
           ClipRect(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) => CustomPaint(
-                painter: _CastleScenePainter(t: _controller.value),
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // The expensive scene rasterizes once; only the two bat
+                // paths repaint each frame.
+                const CustomPaint(painter: _CastleScenePainter()),
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => CustomPaint(
+                    painter: _BatsPainter(t: _controller.value),
+                  ),
+                ),
+              ],
             ),
           ),
           // Fade into the page background at the bottom edge.
@@ -123,20 +131,23 @@ class _ArchiveHeroState extends State<ArchiveHero> with SingleTickerProviderStat
   }
 }
 
-/// Paints the castle scene. The mockup uses `preserveAspectRatio="xMidYMax
-/// slice"`: scale the 1200x440 viewBox to cover, anchored bottom-center.
-class _CastleScenePainter extends CustomPainter {
-  const _CastleScenePainter({required this.t});
+/// The mockup uses `preserveAspectRatio="xMidYMax slice"`: scale the
+/// 1200x440 viewBox to cover, anchored bottom-center.
+void _coverScene(Canvas canvas, Size size) {
+  final scale = math.max(size.width / 1200, size.height / 440);
+  canvas.translate((size.width - 1200 * scale) / 2, size.height - 440 * scale);
+  canvas.scale(scale);
+}
 
-  /// 0..1 position in the shared 11s animation loop.
-  final double t;
+/// Paints the static castle scene — rasterized once, so the bat loop does
+/// not force the whole gradient-heavy scene to repaint every frame.
+class _CastleScenePainter extends CustomPainter {
+  const _CastleScenePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = math.max(size.width / 1200, size.height / 440);
     canvas.save();
-    canvas.translate((size.width - 1200 * scale) / 2, size.height - 440 * scale);
-    canvas.scale(scale);
+    _coverScene(canvas, size);
 
     _sky(canvas);
     _moon(canvas);
@@ -146,7 +157,6 @@ class _CastleScenePainter extends CustomPainter {
     _frontRidge(canvas);
     _trees(canvas);
     _fog(canvas);
-    _bats(canvas);
 
     canvas.restore();
   }
@@ -296,7 +306,21 @@ class _CastleScenePainter extends CustomPainter {
     );
   }
 
-  void _bats(Canvas canvas) {
+  @override
+  bool shouldRepaint(_CastleScenePainter oldDelegate) => false;
+}
+
+/// The two drifting bats — the only piece of the hero that repaints per frame.
+class _BatsPainter extends CustomPainter {
+  const _BatsPainter({required this.t});
+
+  /// 0..1 position in the shared 11s animation loop.
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    _coverScene(canvas, size);
     final dark = Paint()..color = const Color(0xFF080406);
     // Bat 1: translate 0 → (30,-14) → 0 over the 11s loop.
     final a1 = math.sin(t * 2 * math.pi);
@@ -304,6 +328,7 @@ class _CastleScenePainter extends CustomPainter {
     // Bat 2: translate 0 → (-26,12) → 0 over a 13s loop (t is on an 11s cycle).
     final a2 = math.sin(t * 2 * math.pi * 11 / 13);
     _bat(canvas, Offset(840 - 13 * (1 + a2), 84 + 6 * (1 + a2)), 0.75, dark);
+    canvas.restore();
   }
 
   /// The mockup's `q`-curve bat silhouette anchored at its path origin,
@@ -324,5 +349,5 @@ class _CastleScenePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CastleScenePainter oldDelegate) => oldDelegate.t != t;
+  bool shouldRepaint(_BatsPainter oldDelegate) => oldDelegate.t != t;
 }

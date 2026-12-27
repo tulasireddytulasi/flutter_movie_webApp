@@ -87,11 +87,12 @@ class _EmbersPainter extends CustomPainter {
         ember.x * size.width - 0.03 * size.width * p,
         (1.05 - 1.13 * p) * size.height,
       );
+      // No MaskFilter here — a per-particle saveLayer blur was the scroll
+      // jank's main cost, and a 0.6px blur is invisible on a radial falloff.
       canvas.drawCircle(
         center,
         ember.size,
         Paint()
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.6)
           ..shader = RadialGradient(
             colors: [
               const Color(0xFFFFB37A).withValues(alpha: opacity),
