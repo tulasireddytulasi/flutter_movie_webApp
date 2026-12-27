@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_movies_service.dart';
+import 'package:moviewebapp/app/core/responses/appwrite_service.dart';
 import 'package:moviewebapp/app/models/get_movies_model.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/archive_data.dart';
@@ -26,9 +27,8 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
     _movies = _fetch();
   }
 
-  Future<List<Movies>> _fetch() => context
-      .read<DashBoardProvider>()
-      .getMoviesByGenre(AppwriteMoviesService.horrorGenreId);
+  Future<List<Movies>> _fetch() =>
+      context.read<DashBoardProvider>().getMoviesByGenre(AppwriteMoviesService.horrorGenreId);
 
   @override
   Widget build(BuildContext context) {
@@ -37,144 +37,113 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
         constraints: const BoxConstraints(maxWidth: 1280),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(28, 40, 28, 80),
-          child: FutureBuilder<List<Movies>>(
-            future: _movies,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Padding(
-                  padding: EdgeInsets.all(48),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: ArchiveColors.crimson,
-                    ),
-                  ),
-                );
-              }
-              if (snapshot.hasError) {
-                return Column(
-                  children: [
-                    Text(
-                      'Unable to load the horror archive.',
-                      style: ArchiveFonts.mono(),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _movies = _fetch()),
-                      child: const Text('RETRY'),
-                    ),
-                  ],
-                );
-              }
-              final seen = <int>{};
-              final movies = (snapshot.data ?? <Movies>[])
-                  .where(
-                    (movie) =>
-                        movie.id != null &&
-                        (movie.title?.trim().isNotEmpty ?? false) &&
-                        seen.add(movie.id!),
-                  )
-                  .toList();
-              if (movies.isEmpty) {
-                return Text(
-                  'No horror movies are available yet.',
-                  style: ArchiveFonts.mono(),
-                );
-              }
-              final vault = movies.skip(1).take(6).toList();
-              final watchlist = movies.skip(7).take(3).toList();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _SectionHeading(
-                    'FEATURED DOUBLE-FEATURE',
-                    subtitle: 'VAULT PICK · 01',
-                  ),
-                  _FeaturedMovie(movie: movies.first),
-                  const SizedBox(height: 64),
-                  _SectionHeading(
-                    'THE ARCHIVE VAULT',
-                    subtitle:
-                        '${vault.length.toString().padLeft(2, '0')} ENTRIES SHOWN',
-                  ),
-                  if (vault.isEmpty)
-                    Text(
-                      'More archive entries coming soon.',
-                      style: ArchiveFonts.mono(color: ArchiveColors.boneDim),
-                    )
-                  else
-                    _VaultGrid(movies: vault),
-                  const SizedBox(height: 68),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: _border),
-                        bottom: BorderSide(color: _border),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _SectionHeading('FEATURED DOUBLE-FEATURE', subtitle: 'VAULT PICK · 01'),
+              const _FeaturedMovieLoader(),
+              const SizedBox(height: 64),
+              FutureBuilder<List<Movies>>(
+                future: _movies,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Padding(
+                      padding: EdgeInsets.all(48),
+                      child: Center(child: CircularProgressIndicator(color: ArchiveColors.crimson)),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return Column(
                       children: [
-                        const _SectionHeading(
-                          '3 AM WATCHLIST · MOVIES THAT STAY WITH YOU',
+                        Text('Unable to load the horror archive.', style: ArchiveFonts.mono()),
+                        TextButton(onPressed: () => setState(() => _movies = _fetch()), child: const Text('RETRY')),
+                      ],
+                    );
+                  }
+                  final seen = <int>{};
+                  final movies = (snapshot.data ?? <Movies>[])
+                      .where(
+                        (movie) => movie.id != null && (movie.title?.trim().isNotEmpty ?? false) && seen.add(movie.id!),
+                      )
+                      .toList();
+                  if (movies.isEmpty) {
+                    return Text('No horror movies are available yet.', style: ArchiveFonts.mono());
+                  }
+                  final vault = movies.skip(1).take(6).toList();
+                  final watchlist = movies.skip(7).take(3).toList();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _SectionHeading(
+                        'THE ARCHIVE VAULT',
+                        subtitle: '${vault.length.toString().padLeft(2, '0')} ENTRIES SHOWN',
+                      ),
+                      if (vault.isEmpty)
+                        Text(
+                          'More archive entries coming soon.',
+                          style: ArchiveFonts.mono(color: ArchiveColors.boneDim),
+                        )
+                      else
+                        _VaultGrid(movies: vault),
+                      const SizedBox(height: 68),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: _border),
+                            bottom: BorderSide(color: _border),
+                          ),
                         ),
-                        if (watchlist.isEmpty)
-                          Text(
-                            'More watchlist entries coming soon.',
-                            style: ArchiveFonts.mono(
-                              color: ArchiveColors.boneDim,
-                            ),
-                          )
-                        else
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              if (constraints.maxWidth < 900) {
-                                return Column(
-                                  children: [
-                                    for (final movie in watchlist)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 16,
-                                        ),
-                                        child: AspectRatio(
-                                          aspectRatio: 16 / 9,
-                                          child: _MovieTile(
-                                            movie: movie,
-                                            monochrome: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const _SectionHeading('3 AM WATCHLIST · MOVIES THAT STAY WITH YOU'),
+                            if (watchlist.isEmpty)
+                              Text(
+                                'More watchlist entries coming soon.',
+                                style: ArchiveFonts.mono(color: ArchiveColors.boneDim),
+                              )
+                            else
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  if (constraints.maxWidth < 900) {
+                                    return Column(
+                                      children: [
+                                        for (final movie in watchlist)
+                                          Padding(
+                                            padding: const EdgeInsets.only(bottom: 16),
+                                            child: AspectRatio(
+                                              aspectRatio: 16 / 9,
+                                              child: _MovieTile(movie: movie, monochrome: true),
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  }
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      for (var i = 0; i < watchlist.length; i++) ...[
+                                        if (i > 0) const SizedBox(width: 16),
+                                        Expanded(
+                                          child: AspectRatio(
+                                            aspectRatio: 16 / 9,
+                                            child: _MovieTile(movie: watchlist[i], monochrome: true),
                                           ),
                                         ),
-                                      ),
-                                  ],
-                                );
-                              }
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (
-                                    var i = 0;
-                                    i < watchlist.length;
-                                    i++
-                                  ) ...[
-                                    if (i > 0) const SizedBox(width: 16),
-                                    Expanded(
-                                      child: AspectRatio(
-                                        aspectRatio: 16 / 9,
-                                        child: _MovieTile(
-                                          movie: watchlist[i],
-                                          monochrome: true,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
+                                      ],
+                                    ],
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -182,8 +151,47 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
   }
 }
 
+class _FeaturedMovieLoader extends StatefulWidget {
+  const _FeaturedMovieLoader();
+
+  @override
+  State<_FeaturedMovieLoader> createState() => _FeaturedMovieLoaderState();
+}
+
+class _FeaturedMovieLoaderState extends State<_FeaturedMovieLoader> {
+  late Future<Map<String, dynamic>> _details = _fetch();
+
+  Future<Map<String, dynamic>> _fetch() => AppwriteService().fetchMovieById('1423191');
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: _details,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const SizedBox(
+          height: 280,
+          child: Center(child: CircularProgressIndicator(color: ArchiveColors.crimson)),
+        );
+      }
+      final data = snapshot.data;
+      if (snapshot.hasError || data == null) {
+        return Column(
+          children: [
+            Text('Unable to load the featured movie.', style: ArchiveFonts.mono()),
+            TextButton(onPressed: () => setState(() => _details = _fetch()), child: const Text('RETRY')),
+          ],
+        );
+      }
+      final movie = Movies.fromJson({...data, 'id': 1423191});
+      final runtime = (data['runtime'] as num?)?.toInt();
+      return _FeaturedMovie(movie: movie, runtime: runtime);
+    },
+  );
+}
+
 class _SectionHeading extends StatelessWidget {
   const _SectionHeading(this.title, {this.subtitle});
+
   final String title;
   final String? subtitle;
 
@@ -199,43 +207,26 @@ class _SectionHeading extends StatelessWidget {
       spacing: 20,
       runSpacing: 10,
       children: [
-        Text(
-          title,
-          style: ArchiveFonts.mono(
-            fontSize: 10,
-            letterSpacing: 3,
-            color: ArchiveColors.crimson,
-          ),
-        ),
+        Text(title, style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 3, color: ArchiveColors.crimson)),
         if (subtitle != null)
-          Text(
-            subtitle!,
-            style: ArchiveFonts.mono(
-              fontSize: 10,
-              letterSpacing: 2,
-              color: ArchiveColors.boneDim,
-            ),
-          ),
+          Text(subtitle!, style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 2, color: ArchiveColors.boneDim)),
       ],
     ),
   );
 }
 
-void _openMovie(BuildContext context, Movies movie) =>
-    context.push('/movie/${movie.id}');
+void _openMovie(BuildContext context, Movies movie) => context.push('/movie/${movie.id}');
 
-String _year(Movies movie) =>
-    movie.releaseDate?.year.toString() ?? 'YEAR UNKNOWN';
+String _year(Movies movie) => movie.releaseDate?.year.toString() ?? 'YEAR UNKNOWN';
 
 class _Overview extends StatelessWidget {
   const _Overview(this.movie);
+
   final Movies movie;
 
   @override
   Widget build(BuildContext context) => Text(
-    movie.overview?.trim().isNotEmpty == true
-        ? movie.overview!.trim()
-        : 'Overview unavailable.',
+    movie.overview?.trim().isNotEmpty == true ? movie.overview!.trim() : 'Overview unavailable.',
     maxLines: 3,
     overflow: TextOverflow.ellipsis,
     style: ArchiveFonts.mono(
@@ -249,6 +240,7 @@ class _Overview extends StatelessWidget {
 
 class _MovieImage extends StatelessWidget {
   const _MovieImage({required this.movie, this.portrait = false});
+
   final Movies movie;
   final bool portrait;
 
@@ -259,13 +251,7 @@ class _MovieImage extends StatelessWidget {
     final path = preferred?.isNotEmpty == true ? preferred : alternate;
     final placeholder = ColoredBox(
       color: _surface,
-      child: Center(
-        child: Icon(
-          Icons.local_movies_outlined,
-          color: ArchiveColors.boneDim,
-          size: 32,
-        ),
-      ),
+      child: Center(child: Icon(Icons.local_movies_outlined, color: ArchiveColors.boneDim, size: 32)),
     );
     if (path == null || path.isEmpty) return placeholder;
     final url = Uri.tryParse(path)?.hasScheme == true
@@ -281,8 +267,10 @@ class _MovieImage extends StatelessWidget {
 }
 
 class _FeaturedMovie extends StatelessWidget {
-  const _FeaturedMovie({required this.movie});
+  const _FeaturedMovie({required this.movie, this.runtime});
+
   final Movies movie;
+  final int? runtime;
 
   @override
   Widget build(BuildContext context) {
@@ -298,10 +286,7 @@ class _FeaturedMovie extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               color: const Color(0xCC070406),
-              child: Text(
-                'FILE 001 · ${_year(movie)}',
-                style: ArchiveFonts.mono(fontSize: 9, letterSpacing: 2),
-              ),
+              child: Text('FILE 001 · ${_year(movie)}', style: ArchiveFonts.mono(fontSize: 9, letterSpacing: 2)),
             ),
           ),
         ],
@@ -315,11 +300,7 @@ class _FeaturedMovie extends StatelessWidget {
         children: [
           Text(
             'FROM THE HORROR ARCHIVE',
-            style: ArchiveFonts.mono(
-              fontSize: 10,
-              letterSpacing: 3,
-              color: ArchiveColors.crimson,
-            ),
+            style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 3, color: ArchiveColors.crimson),
           ),
           const SizedBox(height: 12),
           Text(
@@ -330,11 +311,8 @@ class _FeaturedMovie extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            '${_year(movie)} · HORROR',
-            style: ArchiveFonts.mono(
-              color: ArchiveColors.boneDim,
-              letterSpacing: 2,
-            ),
+            [_year(movie), if (runtime != null && runtime! > 0) '$runtime MIN', 'HORROR'].join(' · '),
+            style: ArchiveFonts.mono(color: ArchiveColors.boneDim, letterSpacing: 2),
           ),
           const SizedBox(height: 16),
           Container(
@@ -359,14 +337,7 @@ class _FeaturedMovie extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
             ),
             onPressed: () => _openMovie(context, movie),
-            child: Text(
-              'OPEN FILE ▷',
-              style: ArchiveFonts.mono(
-                fontSize: 10,
-                letterSpacing: 2,
-                color: Colors.white,
-              ),
-            ),
+            child: Text('OPEN FILE ▷', style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 2, color: Colors.white)),
           ),
         ],
       ),
@@ -378,10 +349,7 @@ class _FeaturedMovie extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth < 900
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [media, details],
-              )
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [media, details])
             : Row(
                 children: [
                   Expanded(flex: 165, child: media),
@@ -395,6 +363,7 @@ class _FeaturedMovie extends StatelessWidget {
 
 class _VaultGrid extends StatelessWidget {
   const _VaultGrid({required this.movies});
+
   final List<Movies> movies;
 
   @override
@@ -425,11 +394,8 @@ class _VaultGrid extends StatelessWidget {
 }
 
 class _MovieTile extends StatefulWidget {
-  const _MovieTile({
-    required this.movie,
-    this.portrait = false,
-    this.monochrome = false,
-  });
+  const _MovieTile({required this.movie, this.portrait = false, this.monochrome = false});
+
   final Movies movie;
   final bool portrait;
   final bool monochrome;
@@ -443,8 +409,15 @@ class _MovieTileState extends State<_MovieTile> {
 
   @override
   Widget build(BuildContext context) {
-    final image = _MovieImage(movie: widget.movie, portrait: widget.portrait);
+    final image = AnimatedScale(
+      scale: _hover ? 1.045 : 1,
+      duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 550),
+      curve: Curves.easeOutCubic,
+      child: _MovieImage(movie: widget.movie, portrait: widget.portrait),
+    );
     final reveal = _hover || MediaQuery.sizeOf(context).width < 960;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final revealDuration = Duration(milliseconds: reducedMotion ? 0 : 350);
     return RepaintBoundary(
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
@@ -458,11 +431,7 @@ class _MovieTileState extends State<_MovieTile> {
             child: InkWell(
               onTap: () => _openMovie(context, widget.movie),
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: _hover ? ArchiveColors.crimson : _border,
-                  ),
-                ),
+                decoration: BoxDecoration(border: Border.all(color: _hover ? ArchiveColors.crimson : _border)),
                 child: ClipRect(
                   child: Stack(
                     fit: StackFit.expand,
@@ -500,11 +469,7 @@ class _MovieTileState extends State<_MovieTile> {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Color(0x66070406),
-                              Color(0xF5070406),
-                            ],
+                            colors: [Colors.transparent, Color(0x66070406), Color(0xF5070406)],
                             stops: [0, 0.45, 1],
                           ),
                         ),
@@ -517,28 +482,49 @@ class _MovieTileState extends State<_MovieTile> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              widget.movie.title!.toUpperCase(),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: ArchiveFonts.serif(
-                                fontSize: widget.monochrome ? 13 : 16,
-                                letterSpacing: 2,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    widget.movie.title!.toUpperCase(),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: ArchiveFonts.serif(fontSize: widget.monochrome ? 13 : 16, letterSpacing: 2),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  _year(widget.movie),
+                                  style: ArchiveFonts.mono(fontSize: 10, color: ArchiveColors.boneDim),
+                                ),
+                              ],
+                            ),
+                            TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: 0, end: reveal ? 1 : 0),
+                              duration: revealDuration,
+                              curve: Curves.easeInOutCubic,
+                              child: Padding(padding: const EdgeInsets.only(top: 8), child: _Overview(widget.movie)),
+                              builder: (context, value, child) => ClipRect(
+                                child: Align(
+                                  alignment: Alignment.topLeft,
+                                  heightFactor: value,
+                                  child: Opacity(opacity: value, child: child),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _year(widget.movie),
-                              style: ArchiveFonts.mono(
-                                fontSize: 10,
-                                color: ArchiveColors.boneDim,
-                              ),
-                            ),
-                            if (reveal) ...[
-                              const SizedBox(height: 8),
-                              _Overview(widget.movie),
-                            ],
                           ],
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedContainer(
+                            duration: Duration(milliseconds: reducedMotion ? 0 : 250),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: _hover ? ArchiveColors.crimson : _border, width: 2),
+                            ),
+                          ),
                         ),
                       ),
                     ],
