@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 // import 'package:moviewebapp/app/views/dashboard/main_banner_widget/main_banner.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/appwrite_movies_sections.dart';
 import 'package:moviewebapp/app/views/dashboard/widgets/movie_label.dart';
@@ -85,7 +86,7 @@ class _DashboardState extends State<Dashboard> {
               const MainBanner(),
               const TopHeroes(),
               const TopDirectors(),
-              const HorrorVaultRow(),
+              HorrorVaultRow(onEnter: () => context.go('/horror')),
               // const MovieBannerCard(),
               const AppwriteMoviesSections(),
             ],
