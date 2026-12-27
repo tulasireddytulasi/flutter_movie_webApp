@@ -23,6 +23,7 @@ class AppwriteMoviesService {
   static const int _pageSize = 20;
 
   final TablesDB _tables;
+
   // Coordinate writes per user/movie without blocking unrelated movies.
   final Map<(String, String), Future<void>> _pendingLikeWrites = {};
 
@@ -51,11 +52,7 @@ class AppwriteMoviesService {
   }
 
   // Delete an existing like or create one; return the new row ID or null after deletion.
-  Future<String?> toggleLike(
-    String userId,
-    String movieId, {
-    required String? likeId,
-  }) async {
+  Future<String?> toggleLike(String userId, String movieId, {required String? likeId}) async {
     final key = (userId, movieId);
     var pending = _pendingLikeWrites[key];
     while (pending != null) {
@@ -105,13 +102,25 @@ class AppwriteMoviesService {
   ], latestFirst: latestFirst);
 
   // Read a genre's related movies, optionally sort newest first, and return up to 20.
-  Future<List<Movies>> getMoviesByGenre(int genreId, {bool latestFirst = true}) async {
+  Future<List<Movies>> getMoviesByGenre(
+    int genreId, {
+    bool latestFirst = true,
+    bool includeOverview = false,
+    bool includeBackdrop = false,
+  }) async {
     final genre = await _tables.getRow(
       databaseId: AppwriteConfig.databaseId,
       tableId: AppwriteConfig.genresTableId,
       rowId: '$genreId',
       queries: [
-        Query.select(['movies.\$id', 'movies.title', 'movies.poster_path', 'movies.release_date']),
+        Query.select([
+          'movies.\$id',
+          'movies.title',
+          'movies.poster_path',
+          'movies.release_date',
+          if (includeOverview) 'movies.overview',
+          if (includeBackdrop) 'movies.backdrop_path',
+        ]),
       ],
     );
 
@@ -173,6 +182,8 @@ class AppwriteMoviesService {
       id: id,
       title: data['title'] as String?,
       posterPath: data['poster_path'] as String?,
+      backdropPath: data['backdrop_path'] as String?,
+      overview: data['overview'] as String?,
       releaseDate: releaseDate is String ? DateTime.tryParse(releaseDate) : null,
     );
   }

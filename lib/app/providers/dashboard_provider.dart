@@ -82,35 +82,27 @@ class DashBoardProvider extends ChangeNotifier {
 
   Map<String, dynamic> get moviesDataMapObject => _moviesDataMapObject;
 
-  Future<List<Movies>> getLatestMovies() =>
-      _appwriteMoviesService.getLatestMovies();
+  Future<List<Movies>> getLatestMovies() => _appwriteMoviesService.getLatestMovies();
 
-  Future<List<Movies>> getMoviesByFranchise(
-    int franchiseId, {
-    bool latestFirst = false,
-  }) => _appwriteMoviesService.getMoviesByFranchise(
-    franchiseId,
-    latestFirst: latestFirst,
-  );
+  Future<List<Movies>> getMoviesByFranchise(int franchiseId, {bool latestFirst = false}) =>
+      _appwriteMoviesService.getMoviesByFranchise(franchiseId, latestFirst: latestFirst);
 
   Future<List<Movies>> getMoviesByGenre(
     int genreId, {
     bool latestFirst = true,
+    bool includeOverview = false,
+    bool includeBackdrop = false,
   }) => _appwriteMoviesService.getMoviesByGenre(
     genreId,
     latestFirst: latestFirst,
+    includeOverview: includeOverview,
+    includeBackdrop: includeBackdrop,
   );
 
-  Future<List<Movies>> getMoviesByTheme(
-    String theme, {
-    bool latestFirst = true,
-  }) =>
+  Future<List<Movies>> getMoviesByTheme(String theme, {bool latestFirst = true}) =>
       _appwriteMoviesService.getMoviesByTheme(theme, latestFirst: latestFirst);
 
-  setAppBarColorAndElevation({
-    required Color color,
-    required double elevation,
-  }) {
+  setAppBarColorAndElevation({required Color color, required double elevation}) {
     _appBarBackgroundColor = color;
     _appBarElevation = elevation;
     notifyListeners();

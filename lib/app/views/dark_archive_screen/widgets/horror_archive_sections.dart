@@ -27,8 +27,11 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
     _movies = _fetch();
   }
 
-  Future<List<Movies>> _fetch() =>
-      context.read<DashBoardProvider>().getMoviesByGenre(AppwriteMoviesService.horrorGenreId);
+  Future<List<Movies>> _fetch() => context.read<DashBoardProvider>().getMoviesByGenre(
+    AppwriteMoviesService.horrorGenreId,
+    includeOverview: true,
+    includeBackdrop: true,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -369,11 +372,7 @@ class _VaultGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = constraints.maxWidth < 504
-          ? 1
-          : constraints.maxWidth < 904
-          ? 2
-          : 4;
+      final columns = constraints.maxWidth < 504 ? 1 : 2;
       final unit = (constraints.maxWidth - (columns - 1) * 14) / columns;
       return Wrap(
         spacing: 14,
@@ -381,10 +380,10 @@ class _VaultGrid extends StatelessWidget {
         children: [
           for (var i = 0; i < movies.length; i++)
             SizedBox(
-              width: columns > 1 && i != 1 && i != 2 ? unit * 2 + 14 : unit,
+              width: unit,
               child: AspectRatio(
-                aspectRatio: i == 1 || i == 2 ? 2 / 3 : 16 / 9,
-                child: _MovieTile(movie: movies[i], portrait: i == 1 || i == 2),
+                aspectRatio: 16 / 9,
+                child: _MovieTile(movie: movies[i]),
               ),
             ),
         ],
@@ -394,10 +393,9 @@ class _VaultGrid extends StatelessWidget {
 }
 
 class _MovieTile extends StatefulWidget {
-  const _MovieTile({required this.movie, this.portrait = false, this.monochrome = false});
+  const _MovieTile({required this.movie, this.monochrome = false});
 
   final Movies movie;
-  final bool portrait;
   final bool monochrome;
 
   @override
@@ -413,7 +411,7 @@ class _MovieTileState extends State<_MovieTile> {
       scale: _hover ? 1.045 : 1,
       duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 550),
       curve: Curves.easeOutCubic,
-      child: _MovieImage(movie: widget.movie, portrait: widget.portrait),
+      child: _MovieImage(movie: widget.movie, portrait: false),
     );
     final reveal = _hover || MediaQuery.sizeOf(context).width < 960;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
