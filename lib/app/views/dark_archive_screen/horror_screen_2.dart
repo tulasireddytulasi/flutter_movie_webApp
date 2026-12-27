@@ -18,7 +18,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
   late Future<ThemeRow?> _hero = _fetchHero();
 
   Future<ThemeRow?> _fetchHero() async {
-    final rows = await AppwriteService().fetchThemeRows(1, sortOrder: 0);
+    final rows = await AppwriteService().fetchThemeRows(1, sortOrder: 5);
     final activeRows = rows.map(ThemeRow.fromJson).where((row) => row.isActive && row.imageUrl.isNotEmpty);
     return activeRows.firstOrNull;
   }
@@ -29,19 +29,29 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ArchiveColors.bg,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: ColoredBox(
+          color: ArchiveColors.bg,
+          child: SafeArea(
+            bottom: false,
+            child: ArchiveAppBar(
+              onBack: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/');
+                }
+              },
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           child: Column(
             children: [
-              ArchiveAppBar(
-                onBack: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/');
-                  }
-                },
-              ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final compact = constraints.maxWidth < 600;

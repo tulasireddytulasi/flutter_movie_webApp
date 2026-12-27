@@ -256,21 +256,32 @@ class _MovieTitle extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: ArchiveFonts.serif(
-        fontSize: featured ? 28 : compact ? 13 : 16,
+        fontSize: featured
+            ? 28
+            : compact
+            ? 13
+            : 16,
         letterSpacing: featured ? 4 : 2,
         fontWeight: featured ? FontWeight.w600 : FontWeight.w400,
       ),
     );
     final logo = movie.logo?.trim();
     if (logo == null || logo.isEmpty) return fallback;
-    final url = Uri.tryParse(logo)?.hasScheme == true
-        ? logo : '${ApiConstants.movieImageBaseUrlw500}$logo';
+    final url = Uri.tryParse(logo)?.hasScheme == true ? logo : '${ApiConstants.movieImageBaseUrlw500}$logo';
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: featured ? 280 : compact ? 200 : 140,
-          maxHeight: featured ? 90 : compact ? 55 : 40,
+          maxWidth: featured
+              ? 280
+              : compact
+              ? 200
+              : 140,
+          maxHeight: featured
+              ? 90
+              : compact
+              ? 55
+              : 40,
         ),
         child: Image.network(
           url,
@@ -312,11 +323,20 @@ class _MovieImage extends StatelessWidget {
   }
 }
 
-class _FeaturedMovie extends StatelessWidget {
+class _FeaturedMovie extends StatefulWidget {
   const _FeaturedMovie({required this.movie, this.runtime});
 
   final Movies movie;
   final int? runtime;
+
+  @override
+  State<_FeaturedMovie> createState() => _FeaturedMovieState();
+}
+
+class _FeaturedMovieState extends State<_FeaturedMovie> {
+  bool _hover = false;
+  Movies get movie => widget.movie;
+  int? get runtime => widget.runtime;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +345,14 @@ class _FeaturedMovie extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _MovieImage(movie: movie),
+          ClipRect(
+            child: AnimatedScale(
+              scale: _hover ? 1.045 : 1,
+              duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 550),
+              curve: Curves.easeOutCubic,
+              child: _MovieImage(movie: movie),
+            ),
+          ),
           Positioned(
             top: 14,
             left: 14,
@@ -383,20 +410,27 @@ class _FeaturedMovie extends StatelessWidget {
         ],
       ),
     );
-    return Container(
-      decoration: BoxDecoration(
-        color: _surface,
-        border: Border.all(color: _border),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => constraints.maxWidth < 900
-            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [media, details])
-            : Row(
-                children: [
-                  Expanded(flex: 165, child: media),
-                  Expanded(flex: 100, child: details),
-                ],
-              ),
+    return RepaintBoundary(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 250),
+          color: _surface,
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: _hover ? ArchiveColors.crimson : _border, width: 2),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => constraints.maxWidth < 900
+                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [media, details])
+                : Row(
+                    children: [
+                      Expanded(flex: 165, child: media),
+                      Expanded(flex: 100, child: details),
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }
@@ -410,7 +444,11 @@ class _VaultGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = constraints.maxWidth < 600 ? 1 : constraints.maxWidth < 1000 ? 2 : 3;
+      final columns = constraints.maxWidth < 600
+          ? 1
+          : constraints.maxWidth < 1000
+          ? 2
+          : 3;
       final unit = (constraints.maxWidth - (columns - 1) * 14) / columns;
       return Wrap(
         spacing: 14,
