@@ -11,7 +11,7 @@ class HauntedHeroEffects extends StatefulWidget {
 
 class _HauntedHeroEffectsState extends State<HauntedHeroEffects>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _clock = AnimationController(vsync: this, duration: const Duration(seconds: 36));
+  late final AnimationController _clock = AnimationController(vsync: this, duration: const Duration(seconds: 168));
   bool _foreground = true;
 
   @override
@@ -76,10 +76,10 @@ class _HauntedPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final time = clock.value * 36;
+    final time = clock.value * 168;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final lightning = _pulse(time, 8, 0.7) * 0.24 + _pulse(time, 25, 1.1) * 0.18;
+    final lightning = _pulse(time % 8, 0, 0.7) * 0.24;
     if (lightning > 0) {
       final sky = Rect.fromCenter(
         center: Offset(size.width * 0.66, size.height * 0.16),
@@ -97,13 +97,12 @@ class _HauntedPainter extends CustomPainter {
           ).createShader(sky),
       );
     }
-    _flock(canvas, size, time, 13, false);
-    _flock(canvas, size, time, 30, true);
+    _flock(canvas, size, time % 10.5, 0, (time ~/ 10.5).isOdd);
     canvas.restore();
   }
 
   void _flock(Canvas canvas, Size size, double time, double start, bool reverse) {
-    final progress = (time - start) / 4.5;
+    final progress = (time - start) / 2.5;
     if (progress <= 0 || progress >= 1) return;
     final visibility = math.min(1.0, math.min(progress, 1 - progress) * 8);
     final paint = Paint()..color = const Color(0xFF08090D).withValues(alpha: visibility * 0.9);
