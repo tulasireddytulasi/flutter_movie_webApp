@@ -97,24 +97,6 @@ class _HauntedPainter extends CustomPainter {
           ).createShader(sky),
       );
     }
-    for (var i = 0; i < 6; i++) {
-      final phase = time / 36 * math.pi * 2 + i * 1.4;
-      final center = Offset(
-        size.width * (i / 5 + math.sin(phase) * 0.12),
-        size.height * (0.68 + math.sin(phase * 2 + i) * 0.045),
-      );
-      final fog = Rect.fromCenter(center: center, width: size.width * 0.62, height: size.height * (0.2 + i % 2 * 0.06));
-      canvas.drawOval(
-        fog,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              const Color(0xFFACB8BC).withValues(alpha: 0.095 + math.sin(phase) * 0.025),
-              const Color(0x00ACB8BC),
-            ],
-          ).createShader(fog),
-      );
-    }
     _flock(canvas, size, time, 13, false);
     _flock(canvas, size, time, 30, true);
     canvas.restore();
