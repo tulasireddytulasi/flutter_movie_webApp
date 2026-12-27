@@ -67,6 +67,74 @@ class _HauntedPainter extends CustomPainter {
   _HauntedPainter(this.clock) : super(repaint: clock);
 
   final Animation<double> clock;
+  int _strike = -1;
+  final List<({Path path, double width})> _bolts = [];
+
+  void _prepareStrike(int strike) {
+    if (_strike == strike) return;
+    _strike = strike;
+    _bolts.clear();
+    final random = math.Random(strike + 731);
+    var point = Offset(0.67 + random.nextDouble() * 0.1, -0.02);
+    final main = Path()..moveTo(point.dx, point.dy);
+    for (var i = 1; i <= 14; i++) {
+      point = Offset(
+        (point.dx + (random.nextDouble() - 0.5) * 0.065).clamp(0.59, 0.86).toDouble(),
+        i * 0.037,
+      );
+      main.lineTo(point.dx, point.dy);
+      if (i == 4 || i == 7 || i == 10) {
+        var tip = point;
+        final direction = random.nextBool() ? 1.0 : -1.0;
+        final branch = Path()..moveTo(tip.dx, tip.dy);
+        for (var j = 0; j < 5; j++) {
+          tip += Offset(
+            direction * (0.009 + random.nextDouble() * 0.018),
+            0.014 + random.nextDouble() * 0.025,
+          );
+          branch.lineTo(tip.dx, tip.dy);
+          if (j == 2) {
+            final twig = Path()
+              ..moveTo(tip.dx, tip.dy)
+              ..lineTo(tip.dx - direction * 0.012, tip.dy + 0.019)
+              ..lineTo(tip.dx - direction * 0.008, tip.dy + 0.04);
+            _bolts.add((path: twig, width: 0.35));
+          }
+        }
+        _bolts.add((path: branch, width: 0.65));
+      }
+    }
+    _bolts.add((path: main, width: 1.25));
+  }
+
+  void _drawBolts(Canvas canvas, Size size, double strength) {
+    final transform = Matrix4.diagonal3Values(size.width, size.height, 1);
+    for (final bolt in _bolts) {
+      final path = bolt.path.transform(transform.storage);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(
+        path,
+        paint
+          ..strokeWidth = bolt.width * 7
+          ..color = const Color(0xFF739CEB).withValues(alpha: strength * 0.08),
+      );
+      canvas.drawPath(
+        path,
+        paint
+          ..strokeWidth = bolt.width * 3
+          ..color = const Color(0xFFA9C8FF).withValues(alpha: strength * 0.25),
+      );
+      canvas.drawPath(
+        path,
+        paint
+          ..strokeWidth = bolt.width
+          ..color = const Color(0xFFEEF5FF).withValues(alpha: strength * 0.95),
+      );
+    }
+  }
 
   double _pulse(double time, double start, double duration) {
     final progress = (time - start) / duration;
@@ -79,7 +147,10 @@ class _HauntedPainter extends CustomPainter {
     final time = clock.value * 168;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final lightning = _pulse(time % 8, 0, 0.7) * 0.24;
+    final strikeTime = time % 8;
+    final boltStrength = _pulse(strikeTime, 0, 0.22) +
+        _pulse(strikeTime, 0.32, 0.28) * 0.55;
+    final lightning = _pulse(strikeTime, 0, 0.7) * 0.24;
     if (lightning > 0) {
       final sky = Rect.fromCenter(
         center: Offset(size.width * 0.66, size.height * 0.16),
@@ -96,6 +167,10 @@ class _HauntedPainter extends CustomPainter {
             ],
           ).createShader(sky),
       );
+    }
+    if (boltStrength > 0) {
+      _prepareStrike(time ~/ 8);
+      _drawBolts(canvas, size, boltStrength);
     }
     _flock(canvas, size, time % 10.5, 0, (time ~/ 10.5).isOdd);
     canvas.restore();
