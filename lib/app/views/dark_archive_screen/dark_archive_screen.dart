@@ -21,10 +21,10 @@ class DarkArchiveScreen extends StatelessWidget {
       backgroundColor: ArchiveColors.bg,
       body: Stack(
         children: [
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                ArchiveAppBar(
+          CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: ArchiveAppBar(
                   onBack: () {
                     if (context.canPop()) {
                       context.pop();
@@ -33,27 +33,26 @@ class DarkArchiveScreen extends StatelessWidget {
                     }
                   },
                 ),
-                const ArchiveHero(),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1220),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 100),
-                      child: Column(
-                        children: [
-                          const CandleRow(),
-                          const FeaturedDossier(),
-                          for (final chapter in archiveChapters)
-                            ChapterSection(chapter: chapter),
-                          const DamnedBanner(),
-                          const _ArchiveFooter(),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SliverToBoxAdapter(child: ArchiveHero()),
+              SliverToBoxAdapter(
+                child: _page(const Column(children: [CandleRow(), FeaturedDossier()])),
+              ),
+              // Chapters build lazily — pushing this route only pays for the
+              // sections actually on screen.
+              SliverList.builder(
+                itemCount: archiveChapters.length,
+                itemBuilder: (context, index) =>
+                    _page(ChapterSection(chapter: archiveChapters[index])),
+              ),
+              SliverToBoxAdapter(
+                child: _page(const Column(children: [
+                  DamnedBanner(),
+                  _ArchiveFooter(),
+                  SizedBox(height: 100),
+                ])),
+              ),
+            ],
           ),
           // Embers rise over everything, like the mockup's fixed layer.
           const Positioned.fill(child: EmbersLayer()),
@@ -62,6 +61,17 @@ class DarkArchiveScreen extends StatelessWidget {
     );
   }
 }
+
+/// Centers a section in the mockup's 1220px page column with its 24px gutters.
+Widget _page(Widget child) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1220),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: child,
+        ),
+      ),
+    );
 
 /// `— FINIT INCIPIT —`
 class _ArchiveFooter extends StatelessWidget {
