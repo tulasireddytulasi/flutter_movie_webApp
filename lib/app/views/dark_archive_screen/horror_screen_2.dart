@@ -5,6 +5,7 @@ import 'package:moviewebapp/app/models/theme_row.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/archive_data.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/archive_app_bar.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/haunted_hero_effects.dart';
+import 'package:moviewebapp/app/views/dark_archive_screen/widgets/horror_archive_sections.dart';
 
 class HorrorScreen2 extends StatefulWidget {
   const HorrorScreen2({super.key});
@@ -146,6 +147,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                   );
                 },
               ),
+              const HorrorArchiveSections(),
             ],
           ),
         ),
