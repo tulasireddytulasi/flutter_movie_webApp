@@ -4,6 +4,7 @@ import 'package:moviewebapp/app/core/responses/appwrite_service.dart';
 import 'package:moviewebapp/app/models/theme_row.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/archive_data.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/archive_app_bar.dart';
+import 'package:moviewebapp/app/views/dark_archive_screen/widgets/haunted_hero_effects.dart';
 
 class HorrorScreen2 extends StatefulWidget {
   const HorrorScreen2({super.key});
@@ -17,9 +18,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
 
   Future<ThemeRow?> _fetchHero() async {
     final rows = await AppwriteService().fetchThemeRows(1, sortOrder: 0);
-    final activeRows = rows
-        .map(ThemeRow.fromJson)
-        .where((row) => row.isActive && row.imageUrl.isNotEmpty);
+    final activeRows = rows.map(ThemeRow.fromJson).where((row) => row.isActive && row.imageUrl.isNotEmpty);
     return activeRows.firstOrNull;
   }
 
@@ -45,9 +44,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final compact = constraints.maxWidth < 600;
-                  final height = (constraints.maxWidth * 0.4)
-                      .clamp(380.0, 640.0)
-                      .toDouble();
+                  final height = (constraints.maxWidth * 0.4).clamp(380.0, 640.0).toDouble();
                   return SizedBox(
                     height: height,
                     width: double.infinity,
@@ -58,15 +55,11 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                           FutureBuilder<ThemeRow?>(
                             future: _hero,
                             builder: (context, snapshot) {
-                              if (snapshot.connectionState !=
-                                  ConnectionState.done) {
+                              if (snapshot.connectionState != ConnectionState.done) {
                                 return const Center(
                                   child: SizedBox.square(
                                     dimension: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.5,
-                                      color: ArchiveColors.blood,
-                                    ),
+                                    child: CircularProgressIndicator(strokeWidth: 1.5, color: ArchiveColors.blood),
                                   ),
                                 );
                               }
@@ -79,8 +72,15 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                                 fit: BoxFit.cover,
                                 alignment: Alignment.center,
                                 semanticLabel: row.title,
-                                errorBuilder: (_, error, stackTrace) =>
-                                    _HeroUnavailable(onRetry: _retry),
+                                frameBuilder: (context, child, frame, loaded) {
+                                  return RepaintBoundary(
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [child, if (frame != null || loaded) const HauntedHeroEffects()],
+                                    ),
+                                  );
+                                },
+                                errorBuilder: (_, error, stackTrace) => _HeroUnavailable(onRetry: _retry),
                               );
                             },
                           ),
@@ -90,12 +90,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0x220A0507),
-                                    Color(0x000A0507),
-                                    Color(0x330A0507),
-                                    ArchiveColors.bg,
-                                  ],
+                                  colors: [Color(0x220A0507), Color(0x000A0507), Color(0x330A0507), ArchiveColors.bg],
                                   stops: [0, 0.45, 0.7, 1],
                                 ),
                               ),
@@ -127,12 +122,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                                         fontSize: compact ? 34 : 56,
                                         letterSpacing: compact ? 6 : 12,
                                         fontWeight: FontWeight.w600,
-                                        shadows: const [
-                                          Shadow(
-                                            color: Colors.black,
-                                            blurRadius: 18,
-                                          ),
-                                        ],
+                                        shadows: const [Shadow(color: Colors.black, blurRadius: 18)],
                                       ),
                                     ),
                                   ),
@@ -179,10 +169,7 @@ class _HeroUnavailable extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: onRetry,
-            child: Text(
-              'RETRY',
-              style: ArchiveFonts.mono(color: ArchiveColors.crimson),
-            ),
+            child: Text('RETRY', style: ArchiveFonts.mono(color: ArchiveColors.crimson)),
           ),
         ],
       ),
