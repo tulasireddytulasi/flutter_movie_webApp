@@ -138,7 +138,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
-                                    '0074 ENTRIES · 0666 SOULS · CANDLELIT SINCE 1897',
+                                    'Vampires. Haunted houses. Things best left unseen.',
                                     textAlign: TextAlign.center,
                                     style: ArchiveFonts.mono(
                                       fontSize: compact ? 7 : 9,
