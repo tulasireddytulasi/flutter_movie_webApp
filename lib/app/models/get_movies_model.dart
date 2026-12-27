@@ -49,6 +49,7 @@ class Movies {
     this.overview,
     this.popularity,
     this.posterPath,
+    this.logo,
     this.releaseDate,
     this.title,
     this.video,
@@ -65,6 +66,7 @@ class Movies {
   String? overview;
   double? popularity;
   String? posterPath;
+  String? logo;
   DateTime? releaseDate;
   String? title;
   bool? video;
@@ -88,6 +90,7 @@ class Movies {
         popularity:
             json["popularity"] == null ? null : json["popularity"].toDouble(),
         posterPath: json["poster_path"] == null ? null : json["poster_path"],
+        logo: json['logo'] as String?,
         releaseDate:
             (json["release_date"] == null || json["release_date"] == "")
                 ? null
@@ -112,6 +115,7 @@ class Movies {
         "overview": overview == null ? null : overview,
         "popularity": popularity == null ? null : popularity,
         "poster_path": posterPath == null ? null : posterPath,
+        'logo': logo,
         "release_date": releaseDate == null
             ? null
             : "${releaseDate!.year.toString().padLeft(4, '0')}-${releaseDate!.month.toString().padLeft(2, '0')}-${releaseDate!.day.toString().padLeft(2, '0')}",

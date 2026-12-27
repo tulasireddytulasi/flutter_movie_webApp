@@ -31,6 +31,7 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
     AppwriteMoviesService.horrorGenreId,
     includeOverview: true,
     includeBackdrop: true,
+    includeLogo: true,
   );
 
   @override
@@ -117,7 +118,7 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
                                             padding: const EdgeInsets.only(bottom: 16),
                                             child: AspectRatio(
                                               aspectRatio: 16 / 9,
-                                              child: _MovieTile(movie: movie, monochrome: true),
+                                              child: _MovieTile(movie: movie, compact: true),
                                             ),
                                           ),
                                       ],
@@ -131,7 +132,7 @@ class _HorrorArchiveSectionsState extends State<HorrorArchiveSections> {
                                         Expanded(
                                           child: AspectRatio(
                                             aspectRatio: 16 / 9,
-                                            child: _MovieTile(movie: watchlist[i], monochrome: true),
+                                            child: _MovieTile(movie: watchlist[i], compact: true),
                                           ),
                                         ),
                                       ],
@@ -241,6 +242,48 @@ class _Overview extends StatelessWidget {
   );
 }
 
+class _MovieTitle extends StatelessWidget {
+  const _MovieTitle({required this.movie, this.featured = false, this.compact = false});
+
+  final Movies movie;
+  final bool featured;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Text(
+      (movie.title ?? '').toUpperCase(),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: ArchiveFonts.serif(
+        fontSize: featured ? 28 : compact ? 13 : 16,
+        letterSpacing: featured ? 4 : 2,
+        fontWeight: featured ? FontWeight.w600 : FontWeight.w400,
+      ),
+    );
+    final logo = movie.logo?.trim();
+    if (logo == null || logo.isEmpty) return fallback;
+    final url = Uri.tryParse(logo)?.hasScheme == true
+        ? logo : '${ApiConstants.movieImageBaseUrlw500}$logo';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: featured ? 280 : compact ? 200 : 140,
+          maxHeight: featured ? 90 : compact ? 55 : 40,
+        ),
+        child: Image.network(
+          url,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+          semanticLabel: movie.title,
+          errorBuilder: (_, error, stackTrace) => fallback,
+        ),
+      ),
+    );
+  }
+}
+
 class _MovieImage extends StatelessWidget {
   const _MovieImage({required this.movie, this.portrait = false});
 
@@ -306,12 +349,7 @@ class _FeaturedMovie extends StatelessWidget {
             style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 3, color: ArchiveColors.crimson),
           ),
           const SizedBox(height: 12),
-          Text(
-            movie.title!.toUpperCase(),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: ArchiveFonts.serif(fontSize: 28, letterSpacing: 4, fontWeight: FontWeight.w600),
-          ),
+          _MovieTitle(movie: movie, featured: true),
           const SizedBox(height: 14),
           Text(
             [_year(movie), if (runtime != null && runtime! > 0) '$runtime MIN', 'HORROR'].join(' · '),
@@ -372,7 +410,7 @@ class _VaultGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns = constraints.maxWidth < 504 ? 1 : 2;
+      final columns = constraints.maxWidth < 600 ? 1 : constraints.maxWidth < 1000 ? 2 : 3;
       final unit = (constraints.maxWidth - (columns - 1) * 14) / columns;
       return Wrap(
         spacing: 14,
@@ -393,10 +431,10 @@ class _VaultGrid extends StatelessWidget {
 }
 
 class _MovieTile extends StatefulWidget {
-  const _MovieTile({required this.movie, this.monochrome = false});
+  const _MovieTile({required this.movie, this.compact = false});
 
   final Movies movie;
-  final bool monochrome;
+  final bool compact;
 
   @override
   State<_MovieTile> createState() => _MovieTileState();
@@ -434,34 +472,7 @@ class _MovieTileState extends State<_MovieTile> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (widget.monochrome && !_hover)
-                        ColorFiltered(
-                          colorFilter: const ColorFilter.matrix([
-                            0.2126,
-                            0.7152,
-                            0.0722,
-                            0,
-                            0,
-                            0.2126,
-                            0.7152,
-                            0.0722,
-                            0,
-                            0,
-                            0.2126,
-                            0.7152,
-                            0.0722,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                          ]),
-                          child: image,
-                        )
-                      else
-                        image,
+                      image,
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -481,16 +492,10 @@ class _MovieTileState extends State<_MovieTile> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    widget.movie.title!.toUpperCase(),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: ArchiveFonts.serif(fontSize: widget.monochrome ? 13 : 16, letterSpacing: 2),
-                                  ),
+                                  child: _MovieTitle(movie: widget.movie, compact: widget.compact),
                                 ),
                                 const SizedBox(width: 10),
                                 Text(

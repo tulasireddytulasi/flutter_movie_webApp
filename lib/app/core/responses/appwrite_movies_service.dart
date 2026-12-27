@@ -107,6 +107,7 @@ class AppwriteMoviesService {
     bool latestFirst = true,
     bool includeOverview = false,
     bool includeBackdrop = false,
+    bool includeLogo = false,
   }) async {
     final genre = await _tables.getRow(
       databaseId: AppwriteConfig.databaseId,
@@ -120,6 +121,7 @@ class AppwriteMoviesService {
           'movies.release_date',
           if (includeOverview) 'movies.overview',
           if (includeBackdrop) 'movies.backdrop_path',
+          if (includeLogo) 'movies.logo',
         ]),
       ],
     );
@@ -184,6 +186,7 @@ class AppwriteMoviesService {
       posterPath: data['poster_path'] as String?,
       backdropPath: data['backdrop_path'] as String?,
       overview: data['overview'] as String?,
+      logo: data['logo'] as String?,
       releaseDate: releaseDate is String ? DateTime.tryParse(releaseDate) : null,
     );
   }

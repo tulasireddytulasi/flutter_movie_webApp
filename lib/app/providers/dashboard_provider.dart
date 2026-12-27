@@ -92,11 +92,13 @@ class DashBoardProvider extends ChangeNotifier {
     bool latestFirst = true,
     bool includeOverview = false,
     bool includeBackdrop = false,
+    bool includeLogo = false,
   }) => _appwriteMoviesService.getMoviesByGenre(
     genreId,
     latestFirst: latestFirst,
     includeOverview: includeOverview,
     includeBackdrop: includeBackdrop,
+    includeLogo: includeLogo,
   );
 
   Future<List<Movies>> getMoviesByTheme(String theme, {bool latestFirst = true}) =>
