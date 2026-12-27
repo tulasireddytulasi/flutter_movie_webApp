@@ -24,14 +24,13 @@ abstract final class ArchiveFonts {
     Color color = ArchiveColors.bone,
     FontWeight fontWeight = FontWeight.w400,
     List<Shadow>? shadows,
-  }) =>
-      GoogleFonts.cinzel(
-        fontSize: fontSize,
-        letterSpacing: letterSpacing,
-        color: color,
-        fontWeight: fontWeight,
-        shadows: shadows,
-      );
+  }) => GoogleFonts.cinzel(
+    fontSize: fontSize,
+    letterSpacing: letterSpacing,
+    color: color,
+    fontWeight: fontWeight,
+    shadows: shadows,
+  );
 
   static TextStyle mono({
     double fontSize = 10,
@@ -40,15 +39,14 @@ abstract final class ArchiveFonts {
     FontWeight fontWeight = FontWeight.w400,
     double? height,
     List<Shadow>? shadows,
-  }) =>
-      GoogleFonts.jetBrainsMono(
-        fontSize: fontSize,
-        letterSpacing: letterSpacing,
-        color: color,
-        fontWeight: fontWeight,
-        height: height,
-        shadows: shadows,
-      );
+  }) => GoogleFonts.jetBrainsMono(
+    fontSize: fontSize,
+    letterSpacing: letterSpacing,
+    color: color,
+    fontWeight: fontWeight,
+    height: height,
+    shadows: shadows,
+  );
 }
 
 /// Which emblem a chapter header shows. Painted by `EmblemPainter`.
@@ -64,6 +62,7 @@ class ArchiveChapter {
     required this.count,
     required this.lore,
     required this.items,
+    this.genreId,
   });
 
   final String roman;
@@ -73,6 +72,10 @@ class ArchiveChapter {
   final String count;
   final String lore;
   final List<String> items;
+
+  /// When set, the row fetches live movies for this genre id from Appwrite
+  /// (27 = horror) instead of showing the static [items].
+  final int? genreId;
 }
 
 const archiveChapters = <ArchiveChapter>[
@@ -83,7 +86,18 @@ const archiveChapters = <ArchiveChapter>[
     emblem: ArchiveEmblem.bat,
     count: '0009 FILES',
     lore: 'Entries sealed in coffins. Transylvania · London · Whitby.',
-    items: ['DRACULA', 'NOSFERATU', 'INTERVIEW', 'LET THE RIGHT', 'SALEMS LOT', 'LOST BOYS', 'BRAM STOKERS', 'VAN HELSING', 'TWILIGHT'],
+    items: [
+      'DRACULA',
+      'NOSFERATU',
+      'INTERVIEW',
+      'LET THE RIGHT',
+      'SALEMS LOT',
+      'LOST BOYS',
+      'BRAM STOKERS',
+      'VAN HELSING',
+      'TWILIGHT',
+    ],
+    genreId: 27,
   ),
   ArchiveChapter(
     roman: 'II',
@@ -110,7 +124,16 @@ const archiveChapters = <ArchiveChapter>[
     emblem: ArchiveEmblem.coffin,
     count: '0008 FILES',
     lore: 'Period entries. Carriages, fog, and things buried too shallow.',
-    items: ['NOSFERATU', 'THE OTHERS', 'CRIMSON PEAK', 'THE LANTERN', 'SLEEPY HOLLOW', 'BROTHERHOOD', 'RAVEN', 'BLACK SUNDAY'],
+    items: [
+      'NOSFERATU',
+      'THE OTHERS',
+      'CRIMSON PEAK',
+      'THE LANTERN',
+      'SLEEPY HOLLOW',
+      'BROTHERHOOD',
+      'RAVEN',
+      'BLACK SUNDAY',
+    ],
   ),
   ArchiveChapter(
     roman: 'V',
@@ -119,7 +142,18 @@ const archiveChapters = <ArchiveChapter>[
     emblem: ArchiveEmblem.moon,
     count: '0010 FILES',
     lore: 'Everything in this chapter happens after dark.',
-    items: ['THE WITCH', 'THE THING', '30 DAYS', 'DAWN DEAD', 'NEAR DARK', 'FROM DUSK', 'DAYBREAKERS', 'MARTIN', 'VILLAGE', 'KINGDOM'],
+    items: [
+      'THE WITCH',
+      'THE THING',
+      '30 DAYS',
+      'DAWN DEAD',
+      'NEAR DARK',
+      'FROM DUSK',
+      'DAYBREAKERS',
+      'MARTIN',
+      'VILLAGE',
+      'KINGDOM',
+    ],
   ),
   ArchiveChapter(
     roman: 'VI',
@@ -128,7 +162,17 @@ const archiveChapters = <ArchiveChapter>[
     emblem: ArchiveEmblem.pentagram,
     count: '0009 FILES',
     lore: 'Entries recovered from the chapel basement. Handle with relics.',
-    items: ['THE EXORCIST', 'HEREDITARY', 'THE OMEN', 'ROSEMARY', 'THE WITCH', 'LATE NIGHT', '7TH CIRCLE', 'END OF DAYS', 'THE NINTH'],
+    items: [
+      'THE EXORCIST',
+      'HEREDITARY',
+      'THE OMEN',
+      'ROSEMARY',
+      'THE WITCH',
+      'LATE NIGHT',
+      '7TH CIRCLE',
+      'END OF DAYS',
+      'THE NINTH',
+    ],
   ),
   ArchiveChapter(
     roman: 'VII',
@@ -137,7 +181,16 @@ const archiveChapters = <ArchiveChapter>[
     emblem: ArchiveEmblem.eye,
     count: '0008 FILES',
     lore: 'The subject is no longer the subject. Documented after exposure.',
-    items: ['THE MEDIUM', 'INCANTATION', 'POSSESSION', 'EXORCIST III', 'LAST EXORCISM', 'WAILING', 'CONSTANTINE', 'DELIVER US'],
+    items: [
+      'THE MEDIUM',
+      'INCANTATION',
+      'POSSESSION',
+      'EXORCIST III',
+      'LAST EXORCISM',
+      'WAILING',
+      'CONSTANTINE',
+      'DELIVER US',
+    ],
   ),
   ArchiveChapter(
     roman: 'VIII',

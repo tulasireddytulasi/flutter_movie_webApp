@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/archive_data.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/emblem_painter.dart';
 
@@ -6,20 +8,30 @@ import 'package:moviewebapp/app/views/dark_archive_screen/widgets/emblem_painter
 /// thumbnail): 50%/20% elliptical top corners, crimson hairline, inner
 /// vignette and the faint crosshair etched across the middle.
 class ArchFrame extends StatelessWidget {
-  const ArchFrame({super.key, required this.width, required this.label, this.sealed = false, this.hovered = false});
+  const ArchFrame({
+    super.key,
+    required this.width,
+    required this.label,
+    this.sealed = false,
+    this.hovered = false,
+    this.imageUrl,
+  });
 
   final double width;
   final String label;
   final bool sealed;
   final bool hovered;
 
+  /// Optional poster to fill the arch; [label] shows when absent/broken.
+  final String? imageUrl;
+
   /// The arch shape used for both the border and the clip.
   static BorderRadius borderRadiusFor(double width, double height) => BorderRadius.only(
-        topLeft: Radius.elliptical(width / 2, height * 0.2),
-        topRight: Radius.elliptical(width / 2, height * 0.2),
-        bottomLeft: const Radius.circular(3),
-        bottomRight: const Radius.circular(3),
-      );
+    topLeft: Radius.elliptical(width / 2, height * 0.2),
+    topRight: Radius.elliptical(width / 2, height * 0.2),
+    bottomLeft: const Radius.circular(3),
+    bottomRight: const Radius.circular(3),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +46,20 @@ class ArchFrame extends StatelessWidget {
               duration: const Duration(milliseconds: 250),
               decoration: BoxDecoration(
                 borderRadius: radius,
-                border: Border.all(
-                  color: ArchiveColors.crimson.withValues(alpha: hovered ? 0.9 : 0.3),
-                ),
+                border: Border.all(color: ArchiveColors.crimson.withValues(alpha: hovered ? 0.9 : 0.3)),
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   transform: GradientRotation(170 * 3.14159 / 180),
                   colors: [Color(0xFF160F11), Color(0xFF0B0708)],
                 ),
-                boxShadow: hovered
-                    ? const [BoxShadow(color: Color(0x807D1018), blurRadius: 26)]
-                    : null,
+                boxShadow: hovered ? const [BoxShadow(color: Color(0x807D1018), blurRadius: 26)] : null,
               ),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  if (imageUrl != null)
+                    Image.network(imageUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                   // Inner vignette standing in for `inset 0 0 34px black`.
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -81,30 +91,28 @@ class ArchFrame extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: ArchiveFonts.mono(
-                          fontSize: 9,
-                          letterSpacing: 2,
-                          color: ArchiveColors.bone.withValues(alpha: 0.1),
+                  if (imageUrl == null)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: ArchiveFonts.mono(
+                            fontSize: 9,
+                            letterSpacing: 2,
+                            color: ArchiveColors.bone.withValues(alpha: 0.1),
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   if (sealed)
                     Positioned(
                       top: 8,
                       left: 0,
                       right: 0,
                       child: Center(
-                        child: PentagramSeal(
-                          size: 22,
-                          color: ArchiveColors.crimson.withValues(alpha: 0.8),
-                        ),
+                        child: PentagramSeal(size: 22, color: ArchiveColors.crimson.withValues(alpha: 0.8)),
                       ),
                     ),
                 ],
@@ -142,12 +150,20 @@ class ArchiveCard extends StatefulWidget {
     required this.index,
     required this.latin,
     this.width = 152,
+    this.posterPath,
+    this.movieId,
   });
 
   final String title;
   final int index;
   final String latin;
   final double width;
+
+  /// TMDB `poster_path`; when present the poster fills the arch.
+  final String? posterPath;
+
+  /// TMDB movie id; when present tapping the card pushes `/movie/{id}`.
+  final int? movieId;
 
   @override
   State<ArchiveCard> createState() => _ArchiveCardState();
@@ -162,66 +178,66 @@ class _ArchiveCardState extends State<ArchiveCard> {
     // 2 + title.length % 4.
     final sealed = (widget.index + 1) % 4 == 0;
     final litMarks = 2 + widget.title.length % 4;
+    final poster = widget.posterPath;
+    final imageUrl = (poster != null && poster.isNotEmpty) ? ApiConstants.movieImageBaseUrlw500 + poster : null;
 
     return MouseRegion(
+      cursor: widget.movieId != null ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: SizedBox(
-        width: widget.width,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ArchFrame(
-              width: widget.width,
-              label: widget.title,
-              sealed: sealed,
-              hovered: _hovered,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  '${(widget.index + 1).toString().padLeft(3, '0')} ─',
-                  style: ArchiveFonts.mono(
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    color: ArchiveColors.crimson,
+      child: GestureDetector(
+        onTap: widget.movieId == null ? null : () => context.push('/movie/${widget.movieId}'),
+        child: SizedBox(
+          width: widget.width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ArchFrame(
+                width: widget.width,
+                label: widget.title,
+                sealed: sealed,
+                hovered: _hovered,
+                imageUrl: imageUrl,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Text(
+                    '${(widget.index + 1).toString().padLeft(3, '0')} ─',
+                    style: ArchiveFonts.mono(fontSize: 10, letterSpacing: 1.5, color: ArchiveColors.crimson),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ArchiveFonts.mono(fontSize: 11, letterSpacing: 1.5),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ArchiveFonts.mono(fontSize: 11, letterSpacing: 1.5),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 5),
-            Row(
-              children: List.generate(
-                5,
-                (k) => Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: SkullMark(
-                    size: 8,
-                    color: k < litMarks ? ArchiveColors.blood : ArchiveColors.boneFaint,
+                ],
+              ),
+              const SizedBox(height: 5),
+              Row(
+                children: List.generate(
+                  5,
+                  (k) => Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: SkullMark(size: 8, color: k < litMarks ? ArchiveColors.blood : ArchiveColors.boneFaint),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              '${widget.latin} · FILE',
-              style: ArchiveFonts.mono(
-                fontSize: 9,
-                letterSpacing: 1.5,
-                color: ArchiveColors.bone.withValues(alpha: 0.26),
+              const SizedBox(height: 5),
+              Text(
+                '${widget.latin} · FILE',
+                style: ArchiveFonts.mono(
+                  fontSize: 9,
+                  letterSpacing: 1.5,
+                  color: ArchiveColors.bone.withValues(alpha: 0.26),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
