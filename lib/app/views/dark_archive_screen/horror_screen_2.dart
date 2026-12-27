@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_service.dart';
@@ -15,12 +16,11 @@ class HorrorScreen2 extends StatefulWidget {
 }
 
 class _HorrorScreen2State extends State<HorrorScreen2> {
-  late Future<ThemeRow?> _hero = _fetchHero();
+  late Future<List<ThemeRow>> _hero = _fetchHero();
 
-  Future<ThemeRow?> _fetchHero() async {
-    final rows = await AppwriteService().fetchThemeRows(1, sortOrder: 5);
-    final activeRows = rows.map(ThemeRow.fromJson).where((row) => row.isActive && row.imageUrl.isNotEmpty);
-    return activeRows.firstOrNull;
+  Future<List<ThemeRow>> _fetchHero() async {
+    final rows = await AppwriteService().fetchThemeRows(1);
+    return rows.map(ThemeRow.fromJson).where((row) => row.isActive && row.imageUrl.isNotEmpty).toList();
   }
 
   void _retry() => setState(() => _hero = _fetchHero());
@@ -63,7 +63,7 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          FutureBuilder<ThemeRow?>(
+                          FutureBuilder<List<ThemeRow>>(
                             future: _hero,
                             builder: (context, snapshot) {
                               if (snapshot.connectionState != ConnectionState.done) {
@@ -74,24 +74,38 @@ class _HorrorScreen2State extends State<HorrorScreen2> {
                                   ),
                                 );
                               }
-                              final row = snapshot.data;
-                              if (snapshot.hasError || row == null) {
+                              final rows = snapshot.data;
+                              if (snapshot.hasError || rows == null || rows.isEmpty) {
                                 return _HeroUnavailable(onRetry: _retry);
                               }
-                              return Image.network(
-                                row.imageUrl,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.center,
-                                semanticLabel: row.title,
-                                frameBuilder: (context, child, frame, loaded) {
-                                  return RepaintBoundary(
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [child, if (frame != null || loaded) const HauntedHeroEffects()],
+                              return Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  ScrollConfiguration(
+                                    behavior: ScrollConfiguration.of(context).copyWith(
+                                      dragDevices: {
+                                        ...ScrollConfiguration.of(context).dragDevices,
+                                        PointerDeviceKind.mouse,
+                                      },
                                     ),
-                                  );
-                                },
-                                errorBuilder: (_, error, stackTrace) => _HeroUnavailable(onRetry: _retry),
+                                    child: PageView.builder(
+                                      itemCount: rows.length,
+                                      itemBuilder: (context, index) {
+                                        final row = rows[index];
+                                        return RepaintBoundary(
+                                          child: Image.network(
+                                            row.imageUrl,
+                                            fit: BoxFit.cover,
+                                            alignment: Alignment.center,
+                                            semanticLabel: row.title,
+                                            errorBuilder: (_, error, stackTrace) => _HeroUnavailable(onRetry: _retry),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  const HauntedHeroEffects(),
+                                ],
                               );
                             },
                           ),
