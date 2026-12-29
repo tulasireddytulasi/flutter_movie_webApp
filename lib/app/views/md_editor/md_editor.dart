@@ -7,11 +7,13 @@ import 'md_editor_document.dart';
 import 'md_editor_frame.dart';
 import 'md_draft_controller.dart';
 import 'md_draft_repository.dart';
+import 'md_publish_repository.dart';
 
 class MdEditor extends StatefulWidget {
   const MdEditor({
     super.key,
     this.draftRepository,
+    this.publisher,
     this.userId,
     this.canSaveDrafts = true,
     this.accessMessage,
@@ -19,6 +21,7 @@ class MdEditor extends StatefulWidget {
   });
 
   final MdDraftRepository? draftRepository;
+  final MdPublishRepository? publisher;
   final String? userId;
   final bool canSaveDrafts;
   final String? accessMessage;
@@ -52,6 +55,7 @@ class _MdEditorState extends State<MdEditor> {
     if (repository != null) {
       _drafts = MdDraftController(
         repository: repository,
+        publisher: widget.publisher,
         userId: widget.userId,
         canSave: widget.canSaveDrafts,
         onOpen: _openDraft,
@@ -160,6 +164,33 @@ class _MdEditorState extends State<MdEditor> {
     }
   }
 
+  Future<void> _confirmPublish() async {
+    final drafts = _drafts;
+    if (drafts == null || drafts.state.busy) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Publish blog?'),
+        content: const Text(
+          'Publishing makes this version public. Older versions and files '
+          'created during a failed publish may remain publicly accessible.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Publish'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) await drafts.publish();
+  }
+
   @override
   void dispose() {
     _textController.removeListener(_onEditingChanged);
@@ -213,6 +244,9 @@ class _MdEditorState extends State<MdEditor> {
                 onRetrySave: () => unawaited(drafts.flush()),
                 onRefreshDrafts: () => unawaited(drafts.refresh()),
                 onMoreDrafts: () => unawaited(drafts.loadMore()),
+                onPublish: widget.publisher == null
+                    ? null
+                    : () => unawaited(_confirmPublish()),
               ),
             ),
           );

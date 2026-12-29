@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'md_blog_details.dart';
 import 'md_draft_repository.dart';
+import 'md_publish_repository.dart';
 
 final class MdDraftState {
   const MdDraftState({
@@ -17,6 +18,8 @@ final class MdDraftState {
     required this.dirty,
     required this.error,
     required this.saveError,
+    required this.publishing,
+    required this.publicationMessage,
   });
 
   final String? userId;
@@ -30,6 +33,8 @@ final class MdDraftState {
   final bool dirty;
   final String? error;
   final bool saveError;
+  final bool publishing;
+  final String? publicationMessage;
 }
 
 final class MdDraftController {
@@ -37,9 +42,11 @@ final class MdDraftController {
     required MdDraftRepository repository,
     required String? userId,
     required void Function(MdDraft draft) onOpen,
+    MdPublishRepository? publisher,
     bool canSave = true,
     this.debounce = const Duration(seconds: 1),
   }) : _repository = repository,
+       _publisher = publisher,
        _userId = userId,
        _ownerId = userId,
        _canSave = canSave,
@@ -48,6 +55,7 @@ final class MdDraftController {
   }
 
   final MdDraftRepository _repository;
+  final MdPublishRepository? _publisher;
   final void Function(MdDraft draft) _onOpen;
   final Duration debounce;
   final _states = StreamController<MdDraftState>.broadcast();
@@ -62,10 +70,13 @@ final class MdDraftController {
   bool _dirty = false;
   bool _saving = false;
   bool _busy = false;
+  bool _publishing = false;
   bool _loadingList = false;
   bool _closed = false;
   String? _saveError;
   String? _listError;
+  String? _publishError;
+  String? _publicationMessage;
   String? _cursor;
   List<MdDraftSummary> _drafts = const [];
   Timer? _timer;
@@ -86,8 +97,10 @@ final class MdDraftController {
     busy: _busy,
     saving: _saving,
     dirty: _dirty,
-    error: _saveError ?? _listError,
+    error: _saveError ?? _publishError ?? _listError,
     saveError: _saveError != null,
+    publishing: _publishing,
+    publicationMessage: _publicationMessage,
   );
 
   void _emit() {
@@ -115,6 +128,8 @@ final class MdDraftController {
     _loadingList = false;
     _refreshPending = false;
     _listError = null;
+    _publishError = null;
+    _publicationMessage = null;
     if (_dirty && _ownerId != null && _ownerId != userId) {
       _saveError = 'Sign in to the original account to save these changes.';
     } else {
@@ -141,6 +156,8 @@ final class MdDraftController {
     _details = details;
     _editVersion++;
     _dirty = true;
+    _publishError = null;
+    _publicationMessage = null;
     _ownerId ??= _userId;
     if (_ownerId != null && _ownerId != _userId) {
       _saveError = 'Sign in to the original account to save these changes.';
@@ -153,7 +170,7 @@ final class MdDraftController {
 
   void _scheduleSave() {
     _timer?.cancel();
-    if (_canSave && _userId != null && _ownerId == _userId) {
+    if (!_publishing && _canSave && _userId != null && _ownerId == _userId) {
       _timer = Timer(debounce, () => unawaited(flush()));
     }
   }
@@ -239,6 +256,55 @@ final class MdDraftController {
   Future<void> refresh() => _loadPage(reset: true);
 
   Future<void> loadMore() => _loadPage(reset: false);
+
+  Future<void> publish() async {
+    final publisher = _publisher;
+    if (_busy || _closed || publisher == null) return;
+    _busy = true;
+    _publishing = true;
+    _publishError = null;
+    _publicationMessage = null;
+    _emit();
+    try {
+      if (!await flush() || _closed) return;
+      final owner = _userId;
+      final draftId = _draftId;
+      if (owner == null || owner != _ownerId || !_canSave) {
+        _publishError = 'Sign in to the verified original account to publish.';
+        return;
+      }
+      if (draftId == null || _revision < 1) {
+        _publishError = 'Save a draft before publishing.';
+        return;
+      }
+      final version = _editVersion;
+      final publication = await publisher.publish(
+        draftId: draftId,
+        revision: _revision,
+      );
+      if (_closed) return;
+      if (_userId != owner || !_canSave) {
+        _publishError =
+            'The account changed while publishing. '
+            'Check the original account for the result.';
+      } else if (_editVersion != version) {
+        _publicationMessage =
+            'Published revision ${publication.revision}; newer edits are not published.';
+      } else {
+        _publicationMessage = publication.alreadyPublished
+            ? 'Revision ${publication.revision} was already published.'
+            : 'Published revision ${publication.revision}.';
+      }
+    } catch (error, stack) {
+      developer.log('Could not publish blog', error: error, stackTrace: stack);
+      _publishError = 'Could not publish: $error';
+    } finally {
+      _busy = false;
+      _publishing = false;
+      if (_dirty) _scheduleSave();
+      _emit();
+    }
+  }
 
   bool beginExit() {
     if (_busy || _closed) return false;
@@ -329,6 +395,8 @@ final class MdDraftController {
       _details = draft.details;
       _dirty = false;
       _saveError = null;
+      _publishError = null;
+      _publicationMessage = null;
       _onOpen(draft);
     } catch (error, stack) {
       developer.log(

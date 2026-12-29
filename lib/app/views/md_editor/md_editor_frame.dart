@@ -24,6 +24,7 @@ class MdEditorFrame extends StatelessWidget {
     this.onRetrySave,
     this.onRefreshDrafts,
     this.onMoreDrafts,
+    this.onPublish,
   });
 
   final MdEditorState state;
@@ -37,6 +38,7 @@ class MdEditorFrame extends StatelessWidget {
   final VoidCallback? onRetrySave;
   final VoidCallback? onRefreshDrafts;
   final VoidCallback? onMoreDrafts;
+  final VoidCallback? onPublish;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +81,14 @@ class MdEditorFrame extends StatelessWidget {
                       selected: state.viewMode == mode,
                       compact: compact,
                       onPressed: () => onEvent(SelectEditorViewMode(mode)),
+                    ),
+                  if (onPublish != null)
+                    IconButton(
+                      tooltip: 'Publish',
+                      onPressed: drafts?.canSave == true && !drafts!.busy
+                          ? onPublish
+                          : null,
+                      icon: const Icon(Icons.publish),
                     ),
                   const SizedBox(width: 8),
                 ],
@@ -460,6 +470,10 @@ class _StatusBar extends StatelessWidget {
                         : drafts!.error) ??
                     (!drafts!.canSave
                         ? (accessMessage ?? 'Sign in to save')
+                        : drafts!.publishing
+                        ? 'Publishing...'
+                        : drafts!.publicationMessage != null
+                        ? drafts!.publicationMessage!
                         : drafts!.saving
                         ? 'Saving...'
                         : drafts!.dirty

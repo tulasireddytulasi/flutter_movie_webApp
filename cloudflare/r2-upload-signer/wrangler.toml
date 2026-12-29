@@ -4,12 +4,17 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
 
+[[r2_buckets]]
+binding = "BLOG_BUCKET"
+bucket_name = "friday-movies"
+
 [vars]
 ACCOUNT_ID = "2489d76312a5fda03eb724bbc929978a"
 BUCKET = "friday-movies"
 KEY_PREFIX = "celebs/"
 APPWRITE_ENDPOINT = "https://nyc.cloud.appwrite.io/v1"
 APPWRITE_PROJECT_ID = "6a566f7e0020a7ca4f55"
+APPWRITE_DATABASE_ID = "6ae9d8f70009a29b3b5b"
 # Public custom domain connected to the bucket, without a trailing slash, e.g. "https://media.example.com".
 PUBLIC_BASE_URL = "https://cdn.thefridaymovies.com"
 # Comma-separated browser origins allowed to call this Worker. "*" is allowed as a port wildcard.

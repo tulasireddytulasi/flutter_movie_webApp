@@ -6,6 +6,7 @@ import 'package:moviewebapp/app/views/md_editor/md_blog_details.dart';
 import 'package:moviewebapp/app/views/md_editor/md_draft_controller.dart';
 import 'package:moviewebapp/app/views/md_editor/md_draft_repository.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
+import 'package:moviewebapp/app/views/md_editor/md_publish_repository.dart';
 
 class _Repository implements MdDraftRepository {
   final List<MdDraft> writes = [];
@@ -66,6 +67,28 @@ class _Repository implements MdDraftRepository {
       throw StateError('Connection lost after save');
     }
     return saved;
+  }
+}
+
+class _Publisher implements MdPublishRepository {
+  final List<(String, int)> calls = [];
+  Completer<void>? wait;
+  bool fail = false;
+
+  @override
+  Future<MdPublication> publish({
+    required String draftId,
+    required int revision,
+  }) async {
+    calls.add((draftId, revision));
+    if (fail) throw StateError('Publishing unavailable');
+    await wait?.future;
+    return MdPublication(
+      key: 'blog_files/$draftId/v$revision.json',
+      revision: revision,
+      slug: '$draftId-title',
+      alreadyPublished: calls.length > 1,
+    );
   }
 }
 
@@ -233,6 +256,111 @@ void main() {
     expect(opened, isNull);
     expect(controller.state.dirty, isTrue);
     expect(controller.state.error, contains('current document changed'));
+  });
+
+  test('publishes a saved revision and preserves later edits', () async {
+    final repository = _Repository();
+    final publisher = _Publisher()..wait = Completer<void>();
+    final controller = MdDraftController(
+      repository: repository,
+      publisher: publisher,
+      userId: 'owner',
+      onOpen: (_) {},
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    final body = List.generate(20, (page) => 'Page $page ${'x' * 5000}').join();
+    controller.update(body, details);
+    final publishing = controller.publish();
+    while (publisher.calls.isEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(repository.stored['draft-1']!.markdown, body);
+    expect(publisher.calls.single, ('draft-1', 1));
+    expect(controller.state.publishing, isTrue);
+    expect(controller.beginExit(), isFalse);
+    controller.update('new edit', details);
+    publisher.wait!.complete();
+    await publishing;
+    expect(controller.state.dirty, isTrue);
+    expect(controller.state.publicationMessage, contains('newer edits'));
+    expect(await controller.flush(), isTrue);
+    expect(repository.stored['draft-1']!.markdown, 'new edit');
+  });
+
+  test(
+    'surfaces publishing failures and retries the same saved revision',
+    () async {
+      final repository = _Repository();
+      final publisher = _Publisher()..fail = true;
+      final controller = MdDraftController(
+        repository: repository,
+        publisher: publisher,
+        userId: 'owner',
+        onOpen: (_) {},
+        debounce: const Duration(days: 1),
+      );
+      addTearDown(controller.close);
+      controller.update('body', details);
+      await controller.publish();
+      expect(controller.state.error, contains('Publishing unavailable'));
+      publisher.fail = false;
+      await controller.publish();
+      expect(publisher.calls, [('draft-1', 1), ('draft-1', 1)]);
+      expect(
+        controller.state.publicationMessage,
+        contains('already published'),
+      );
+    },
+  );
+
+  test('does not publish another account’s saved draft', () async {
+    final repository = _Repository();
+    final publisher = _Publisher();
+    final controller = MdDraftController(
+      repository: repository,
+      publisher: publisher,
+      userId: 'first',
+      onOpen: (_) {},
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    controller.update('body', details);
+    expect(await controller.flush(), isTrue);
+    controller.setUser('second');
+    await controller.publish();
+    expect(publisher.calls, isEmpty);
+    expect(controller.state.error, contains('original account'));
+  });
+
+  testWidgets('publication requires confirmation', (tester) async {
+    final publisher = _Publisher();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MdEditor(
+          draftRepository: _Repository(),
+          publisher: publisher,
+          userId: 'owner',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Body',
+    );
+    await tester.tap(find.byTooltip('Publish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Publish blog?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(publisher.calls, isEmpty);
+    await tester.tap(find.byTooltip('Publish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Publish').last);
+    await tester.pumpAndSettle();
+    expect(publisher.calls, [('draft-1', 1)]);
+    expect(find.text('Published revision 1.'), findsOneWidget);
   });
 
   testWidgets('reopening a draft restores the body and details fields', (

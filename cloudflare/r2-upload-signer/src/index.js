@@ -4,6 +4,7 @@ const MB = 1024 * 1024;
 const MAX_IMAGE_BYTES = 20 * MB;
 const MAX_VIDEO_BYTES = 200 * MB;
 const UPLOAD_URL_TTL_SECONDS = 900;
+const MAX_BLOG_BYTES = 8 * MB;
 
 // Prefixes a client may choose when signing. Anything else falls back to
 // env.KEY_PREFIX so folder layout stays server-controlled.
@@ -36,6 +37,9 @@ export default {
       }
       if (request.method === "POST" && url.pathname === "/sign") {
         return json(await handleSign(request, env), 200, cors);
+      }
+      if (request.method === "POST" && url.pathname === "/publish-blog") {
+        return json(await publishBlog(request, env), 200, cors);
       }
       return json({ error: "Not found" }, 404, cors);
     } catch (error) {
@@ -96,6 +100,120 @@ async function handleSign(request, env) {
     publicUrl: env.PUBLIC_BASE_URL ? `${env.PUBLIC_BASE_URL.replace(/\/+$/, "")}/${encodeKey(key)}` : null,
     expiresIn: UPLOAD_URL_TTL_SECONDS,
   };
+}
+
+async function publishBlog(request, env) {
+  if (!env.BLOG_BUCKET || !env.APPWRITE_DATABASE_ID) {
+    throw new HttpError(500, "Blog publishing is not configured");
+  }
+  const user = await verifyAppwriteUser(request, env);
+  if (!user.emailVerification && !user.phoneVerification) {
+    throw new HttpError(403, "A verified account is required");
+  }
+  const body = await readJsonLimited(request, 4096, 400);
+  const { draftId, revision } = body ?? {};
+  if (typeof draftId !== "string" ||
+      !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(draftId) ||
+      !Number.isSafeInteger(revision) || revision < 1) {
+    throw new HttpError(400, "A valid draft ID and revision are required");
+  }
+
+  const draftResponse = await fetch(
+    `${env.APPWRITE_ENDPOINT}/tablesdb/${encodeURIComponent(env.APPWRITE_DATABASE_ID)}` +
+      `/tables/blog_drafts/rows/${encodeURIComponent(draftId)}`,
+    {
+      headers: {
+        "X-Appwrite-Project": env.APPWRITE_PROJECT_ID,
+        "X-Appwrite-JWT": request.headers.get("Authorization").slice(7).trim(),
+      },
+    },
+  );
+  if (draftResponse.status === 401 || draftResponse.status === 403 || draftResponse.status === 404) {
+    throw new HttpError(403, "Cannot access this draft");
+  }
+  if (!draftResponse.ok) throw new HttpError(502, "Could not read the draft");
+  const draft = await readJsonLimited(draftResponse, MAX_BLOG_BYTES, 502);
+  if (draft.$id !== draftId || draft.author_id !== user.$id) {
+    throw new HttpError(403, "Cannot publish this draft");
+  }
+  if (draft.revision !== revision) {
+    throw new HttpError(409, "The draft changed. Save it before publishing again");
+  }
+  if (typeof draft.title !== "string" || !draft.title.trim()) {
+    throw new HttpError(400, "A title is required to publish");
+  }
+  if (typeof draft.markdown !== "string") {
+    throw new HttpError(400, "The draft has no Markdown body");
+  }
+  const textField = (name) => {
+    if (draft[name] == null) return "";
+    if (typeof draft[name] !== "string") throw new HttpError(400, `Invalid ${name}`);
+    return draft[name];
+  };
+  const words = draft.markdown.trim().match(/\S+/g)?.length ?? 0;
+  const file = {
+    schemaVersion: 1,
+    postId: draftId,
+    revision,
+    publishedAt: new Date().toISOString(),
+    author: { id: user.$id, name: typeof user.name === "string" ? user.name : "" },
+    title: draft.title.trim(),
+    category: textField("category"),
+    coverUrl: textField("cover_url"),
+    summary: textField("summary"),
+    markdown: draft.markdown,
+    readingTimeMinutes: Math.max(1, Math.ceil(words / 200)),
+  };
+  const key = `blog_files/${draftId}/v${revision}.json`;
+  const contents = JSON.stringify(file);
+  if (new TextEncoder().encode(contents).byteLength > MAX_BLOG_BYTES) {
+    throw new HttpError(413, "Published JSON exceeds the 8 MiB limit");
+  }
+  const written = await env.BLOG_BUCKET.put(key, contents, {
+    onlyIf: new Headers({ "If-None-Match": "*" }),
+    httpMetadata: {
+      contentType: "application/json; charset=utf-8",
+      cacheControl: "public, max-age=31536000, immutable",
+    },
+  });
+  if (written === null) {
+    const existing = await env.BLOG_BUCKET.get(key);
+    if (!existing || existing.size > MAX_BLOG_BYTES) {
+      throw new HttpError(409, "The existing publication cannot be verified");
+    }
+    const saved = await readJsonLimited(existing, MAX_BLOG_BYTES, 502);
+    if (saved.postId !== draftId || saved.revision !== revision || saved.author?.id !== user.$id) {
+      throw new HttpError(409, "The publication version is already in use");
+    }
+    const { markdown: ignoredMarkdown, ...metadata } = saved;
+    return { key, metadata };
+  }
+  const { markdown: ignoredMarkdown, ...metadata } = file;
+  return { key, metadata };
+}
+
+async function readJsonLimited(source, limit, invalidStatus) {
+  if (!source.body) throw new HttpError(invalidStatus, "A JSON body is required");
+  const reader = source.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > limit) {
+      await reader.cancel();
+      throw new HttpError(413, `JSON exceeds the ${limit} byte limit`);
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  text += decoder.decode();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(invalidStatus, "Invalid JSON");
+  }
 }
 
 // Accept only requests carrying a valid Appwrite JWT from a signed-in user.

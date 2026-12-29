@@ -1,6 +1,7 @@
 import 'package:appwrite/appwrite.dart';
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_blog_drafts.dart';
+import 'package:moviewebapp/app/core/responses/appwrite_blog_publisher.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/views/auth_screen/email_login_dialog.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
@@ -27,6 +28,7 @@ class BlogDraftEditor extends StatelessWidget {
         : null;
     return MdEditor(
       draftRepository: AppwriteBlogDrafts(TablesDB(auth.client)),
+      publisher: AppwriteBlogPublisher(Functions(auth.client)),
       userId: user?.$id,
       canSaveDrafts: verified,
       accessMessage: message,

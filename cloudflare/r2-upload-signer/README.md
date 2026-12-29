@@ -113,3 +113,45 @@ Response `200`:
 Then `PUT` the file bytes to `uploadUrl` with the same `Content-Type`. R2 returns `200` on success.
 
 Errors are `{ "error": "..." }` with status `401` (not logged in), `400` (bad size), `413` (too large), `415` (type not allowed), `502` (Appwrite unreachable), or `500`.
+
+## Blog publishing
+
+The editor saves the Markdown body and details in the private `blog_drafts`
+table. The `blog-publish` Appwrite Function checks the authenticated verified
+user, calls `POST /publish-blog` on this Worker, and writes publication metadata
+to the private `blog_posts` table using its ephemeral API key. The Worker
+independently checks the user, draft ownership and revision before writing
+`blog_files/<draftId>/v<revision>.json` in the `friday-movies` R2 bucket.
+The JSON contains the Markdown body and publication details. Republishing the
+same revision reuses the existing file; a changed revision gets a new file.
+Both the Appwrite draft response and the resulting JSON are limited to 8 MiB.
+
+To enable this feature:
+
+1. Deploy this Worker with the `BLOG_BUCKET` binding and `APPWRITE_DATABASE_ID`
+   from `wrangler.toml`, retaining the existing upload secrets and configuration.
+   The binding targets the existing `friday-movies` bucket.
+2. Create and deploy an Appwrite Function with ID `blog-publish`, a Node.js
+   runtime with native `fetch`, entrypoint `src/main.js`, and source directory
+   `appwrite/functions/blog-publish`. Grant its ephemeral key `rows.write` and
+   allow execution by verified users. The Function uses Appwrite's built-in
+   endpoint and project environment variables; its Worker URL and database ID
+   currently target the configured project in `src/main.js`.
+3. Keep `blog_posts` table-level permissions empty and row security enabled.
+   The Function grants each author read access to their own metadata; writes go
+   through the Function. `blog_drafts` must be configured for the existing
+   owner-only draft workflow. A public listing or reader requires a separate
+   design and is not included.
+4. Test with a verified account and inspect the resulting metadata and R2
+   object. A local Worker dry run does not verify deployment or permissions.
+
+The bucket and its `cdn.thefridaymovies.com` domain are public. Publishing
+makes the JSON publicly readable by URL, including older versions. R2 writes
+and Appwrite metadata updates are not atomic: even a failed publication can
+leave a public file, and the Worker endpoint can create such a file without
+the metadata step. Do not publish content that must remain private. The app
+confirms this before publishing.
+
+These changes do not establish or guarantee a throughput target such as
+100,000 requests per second; capacity, caching, quotas, and production load
+testing require separate work.

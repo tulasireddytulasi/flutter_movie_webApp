@@ -16,8 +16,12 @@ original account. The editor asks before discarding changes when leaving after a
 failed save. Browser reloads or closing the tab can still lose unsaved changes.
 Concurrent changes are checked against the draft revision; copy unsaved edits
 before leaving and reopening a draft if a conflict is reported.
-The Markdown body and details are stored in the `blog_drafts` table. Publishing
-to Cloudflare R2 is not implemented yet.
+The Markdown body and details are stored in the `blog_drafts` table. The Publish
+action saves the draft and creates versioned JSON in Cloudflare R2, with private
+publication metadata in `blog_posts`. Publishing requires the Worker and Appwrite
+Function to be deployed and configured as described in
+[the Worker setup](cloudflare/r2-upload-signer/README.md#blog-publishing).
+The public blog reader is not implemented yet.
 It includes a scrollable monospace raw editor and live line/word counts and cursor
 position. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and
