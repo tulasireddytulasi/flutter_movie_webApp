@@ -22,8 +22,8 @@ and inline node types. `MarkdownBlockParser` converts headings, paragraphs,
 blockquotes, lists, fenced code and diagrams, and standalone images into that
 AST. Block parsing currently leaves inline content as raw text.
 `MarkdownInlineParser` parses bold, italic, code spans, links, inline images,
-and custom styled spans into inline AST nodes. The block parser does not yet
-invoke it, and preview rendering is not implemented.
+and custom styled spans into inline AST nodes. The block parser applies it to
+heading, paragraph, quote, and list content. Preview rendering is not implemented.
 
 ## Getting Started
 

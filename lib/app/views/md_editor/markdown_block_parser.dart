@@ -1,16 +1,19 @@
 import 'markdown_ast.dart';
+import 'markdown_inline_parser.dart';
 
 final class MarkdownBlockParser {
-  const MarkdownBlockParser();
+  const MarkdownBlockParser({this.inlineParser = const MarkdownInlineParser()});
+
+  final MarkdownInlineParser inlineParser;
 
   MarkdownDocument parse(String source) {
     final normalized = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-    return _BlockReader(normalized.split('\n')).parse();
+    return _BlockReader(normalized.split('\n'), inlineParser).parse();
   }
 }
 
 final class _BlockReader {
-  _BlockReader(this._lines);
+  _BlockReader(this._lines, this._inlineParser);
 
   static final _fenceStart = RegExp(r'^ {0,3}(`{3,}|~{3,})(.*)$');
   static final _heading = RegExp(r'^ {0,3}(#{1,6})(?:[ \t]+(.*?)|[ \t]*)$');
@@ -24,6 +27,7 @@ final class _BlockReader {
   );
 
   final List<String> _lines;
+  final MarkdownInlineParser _inlineParser;
   var _offset = 0;
 
   MarkdownDocument parse() => MarkdownDocument(blocks: _readBlocks());
@@ -102,7 +106,7 @@ final class _BlockReader {
     content = content.replaceFirst(RegExp(r'[ \t]+#+[ \t]*$'), '');
     return MarkdownHeading(
       level: match.group(1)!.length,
-      children: [MarkdownText(content)],
+      children: _inlineParser.parse(content),
     );
   }
 
@@ -114,7 +118,9 @@ final class _BlockReader {
       quotedLines.add(match.group(1)!);
       _offset++;
     }
-    return MarkdownBlockquote(blocks: _BlockReader(quotedLines).parse().blocks);
+    return MarkdownBlockquote(
+      blocks: _BlockReader(quotedLines, _inlineParser).parse().blocks,
+    );
   }
 
   MarkdownListBlock _readList(RegExpMatch firstMarker) {
@@ -172,7 +178,9 @@ final class _BlockReader {
       }
 
       items.add(
-        MarkdownListItem(blocks: _BlockReader(itemLines).parse().blocks),
+        MarkdownListItem(
+          blocks: _BlockReader(itemLines, _inlineParser).parse().blocks,
+        ),
       );
       if (_offset >= _lines.length) break;
 
@@ -215,7 +223,7 @@ final class _BlockReader {
       lines.add(_lines[_offset].trim());
       _offset++;
     }
-    return MarkdownParagraph(children: [MarkdownText(lines.join('\n'))]);
+    return MarkdownParagraph(children: _inlineParser.parse(lines.join('\n')));
   }
 
   bool _startsBlock(String line) =>
