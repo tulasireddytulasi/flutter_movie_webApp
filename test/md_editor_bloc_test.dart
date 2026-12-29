@@ -1,7 +1,70 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_bloc.dart';
+import 'package:moviewebapp/app/views/md_editor/md_editor_document.dart';
 
 void main() {
+  test(
+    'document updates preserve frame state and selection-only changes',
+    () async {
+      final bloc = MdEditorBloc();
+      bloc.add(const ToggleEditorSidebar());
+      bloc.add(
+        UpdateEditorDocument(
+          MdEditorDocument(
+            text: 'one\n\n two\tthree\n',
+            selectionBase: 0,
+            selectionExtent: 7,
+          ),
+        ),
+      );
+      expect(bloc.state.document.lineCount, 4);
+      expect(bloc.state.document.wordCount, 3);
+      expect(bloc.state.document.cursorLine, 3);
+      expect(bloc.state.document.cursorColumn, 3);
+      final previous = bloc.state.document;
+      bloc.add(
+        UpdateEditorDocument(
+          MdEditorDocument(
+            text: previous.text,
+            selectionBase: 3,
+            selectionExtent: 3,
+          ),
+        ),
+      );
+      expect(bloc.state.sidebarVisible, isFalse);
+      expect(bloc.state.document.cursorLine, 1);
+      expect(bloc.state.document.cursorColumn, 4);
+      expect(previous.selectionExtent, 7);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'document metrics handle empty text, CRLF and unavailable selection',
+    () {
+      final empty = MdEditorDocument();
+      expect(empty.lineCount, 1);
+      expect(empty.wordCount, 0);
+      expect(empty.cursorLine, 1);
+      expect(empty.cursorColumn, 1);
+      final multiline = MdEditorDocument(
+        text: 'a\r\nb\r\n',
+        selectionBase: 6,
+        selectionExtent: 6,
+      );
+      expect(multiline.lineCount, 3);
+      expect(multiline.wordCount, 2);
+      expect(multiline.cursorLine, 3);
+      expect(multiline.cursorColumn, 1);
+      final unselected = MdEditorDocument(
+        selectionBase: -1,
+        selectionExtent: -1,
+      );
+      expect(unselected.cursorLine, isNull);
+      expect(unselected.cursorColumn, isNull);
+    },
+  );
+
   test(
     'events emit immutable state without resetting other frame settings',
     () async {

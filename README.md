@@ -5,8 +5,10 @@ A new Flutter project.
 ## Markdown editor frame
 
 Open the editor using the floating action button on the Blogs screen.
-It currently contains placeholders only; editing and Markdown rendering are not
-implemented yet.
+It includes a scrollable monospace raw editor and live line/word counts and cursor
+position. Preview rendering is still a placeholder. Counts reflect raw source:
+words are whitespace-separated tokens, lines include empty/trailing lines, and
+cursor positions are one-based (columns use Flutter's UTF-16 text offsets).
 Editor state is managed by a package-free Dart stream BLoC with immutable state
 and typed events; the frame only renders state and dispatches events.
 

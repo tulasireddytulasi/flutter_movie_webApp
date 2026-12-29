@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: MdEditor()));
 
     expect(find.text('File explorer coming soon'), findsOneWidget);
-    expect(find.text('Editor placeholder'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Preview placeholder'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Hide sidebar'));
@@ -19,12 +19,12 @@ void main() {
 
     await tester.tap(find.text('Editor'));
     await tester.pump();
-    expect(find.text('Editor placeholder'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Preview placeholder'), findsNothing);
 
     await tester.tap(find.text('Preview'));
     await tester.pump();
-    expect(find.text('Editor placeholder'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
     expect(find.text('Preview placeholder'), findsOneWidget);
 
     await tester.tap(find.text('Split'));
@@ -32,7 +32,7 @@ void main() {
     await tester.tap(find.byTooltip('Show sidebar'));
     await tester.pump();
     expect(find.text('File explorer coming soon'), findsOneWidget);
-    expect(find.text('Editor placeholder'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Preview placeholder'), findsOneWidget);
   });
 
@@ -52,6 +52,62 @@ void main() {
       tester.getSize(find.text('Preview placeholder')).width,
       greaterThan(0),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('editing updates status and survives layout and view changes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    expect(find.text('Lines: 1    Words: 0    Ln 1, Col 1'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '# Hello\nTwo words');
+    await tester.pump();
+    expect(find.text('Lines: 2    Words: 4    Ln 2, Col 10'), findsOneWidget);
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    controller.selection = const TextSelection(baseOffset: 10, extentOffset: 2);
+    await tester.pump();
+    expect(find.text('Lines: 2    Words: 4    Ln 1, Col 3'), findsOneWidget);
+
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Split'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hide sidebar'));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller,
+      same(controller),
+    );
+    expect(controller.text, '# Hello\nTwo words');
+    expect(
+      controller.selection,
+      const TextSelection(baseOffset: 10, extentOffset: 2),
+    );
+    expect(find.text('Preview placeholder'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    expect(find.text('Lines: 1    Words: 0    Ln 1, Col 1'), findsOneWidget);
+  });
+
+  testWidgets('long documents scroll within the editor pane', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    await tester.enterText(
+      find.byType(TextField),
+      List.generate(100, (index) => 'Line $index').join('\n'),
+    );
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style?.fontFamily, 'monospace');
+    expect(field.scrollController!.position.maxScrollExtent, greaterThan(0));
+    field.scrollController!.jumpTo(0);
+    await tester.drag(find.byType(TextField), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(field.scrollController!.offset, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 

@@ -3,12 +3,20 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'md_editor_bloc.dart';
+import 'md_editor_document.dart';
+import 'md_editor_text_pane.dart';
 
 class MdEditorFrame extends StatelessWidget {
-  const MdEditorFrame({super.key, required this.state, required this.onEvent});
+  const MdEditorFrame({
+    super.key,
+    required this.state,
+    required this.onEvent,
+    required this.textController,
+  });
 
   final MdEditorState state;
   final ValueChanged<MdEditorEvent> onEvent;
+  final TextEditingController textController;
 
   @override
   Widget build(BuildContext context) {
@@ -82,18 +90,17 @@ class MdEditorFrame extends StatelessWidget {
             ),
           ),
           Divider(height: 1, color: colors.outlineVariant),
-          const _StatusBar(),
+          _StatusBar(document: state.document),
         ],
       ),
     );
   }
 
   Widget _buildWorkspace(ColorScheme colors) {
-    const editor = _WorkspacePane(
+    final editor = _WorkspacePane(
       title: 'EDITOR',
       icon: Icons.edit_note,
-      message: 'Editor placeholder',
-      detail: 'Your Markdown editor will appear here.',
+      content: MdEditorTextPane(controller: textController),
     );
     const preview = _WorkspacePane(
       title: 'PREVIEW',
@@ -239,14 +246,16 @@ class _WorkspacePane extends StatelessWidget {
   const _WorkspacePane({
     required this.title,
     required this.icon,
-    required this.message,
-    required this.detail,
+    this.message = '',
+    this.detail = '',
+    this.content,
   });
 
   final String title;
   final IconData icon;
   final String message;
   final String detail;
+  final Widget? content;
 
   @override
   Widget build(BuildContext context) {
@@ -274,31 +283,33 @@ class _WorkspacePane extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 36, color: colors.outline),
-                  const SizedBox(height: 12),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleSmall,
+          child:
+              content ??
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 36, color: colors.outline),
+                      const SizedBox(height: 12),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        detail,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    detail,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
         ),
       ],
     );
@@ -306,7 +317,9 @@ class _WorkspacePane extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar();
+  const _StatusBar({required this.document});
+
+  final MdEditorDocument document;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +334,8 @@ class _StatusBar extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              'Lines: --    Words: --    Ln --, Col --',
+              'Lines: ${document.lineCount}    Words: ${document.wordCount}    '
+              'Ln ${document.cursorLine ?? '--'}, Col ${document.cursorColumn ?? '--'}',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

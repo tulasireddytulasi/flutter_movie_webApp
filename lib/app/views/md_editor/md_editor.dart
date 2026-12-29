@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'md_editor_bloc.dart';
+import 'md_editor_document.dart';
 import 'md_editor_frame.dart';
 
 class MdEditor extends StatefulWidget {
@@ -14,9 +15,46 @@ class MdEditor extends StatefulWidget {
 
 class _MdEditorState extends State<MdEditor> {
   final _bloc = MdEditorBloc();
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    final document = _bloc.state.document;
+    _textController = TextEditingController.fromValue(
+      TextEditingValue(
+        text: document.text,
+        selection: TextSelection(
+          baseOffset: document.selectionBase,
+          extentOffset: document.selectionExtent,
+        ),
+      ),
+    )..addListener(_onEditingChanged);
+  }
+
+  void _onEditingChanged() {
+    final value = _textController.value;
+    final document = _bloc.state.document;
+    if (value.text == document.text &&
+        value.selection.baseOffset == document.selectionBase &&
+        value.selection.extentOffset == document.selectionExtent) {
+      return;
+    }
+    _bloc.add(
+      UpdateEditorDocument(
+        MdEditorDocument(
+          text: value.text,
+          selectionBase: value.selection.baseOffset,
+          selectionExtent: value.selection.extentOffset,
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
+    _textController.removeListener(_onEditingChanged);
+    _textController.dispose();
     unawaited(_bloc.close());
     super.dispose();
   }
@@ -25,7 +63,10 @@ class _MdEditorState extends State<MdEditor> {
   Widget build(BuildContext context) => StreamBuilder<MdEditorState>(
     stream: _bloc.stream,
     initialData: _bloc.state,
-    builder: (context, snapshot) =>
-        MdEditorFrame(state: snapshot.requireData, onEvent: _bloc.add),
+    builder: (context, snapshot) => MdEditorFrame(
+      state: snapshot.requireData,
+      onEvent: _bloc.add,
+      textController: _textController,
+    ),
   );
 }

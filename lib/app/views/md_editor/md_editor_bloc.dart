@@ -1,26 +1,32 @@
 import 'dart:async';
 
+import 'md_editor_document.dart';
+
 enum MdEditorViewMode { editor, split, preview }
 
 final class MdEditorState {
-  const MdEditorState({
+  MdEditorState({
     this.sidebarVisible = true,
     this.viewMode = MdEditorViewMode.split,
     this.editorFraction = 0.5,
-  });
+    MdEditorDocument? document,
+  }) : document = document ?? MdEditorDocument();
 
   final bool sidebarVisible;
   final MdEditorViewMode viewMode;
   final double editorFraction;
+  final MdEditorDocument document;
 
   MdEditorState copyWith({
     bool? sidebarVisible,
     MdEditorViewMode? viewMode,
     double? editorFraction,
+    MdEditorDocument? document,
   }) => MdEditorState(
     sidebarVisible: sidebarVisible ?? this.sidebarVisible,
     viewMode: viewMode ?? this.viewMode,
     editorFraction: editorFraction ?? this.editorFraction,
+    document: document ?? this.document,
   );
 }
 
@@ -36,6 +42,12 @@ final class SelectEditorViewMode extends MdEditorEvent {
   const SelectEditorViewMode(this.mode);
 
   final MdEditorViewMode mode;
+}
+
+final class UpdateEditorDocument extends MdEditorEvent {
+  const UpdateEditorDocument(this.document);
+
+  final MdEditorDocument document;
 }
 
 final class ResizeEditorSplit extends MdEditorEvent {
@@ -62,7 +74,7 @@ final class ResizeEditorSplit extends MdEditorEvent {
 
 final class MdEditorBloc {
   final _states = StreamController<MdEditorState>.broadcast();
-  MdEditorState _state = const MdEditorState();
+  MdEditorState _state = MdEditorState();
 
   MdEditorState get state => _state;
   Stream<MdEditorState> get stream => _states.stream;
@@ -76,6 +88,9 @@ final class MdEditorBloc {
         sidebarVisible: !_state.sidebarVisible,
       ),
       SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
+      UpdateEditorDocument(:final document) => _state.copyWith(
+        document: document,
+      ),
       ResizeEditorSplit(:final deltaFraction, :final minFraction) =>
         _state.copyWith(
           editorFraction:
