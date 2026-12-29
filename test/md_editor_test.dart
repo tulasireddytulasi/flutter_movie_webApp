@@ -226,6 +226,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('desktop editor pane has a single scrollbar', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.windows),
+        home: const MdEditor(),
+      ),
+    );
+    await tester.tap(find.text('Editor'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField),
+      List.generate(100, (index) => 'Line $index').join('\n'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scrollbar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('divider accumulates drag updates between frames', (
     tester,
   ) async {
