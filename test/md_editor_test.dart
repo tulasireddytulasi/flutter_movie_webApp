@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
+import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
 
 void main() {
   testWidgets('toolbar formats text and restores input focus and selection', (
@@ -23,7 +24,7 @@ void main() {
       const TextSelection(baseOffset: 2, extentOffset: 7),
     );
     expect(field.focusNode!.hasFocus, isTrue);
-    expect(find.text('Preview placeholder'), findsOneWidget);
+    expect(find.text('hello'), findsWidgets);
 
     await tester.tap(find.byTooltip('Link'));
     await tester.pumpAndSettle();
@@ -37,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Heading 2'));
     await tester.pumpAndSettle();
-    expect(field.controller!.text, '## Heading');
+    expect(field.controller!.text, '##Heading');
     expect(
       field.controller!.selection.textInside(field.controller!.text),
       'Heading',
@@ -85,7 +86,10 @@ void main() {
 
     expect(find.text('File explorer coming soon'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Preview placeholder'), findsOneWidget);
+    expect(
+      find.text('Your Markdown preview will appear here as you write.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('Hide sidebar'));
     await tester.pump();
@@ -94,12 +98,18 @@ void main() {
     await tester.tap(find.text('Editor'));
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Preview placeholder'), findsNothing);
+    expect(
+      find.text('Your Markdown preview will appear here as you write.'),
+      findsNothing,
+    );
 
     await tester.tap(find.text('Preview'));
     await tester.pump();
     expect(find.byType(TextField), findsNothing);
-    expect(find.text('Preview placeholder'), findsOneWidget);
+    expect(
+      find.text('Your Markdown preview will appear here as you write.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Split'));
     await tester.pump();
@@ -107,7 +117,10 @@ void main() {
     await tester.pump();
     expect(find.text('File explorer coming soon'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Preview placeholder'), findsOneWidget);
+    expect(
+      find.text('Your Markdown preview will appear here as you write.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('divider resizes and keeps both panes visible', (tester) async {
@@ -121,11 +134,11 @@ void main() {
 
     await tester.drag(divider, const Offset(2000, 0));
     await tester.pump();
-    expect(find.text('Preview placeholder'), findsOneWidget);
     expect(
-      tester.getSize(find.text('Preview placeholder')).width,
-      greaterThan(0),
+      find.text('Your Markdown preview will appear here as you write.'),
+      findsOneWidget,
     );
+    expect(tester.getSize(find.byType(MarkdownPreview)).width, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 
@@ -135,15 +148,15 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: MdEditor()));
     expect(find.text('Lines: 1    Words: 0    Ln 1, Col 1'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '# Hello\nTwo words');
+    await tester.enterText(find.byType(TextField), '#Hello\nTwo words');
     await tester.pump();
-    expect(find.text('Lines: 2    Words: 4    Ln 2, Col 10'), findsOneWidget);
+    expect(find.text('Lines: 2    Words: 3    Ln 2, Col 10'), findsOneWidget);
     final controller = tester
         .widget<TextField>(find.byType(TextField))
         .controller!;
     controller.selection = const TextSelection(baseOffset: 10, extentOffset: 2);
     await tester.pump();
-    expect(find.text('Lines: 2    Words: 4    Ln 1, Col 3'), findsOneWidget);
+    expect(find.text('Lines: 2    Words: 3    Ln 1, Col 3'), findsOneWidget);
 
     await tester.tap(find.text('Preview'));
     await tester.pumpAndSettle();
@@ -156,17 +169,45 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller,
       same(controller),
     );
-    expect(controller.text, '# Hello\nTwo words');
+    expect(controller.text, '#Hello\nTwo words');
     expect(
       controller.selection,
       const TextSelection(baseOffset: 10, extentOffset: 2),
     );
-    expect(find.text('Preview placeholder'), findsOneWidget);
+    expect(find.text('Two words'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '');
     await tester.pump();
     expect(find.text('Lines: 1    Words: 0    Ln 1, Col 1'), findsOneWidget);
   });
+
+  testWidgets(
+    'preview renders parsed editor content and updates while typing',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+      final editor = find.byType(TextField);
+      await tester.enterText(editor, '#Live preview\n\nA **bold** paragraph.');
+      await tester.pump();
+
+      expect(find.text('Live preview'), findsOneWidget);
+      expect(find.text('A bold paragraph.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(
+        editor,
+        '#Updated preview\n\nText **stays live**.',
+      );
+      await tester.pump();
+      expect(find.text('Live preview'), findsNothing);
+      expect(find.text('Updated preview'), findsOneWidget);
+      expect(find.text('Text stays live.'), findsOneWidget);
+
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Updated preview'), findsOneWidget);
+    },
+  );
 
   testWidgets('long documents scroll within the editor pane', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: MdEditor()));

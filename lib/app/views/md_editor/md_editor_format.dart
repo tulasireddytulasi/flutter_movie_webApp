@@ -108,7 +108,7 @@ final class MdEditorFormatter {
     final nextBreak = document.text.indexOf('\n', lastOffset);
     final lineEnd = nextBreak == -1 ? document.text.length : nextBreak;
     final region = document.text.substring(lineStart, lineEnd);
-    final prefix = '${'#' * level} ';
+    final prefix = '#' * level;
 
     if (region.isEmpty) {
       return MdEditorDocument(
@@ -127,7 +127,7 @@ final class MdEditorFormatter {
     final formatted = <String>[];
     for (final line in lines) {
       final oldPrefix =
-          RegExp(r'^ {0,3}#{1,6}(?:[ \t]+|$)').firstMatch(line)?.end ?? 0;
+          RegExp(r'^ {0,3}#{1,6}(?!#)(?:[ \t]+)?').firstMatch(line)?.end ?? 0;
       oldPrefixes.add(oldPrefix);
       formatted.add('$prefix${line.substring(oldPrefix)}');
     }

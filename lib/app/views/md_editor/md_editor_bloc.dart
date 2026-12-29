@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'md_editor_document.dart';
 import 'md_editor_format.dart';
+import 'markdown_ast.dart';
+import 'markdown_block_parser.dart';
 
 enum MdEditorViewMode { editor, split, preview }
 
@@ -11,23 +13,28 @@ final class MdEditorState {
     this.viewMode = MdEditorViewMode.split,
     this.editorFraction = 0.5,
     MdEditorDocument? document,
-  }) : document = document ?? MdEditorDocument();
+    MarkdownDocument? parsedDocument,
+  }) : document = document ?? MdEditorDocument(),
+       parsedDocument = parsedDocument ?? MarkdownDocument(blocks: const []);
 
   final bool sidebarVisible;
   final MdEditorViewMode viewMode;
   final double editorFraction;
   final MdEditorDocument document;
+  final MarkdownDocument parsedDocument;
 
   MdEditorState copyWith({
     bool? sidebarVisible,
     MdEditorViewMode? viewMode,
     double? editorFraction,
     MdEditorDocument? document,
+    MarkdownDocument? parsedDocument,
   }) => MdEditorState(
     sidebarVisible: sidebarVisible ?? this.sidebarVisible,
     viewMode: viewMode ?? this.viewMode,
     editorFraction: editorFraction ?? this.editorFraction,
     document: document ?? this.document,
+    parsedDocument: parsedDocument ?? this.parsedDocument,
   );
 }
 
@@ -80,6 +87,10 @@ final class ResizeEditorSplit extends MdEditorEvent {
 }
 
 final class MdEditorBloc {
+  MdEditorBloc({MarkdownBlockParser parser = const MarkdownBlockParser()})
+    : _parser = parser;
+
+  final MarkdownBlockParser _parser;
   final _states = StreamController<MdEditorState>.broadcast();
   MdEditorState _state = MdEditorState();
 
@@ -95,11 +106,9 @@ final class MdEditorBloc {
         sidebarVisible: !_state.sidebarVisible,
       ),
       SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
-      UpdateEditorDocument(:final document) => _state.copyWith(
-        document: document,
-      ),
-      ApplyEditorFormat(:final format) => _state.copyWith(
-        document: MdEditorFormatter.apply(_state.document, format),
+      UpdateEditorDocument(:final document) => _withDocument(document),
+      ApplyEditorFormat(:final format) => _withDocument(
+        MdEditorFormatter.apply(_state.document, format),
       ),
       ResizeEditorSplit(:final deltaFraction, :final minFraction) =>
         _state.copyWith(
@@ -111,6 +120,13 @@ final class MdEditorBloc {
     };
     _states.add(_state);
   }
+
+  MdEditorState _withDocument(MdEditorDocument document) => _state.copyWith(
+    document: document,
+    parsedDocument: document.text == _state.document.text
+        ? _state.parsedDocument
+        : _parser.parse(document.text),
+  );
 
   Future<void> close() => _states.close();
 }

@@ -16,7 +16,7 @@ final class _BlockReader {
   _BlockReader(this._lines, this._inlineParser);
 
   static final _fenceStart = RegExp(r'^ {0,3}(`{3,}|~{3,})(.*)$');
-  static final _heading = RegExp(r'^ {0,3}(#{1,6})(?:[ \t]+(.*?)|[ \t]*)$');
+  static final _heading = RegExp(r'^ {0,3}(#{1,6})(?!#)[ \t]*(.*?)$');
   static final _quote = RegExp(r'^ {0,3}> ?(.*)$');
   static final _image = RegExp(r'^ {0,3}!\[([^\]]*)\]\((.*)\)[ \t]*$');
   static final _imageDestination = RegExp(

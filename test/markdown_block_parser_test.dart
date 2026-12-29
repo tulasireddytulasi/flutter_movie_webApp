@@ -7,7 +7,7 @@ void main() {
 
   test('parses ATX headings and joins paragraph soft wraps', () {
     final document = parser.parse(
-      '# **Title** ###\n## Second\n###### Small\n\nFirst line\nsecond *line*',
+      '#**Title** ###\n## Second\n###### Small\n\nFirst line\nsecond *line*',
     );
 
     expect(document.blocks, hasLength(4));
@@ -135,7 +135,7 @@ void main() {
     expect(parser.parse('').blocks, isEmpty);
     expect(parser.parse(' \n\t\n').blocks, isEmpty);
 
-    final document = parser.parse('## A\r\n\r\nB\rC');
+    final document = parser.parse('##A\r\n\r\nB\rC');
     expect(document.blocks, hasLength(2));
     expect((document.blocks[0] as MarkdownHeading).level, 2);
     expect(
@@ -164,4 +164,25 @@ void main() {
     expect(inlineParagraph.children.first, isA<MarkdownBold>());
     expect(inlineParagraph.children[2], isA<MarkdownLink>());
   });
+
+  test(
+    'accepts headings without a separator space and retains spaced headings',
+    () {
+      final document = parser.parse('#tulsi\n\n# tulasi');
+
+      expect(document.blocks, hasLength(2));
+      expect(
+        ((document.blocks[0] as MarkdownHeading).children.single
+                as MarkdownText)
+            .value,
+        'tulsi',
+      );
+      expect(
+        ((document.blocks[1] as MarkdownHeading).children.single
+                as MarkdownText)
+            .value,
+        'tulasi',
+      );
+    },
+  );
 }

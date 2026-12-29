@@ -1,0 +1,351 @@
+import 'package:flutter/material.dart';
+
+import 'markdown_ast.dart';
+
+class MarkdownPreview extends StatelessWidget {
+  const MarkdownPreview({super.key, required this.document, this.onLinkTap});
+
+  final MarkdownDocument document;
+  final ValueChanged<String>? onLinkTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (document.blocks.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Your Markdown preview will appear here as you write.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        for (final block in document.blocks)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _BlockView(block: block, onLinkTap: onLinkTap),
+          ),
+      ],
+    );
+  }
+}
+
+class _BlockView extends StatelessWidget {
+  const _BlockView({required this.block, this.onLinkTap});
+
+  final MarkdownBlock block;
+  final ValueChanged<String>? onLinkTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return switch (block) {
+      MarkdownHeading(:final level, :final children) => Text.rich(
+        TextSpan(
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontSize: _headingSize(level),
+            fontWeight: FontWeight.bold,
+          ),
+          children: _inlineSpans(context, children, onLinkTap),
+        ),
+      ),
+      MarkdownParagraph(:final children) => Text.rich(
+        TextSpan(
+          style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
+          children: _inlineSpans(context, children, onLinkTap),
+        ),
+      ),
+      MarkdownBlockquote(:final blocks) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          border: Border(left: BorderSide(color: colors.primary, width: 3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final child in blocks)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _BlockView(block: child, onLinkTap: onLinkTap),
+              ),
+          ],
+        ),
+      ),
+      MarkdownListBlock(:final isOrdered, :final startNumber, :final items) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < items.length; index++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: Text(
+                        isOrdered ? '${startNumber + index}.' : '\u2022',
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final child in items[index].blocks)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: _BlockView(
+                                block: child,
+                                onLinkTap: onLinkTap,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      MarkdownFencedCodeBlock(:final language, :final code) => _CodeBlock(
+        language: language,
+        code: code,
+      ),
+      MarkdownSequenceDiagramBlock(:final source) => _CodeBlock(
+        language: 'sequence',
+        code: source,
+      ),
+      MarkdownFlowchartDiagramBlock(:final source) => _CodeBlock(
+        language: 'flowchart',
+        code: source,
+      ),
+      MarkdownImageBlock(:final alt, :final source) => _MarkdownImage(
+        source: source,
+        alt: alt,
+      ),
+    };
+  }
+}
+
+class _CodeBlock extends StatelessWidget {
+  const _CodeBlock({required this.code, this.language});
+
+  final String code;
+  final String? language;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (language != null) ...[
+            Text(
+              language!,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 8),
+          ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SelectableText(
+              code,
+              style: TextStyle(
+                fontFamily: 'monospace',
+                color: colors.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MarkdownImage extends StatelessWidget {
+  const _MarkdownImage({required this.source, required this.alt});
+
+  final String source;
+  final String alt;
+
+  @override
+  Widget build(BuildContext context) {
+    final uri = Uri.tryParse(source);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      return _placeholder(context);
+    }
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 360, maxWidth: 720),
+      child: Image.network(
+        source,
+        fit: BoxFit.contain,
+        alignment: Alignment.centerLeft,
+        semanticLabel: alt.isEmpty ? null : alt,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return SizedBox(
+            height: 120,
+            child: Center(
+              child: CircularProgressIndicator(
+                value: progress.expectedTotalBytes == null
+                    ? null
+                    : progress.cumulativeBytesLoaded /
+                          progress.expectedTotalBytes!,
+              ),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) => _placeholder(context),
+      ),
+    );
+  }
+
+  Widget _placeholder(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.broken_image_outlined,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              alt.isEmpty ? source : alt,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+List<InlineSpan> _inlineSpans(
+  BuildContext context,
+  Iterable<MarkdownInline> nodes,
+  ValueChanged<String>? onLinkTap,
+) {
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
+
+  return [
+    for (final node in nodes)
+      switch (node) {
+        MarkdownText(:final value) => TextSpan(text: value),
+        MarkdownBold(:final children) => TextSpan(
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          children: _inlineSpans(context, children, onLinkTap),
+        ),
+        MarkdownItalic(:final children) => TextSpan(
+          style: const TextStyle(fontStyle: FontStyle.italic),
+          children: _inlineSpans(context, children, onLinkTap),
+        ),
+        MarkdownInlineCode(:final code) => TextSpan(
+          text: code,
+          style: TextStyle(
+            fontFamily: 'monospace',
+            backgroundColor: colors.surfaceContainerHighest,
+          ),
+        ),
+        MarkdownLink(:final children, :final destination, :final title) =>
+          onLinkTap == null
+              ? TextSpan(
+                  children: _inlineSpans(context, children, onLinkTap),
+                  style: TextStyle(
+                    color: colors.primary,
+                    decoration: TextDecoration.underline,
+                  ),
+                  semanticsLabel: title,
+                )
+              : WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: Semantics(
+                    link: true,
+                    label: title ?? destination,
+                    onTap: () => onLinkTap(destination),
+                    child: InkWell(
+                      onTap: () => onLinkTap(destination),
+                      child: Text.rich(
+                        TextSpan(
+                          children: _inlineSpans(context, children, onLinkTap),
+                          style: TextStyle(
+                            color: colors.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+        MarkdownInlineImage(:final alt, :final source) => WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: _MarkdownImage(source: source, alt: alt),
+        ),
+        MarkdownStyledText(:final children, :final style) => TextSpan(
+          style: TextStyle(
+            color: _parseColor(style.color),
+            fontSize: style.size,
+            fontWeight: switch (style.weight) {
+              MarkdownFontWeight.normal => FontWeight.normal,
+              MarkdownFontWeight.bold => FontWeight.bold,
+              null => null,
+            },
+            fontFamily: style.fontFamily,
+            backgroundColor: _parseColor(style.backgroundColor),
+          ),
+          children: _inlineSpans(context, children, onLinkTap),
+        ),
+      },
+  ];
+}
+
+double _headingSize(int level) => switch (level) {
+  1 => 32,
+  2 => 28,
+  3 => 24,
+  4 => 20,
+  5 => 18,
+  _ => 16,
+};
+
+Color? _parseColor(String? value) {
+  if (value == null || !value.startsWith('#')) return null;
+  final hex = value.substring(1);
+  if (hex.length != 6 && hex.length != 8) return null;
+  final parsed = int.tryParse(hex, radix: 16);
+  if (parsed == null) return null;
+  return Color(hex.length == 6 ? 0xFF000000 | parsed : parsed);
+}

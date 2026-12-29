@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_bloc.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_document.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_format.dart';
+import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 
 void main() {
   test(
@@ -101,21 +102,21 @@ void main() {
         ),
         MdEditorFormat.heading3,
       );
-      expect(result.text, 'before\n### one\n### two\nafter');
-      expect(result.selectionBase, 22);
-      expect(result.selectionExtent, 11);
+      expect(result.text, 'before\n###one\n###two\nafter');
+      expect(result.selectionBase, 20);
+      expect(result.selectionExtent, 10);
       final caret = MdEditorFormatter.apply(
         MdEditorDocument(text: 'hello', selectionBase: 2, selectionExtent: 2),
         MdEditorFormat.heading2,
       );
-      expect(caret.text, '## hello');
-      expect(caret.selectionBase, 5);
-      expect(caret.selectionExtent, 5);
+      expect(caret.text, '##hello');
+      expect(caret.selectionBase, 4);
+      expect(caret.selectionExtent, 4);
       final template = MdEditorFormatter.apply(
         MdEditorDocument(),
         MdEditorFormat.heading1,
       );
-      expect(template.text, '# Heading');
+      expect(template.text, '#Heading');
       expect(
         template.text.substring(
           template.selectionBase,
@@ -160,6 +161,7 @@ void main() {
       expect(bloc.state.document.cursorLine, 3);
       expect(bloc.state.document.cursorColumn, 3);
       final previous = bloc.state.document;
+      final parsedDocument = bloc.state.parsedDocument;
       bloc.add(
         UpdateEditorDocument(
           MdEditorDocument(
@@ -173,6 +175,25 @@ void main() {
       expect(bloc.state.document.cursorLine, 1);
       expect(bloc.state.document.cursorColumn, 4);
       expect(previous.selectionExtent, 7);
+      expect(bloc.state.parsedDocument, same(parsedDocument));
+      bloc.add(
+        UpdateEditorDocument(
+          MdEditorDocument(
+            text: 'changed',
+            selectionBase: 7,
+            selectionExtent: 7,
+          ),
+        ),
+      );
+      expect(bloc.state.parsedDocument, isNot(same(parsedDocument)));
+      expect(
+        ((bloc.state.parsedDocument.blocks.single as MarkdownParagraph)
+                    .children
+                    .single
+                as MarkdownText)
+            .value,
+        'changed',
+      );
       await bloc.close();
     },
   );

@@ -14,6 +14,8 @@ links, and images. It wraps selections or inserts editable templates at the
 caret (or at the document end if there is no valid selection). Headings apply
 to the current/selected lines. Link/image actions select the destination when
 wrapping existing text; other templates select their placeholder text.
+Heading formatting inserts markers directly next to the heading text (for
+example, `#Heading`); the block parser accepts both this form and `# Heading`.
 Formatting is disabled in Preview-only mode.
 Editor state is managed by a package-free Dart stream BLoC with immutable state
 and typed events; the frame only renders state and dispatches events.
@@ -23,7 +25,10 @@ blockquotes, lists, fenced code and diagrams, and standalone images into that
 AST. Block parsing currently leaves inline content as raw text.
 `MarkdownInlineParser` parses bold, italic, code spans, links, inline images,
 and custom styled spans into inline AST nodes. The block parser applies it to
-heading, paragraph, quote, and list content. Preview rendering is not implemented.
+heading, paragraph, quote, and list content. `MarkdownPreview` renders the AST
+with theme-aware text, nested lists and quotes, code blocks, and image fallbacks.
+Link activation is exposed as an optional callback; external URL launching is
+left to the host app so the editor adds no platform or third-party dependency.
 
 ## Getting Started
 

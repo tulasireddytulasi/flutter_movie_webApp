@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
+import 'markdown_preview.dart';
 import 'md_editor_text_pane.dart';
 import 'md_editor_toolbar.dart';
 
@@ -107,17 +108,14 @@ class MdEditorFrame extends StatelessWidget {
   Widget _buildWorkspace(ColorScheme colors) {
     final editor = _WorkspacePane(
       title: 'EDITOR',
-      icon: Icons.edit_note,
       content: MdEditorTextPane(
         controller: textController,
         focusNode: editorFocus,
       ),
     );
-    const preview = _WorkspacePane(
+    final preview = _WorkspacePane(
       title: 'PREVIEW',
-      icon: Icons.visibility_outlined,
-      message: 'Preview placeholder',
-      detail: 'Your rendered Markdown will appear here.',
+      content: MarkdownPreview(document: state.parsedDocument),
     );
 
     if (state.viewMode == MdEditorViewMode.editor) return editor;
@@ -158,7 +156,7 @@ class MdEditorFrame extends StatelessWidget {
                 ),
               ),
             ),
-            const Expanded(child: preview),
+            Expanded(child: preview),
           ],
         );
       },
@@ -254,19 +252,10 @@ class _Sidebar extends StatelessWidget {
 }
 
 class _WorkspacePane extends StatelessWidget {
-  const _WorkspacePane({
-    required this.title,
-    required this.icon,
-    this.message = '',
-    this.detail = '',
-    this.content,
-  });
+  const _WorkspacePane({required this.title, required this.content});
 
   final String title;
-  final IconData icon;
-  final String message;
-  final String detail;
-  final Widget? content;
+  final Widget content;
 
   @override
   Widget build(BuildContext context) {
@@ -293,35 +282,7 @@ class _WorkspacePane extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(
-          child:
-              content ??
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 36, color: colors.outline),
-                      const SizedBox(height: 12),
-                      Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        detail,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-        ),
+        Expanded(child: content),
       ],
     );
   }
