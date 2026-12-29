@@ -133,8 +133,12 @@ class _MdEditorState extends State<MdEditor> {
                 onHorizontalDragUpdate: (details) {
                   if (available == 0) return;
                   setState(() {
+                    final currentWidth = (available * _editorFraction).clamp(
+                      minPaneWidth,
+                      available - minPaneWidth,
+                    );
                     _editorFraction =
-                        ((editorWidth + details.delta.dx) / available).clamp(
+                        ((currentWidth + details.delta.dx) / available).clamp(
                           minPaneWidth / available,
                           1 - minPaneWidth / available,
                         );

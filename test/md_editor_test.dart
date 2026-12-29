@@ -55,6 +55,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('divider accumulates drag updates between frames', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    final divider = find.byKey(const ValueKey('workspace-divider'));
+    final gesture = await tester.startGesture(tester.getCenter(divider));
+    await gesture.moveBy(const Offset(20, 0));
+    await tester.pump();
+    final initialX = tester.getCenter(divider).dx;
+
+    await gesture.moveBy(const Offset(30, 0));
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+
+    expect(tester.getCenter(divider).dx - initialX, closeTo(60, 0.1));
+    await gesture.moveBy(const Offset(-15, 0));
+    await gesture.moveBy(const Offset(-15, 0));
+    await tester.pump();
+    expect(tester.getCenter(divider).dx - initialX, closeTo(30, 0.1));
+    await gesture.up();
+  });
+
   testWidgets('back button fits and returns from a narrow editor', (
     tester,
   ) async {
