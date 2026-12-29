@@ -28,6 +28,7 @@ void main() {
             MarkdownLink(
               children: [const MarkdownText('link')],
               destination: 'https://example.com',
+              title: 'Link title',
             ),
             const MarkdownText(' '),
             const MarkdownInlineImage(alt: 'Inline art', source: 'art.png'),

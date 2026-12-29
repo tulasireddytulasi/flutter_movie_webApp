@@ -287,7 +287,6 @@ List<InlineSpan> _inlineSpans(
                     color: colors.primary,
                     decoration: TextDecoration.underline,
                   ),
-                  semanticsLabel: title,
                 )
               : WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
