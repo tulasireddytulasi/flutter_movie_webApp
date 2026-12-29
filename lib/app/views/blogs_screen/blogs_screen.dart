@@ -20,6 +20,11 @@ class BlogsScreen extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => BlogProvider()..fetchBlogs(),
       child: Scaffold(
+        floatingActionButton: FloatingActionButton(
+          tooltip: 'Open Markdown editor',
+          onPressed: () => context.push('/markdown-editor'),
+          child: const Icon(Icons.edit_note),
+        ),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,

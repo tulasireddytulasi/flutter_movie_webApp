@@ -2,6 +2,12 @@
 
 A new Flutter project.
 
+## Markdown editor frame
+
+Open the editor using the floating action button on the Blogs screen.
+It currently contains placeholders only; editing and Markdown rendering are not
+implemented yet.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
