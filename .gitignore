@@ -9,6 +9,9 @@
 .history
 .svn/
 
+# Windows reserved-name artifact created by accidental `> NUL` redirects
+NUL
+
 # IntelliJ related
 *.iml
 *.ipr
