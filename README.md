@@ -20,7 +20,10 @@ and typed events; the frame only renders state and dispatches events.
 The custom Markdown AST is defined in `markdown_ast.dart` using immutable block
 and inline node types. `MarkdownBlockParser` converts headings, paragraphs,
 blockquotes, lists, fenced code and diagrams, and standalone images into that
-AST. Inline syntax and preview rendering are not implemented yet.
+AST. Block parsing currently leaves inline content as raw text.
+`MarkdownInlineParser` parses bold, italic, code spans, links, inline images,
+and custom styled spans into inline AST nodes. The block parser does not yet
+invoke it, and preview rendering is not implemented.
 
 ## Getting Started
 
