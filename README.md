@@ -6,10 +6,11 @@ A new Flutter project.
 
 Open the editor using the floating action button on the Blogs screen.
 The collapsible Blog Details panel collects category, title, cover image URL,
-and summary separately from the Markdown body. Details are kept while the editor
-is open; saving and showing them in the preview are not implemented yet.
+and summary separately from the Markdown body. The preview displays these details
+above the body with sample author, reading time, and date. Details are kept while
+the editor is open; saving them is not implemented yet.
 It includes a scrollable monospace raw editor and live line/word counts and cursor
-position. Preview rendering is still a placeholder. Counts reflect raw source:
+position. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and
 cursor positions are one-based (columns use Flutter's UTF-16 text offsets).
 The formatting toolbar supports bold, italic, inline code, heading levels 1-6,

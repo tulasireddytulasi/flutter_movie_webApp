@@ -14,6 +14,7 @@ final class MdEditorState {
     this.viewMode = MdEditorViewMode.split,
     this.editorFraction = 0.5,
     this.detailsExpanded = false,
+    this.previewThemeInverted = false,
     this.blogDetails = const MdBlogDetails(),
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
@@ -24,6 +25,7 @@ final class MdEditorState {
   final MdEditorViewMode viewMode;
   final double editorFraction;
   final bool detailsExpanded;
+  final bool previewThemeInverted;
   final MdBlogDetails blogDetails;
   final MdEditorDocument document;
   final MarkdownDocument parsedDocument;
@@ -33,6 +35,7 @@ final class MdEditorState {
     MdEditorViewMode? viewMode,
     double? editorFraction,
     bool? detailsExpanded,
+    bool? previewThemeInverted,
     MdBlogDetails? blogDetails,
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
@@ -41,6 +44,7 @@ final class MdEditorState {
     viewMode: viewMode ?? this.viewMode,
     editorFraction: editorFraction ?? this.editorFraction,
     detailsExpanded: detailsExpanded ?? this.detailsExpanded,
+    previewThemeInverted: previewThemeInverted ?? this.previewThemeInverted,
     blogDetails: blogDetails ?? this.blogDetails,
     document: document ?? this.document,
     parsedDocument: parsedDocument ?? this.parsedDocument,
@@ -57,6 +61,10 @@ final class ToggleEditorSidebar extends MdEditorEvent {
 
 final class ToggleBlogDetails extends MdEditorEvent {
   const ToggleBlogDetails();
+}
+
+final class ToggleBlogPreviewTheme extends MdEditorEvent {
+  const ToggleBlogPreviewTheme();
 }
 
 enum MdBlogDetailsField { category, title, coverUrl, summary }
@@ -129,6 +137,9 @@ final class MdEditorBloc {
       ),
       ToggleBlogDetails() => _state.copyWith(
         detailsExpanded: !_state.detailsExpanded,
+      ),
+      ToggleBlogPreviewTheme() => _state.copyWith(
+        previewThemeInverted: !_state.previewThemeInverted,
       ),
       UpdateBlogDetails(:final field, :final value) => _state.copyWith(
         blogDetails: switch (field) {

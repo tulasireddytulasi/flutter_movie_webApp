@@ -2,9 +2,118 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_preview.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
 
 void main() {
+  testWidgets('blog header updates live and its theme is independent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: ThemeData.light(), home: const MdEditor()),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Article body',
+    );
+    await tester.tap(find.text('Blog Details'));
+    await tester.pumpAndSettle();
+    for (final (name, value) in [
+      ('category', 'MCU'),
+      ('title', 'Doomsday'),
+      ('coverUrl', 'not-a-network-url'),
+      ('summary', 'A movie summary'),
+    ]) {
+      final field = find.byKey(ValueKey('blog-details-$name'));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, value);
+      await tester.pump();
+    }
+
+    final preview = find.byType(MdBlogPreview);
+    expect(
+      find.descendant(of: preview, matching: find.text('MCU')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: preview, matching: find.text('Doomsday')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: preview, matching: find.text('A movie summary')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: preview, matching: find.text('Sample metadata')),
+      findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'Image unavailable: Doomsday',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('6 Min Read', findRichText: true), findsWidgets);
+
+    await tester.tap(find.byTooltip('Use dark preview'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Use light preview'), findsOneWidget);
+    final markdown = tester.element(find.byType(MarkdownPreview));
+    expect(Theme.of(markdown).brightness, Brightness.dark);
+    expect(
+      Theme.of(tester.element(find.byType(Scaffold))).brightness,
+      Brightness.light,
+    );
+    await tester.tap(find.text('Editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Split'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Use light preview'), findsOneWidget);
+
+    final titleField = find.byKey(const ValueKey('blog-details-title'));
+    await tester.ensureVisible(titleField);
+    await tester.enterText(titleField, 'Updated title');
+    await tester.pump();
+    expect(
+      find.descendant(of: preview, matching: find.text('Updated title')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Article body'),
+      200,
+      scrollable: find.descendant(
+        of: preview,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Article body'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long header content fits a narrow split preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    await tester.tap(find.text('Blog Details'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('blog-details-category')),
+      'A very long category name',
+    );
+    await tester.pump();
+    final cover = find.byKey(const ValueKey('blog-details-coverUrl'));
+    await tester.ensureVisible(cover);
+    await tester.enterText(cover, 'invalid');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'blog details survive collapse and view changes without changing the body',
     (tester) async {
@@ -277,6 +386,14 @@ void main() {
       await tester.pump();
       expect(find.text('Live preview'), findsNothing);
       expect(find.text('Updated preview'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Text stays live.'),
+        150,
+        scrollable: find.descendant(
+          of: find.byType(MdBlogPreview),
+          matching: find.byType(Scrollable),
+        ),
+      );
       expect(find.text('Text stays live.'), findsOneWidget);
 
       await tester.tap(find.text('Preview'));

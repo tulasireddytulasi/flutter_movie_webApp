@@ -3,14 +3,20 @@ import 'package:flutter/material.dart';
 import 'markdown_ast.dart';
 
 class MarkdownPreview extends StatelessWidget {
-  const MarkdownPreview({super.key, required this.document, this.onLinkTap});
+  const MarkdownPreview({
+    super.key,
+    required this.document,
+    this.onLinkTap,
+    this.header,
+  });
 
   final MarkdownDocument document;
   final ValueChanged<String>? onLinkTap;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
-    if (document.blocks.isEmpty) {
+    if (document.blocks.isEmpty && header == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -25,16 +31,73 @@ class MarkdownPreview extends StatelessWidget {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        for (final block in document.blocks)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: _BlockView(block: block, onLinkTap: onLinkTap),
+    final blocks = [
+      if (document.blocks.isEmpty)
+        const Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Your Markdown preview will appear here as you write.',
+            textAlign: TextAlign.center,
           ),
-      ],
-    );
+        ),
+      for (final block in document.blocks)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: _BlockView(block: block, onLinkTap: onLinkTap),
+        ),
+    ];
+    if (header != null) {
+      final colors = Theme.of(context).colorScheme;
+      return ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: blocks.length + 2,
+        itemBuilder: (context, index) {
+          final isHeader = index == 0;
+          final isEnd = index == blocks.length + 1;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Container(
+                key: ValueKey('blog-preview-section-$index'),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border(
+                    left: BorderSide(color: colors.outlineVariant),
+                    right: BorderSide(color: colors.outlineVariant),
+                    top: isHeader
+                        ? BorderSide(color: colors.outlineVariant)
+                        : BorderSide.none,
+                    bottom: isEnd
+                        ? BorderSide(color: colors.outlineVariant)
+                        : BorderSide.none,
+                  ),
+                  borderRadius: BorderRadius.vertical(
+                    top: isHeader ? const Radius.circular(12) : Radius.zero,
+                    bottom: isEnd ? const Radius.circular(12) : Radius.zero,
+                  ),
+                ),
+                child: isHeader
+                    ? header!
+                    : isEnd
+                    ? const SizedBox(height: 4, width: double.infinity)
+                    : Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          index == 1 ? 20 : 0,
+                          20,
+                          0,
+                        ),
+                        child: blocks[index - 1],
+                      ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return ListView(padding: const EdgeInsets.all(24), children: blocks);
   }
 }
 
@@ -131,7 +194,7 @@ class _BlockView extends StatelessWidget {
         language: 'flowchart',
         code: source,
       ),
-      MarkdownImageBlock(:final alt, :final source) => _MarkdownImage(
+      MarkdownImageBlock(:final alt, :final source) => MarkdownNetworkImage(
         source: source,
         alt: alt,
       ),
@@ -183,11 +246,17 @@ class _CodeBlock extends StatelessWidget {
   }
 }
 
-class _MarkdownImage extends StatelessWidget {
-  const _MarkdownImage({required this.source, required this.alt});
+class MarkdownNetworkImage extends StatelessWidget {
+  const MarkdownNetworkImage({
+    super.key,
+    required this.source,
+    required this.alt,
+    this.cover = false,
+  });
 
   final String source;
   final String alt;
+  final bool cover;
 
   @override
   Widget build(BuildContext context) {
@@ -196,38 +265,64 @@ class _MarkdownImage extends StatelessWidget {
     if (uri == null ||
         (uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty) {
-      return _placeholder(context);
+      return cover
+          ? AspectRatio(aspectRatio: 16 / 9, child: _placeholder(context))
+          : _placeholder(context);
     }
 
     final requestUrl = uri.toString();
+    final image = Image.network(
+      requestUrl,
+      fit: cover ? BoxFit.cover : BoxFit.contain,
+      alignment: cover ? Alignment.center : Alignment.centerLeft,
+      width: cover ? double.infinity : null,
+      height: cover ? double.infinity : null,
+      semanticLabel: alt.isEmpty ? null : alt,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        final indicator = Center(
+          child: CircularProgressIndicator(
+            value: progress.expectedTotalBytes == null
+                ? null
+                : progress.cumulativeBytesLoaded / progress.expectedTotalBytes!,
+          ),
+        );
+        return cover ? indicator : SizedBox(height: 120, child: indicator);
+      },
+      errorBuilder: (context, error, stackTrace) => _placeholder(context),
+    );
+    if (cover) {
+      return AspectRatio(aspectRatio: 16 / 9, child: image);
+    }
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 360, maxWidth: 720),
-      child: Image.network(
-        requestUrl,
-        fit: BoxFit.contain,
-        alignment: Alignment.centerLeft,
-        semanticLabel: alt.isEmpty ? null : alt,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          return SizedBox(
-            height: 120,
-            child: Center(
-              child: CircularProgressIndicator(
-                value: progress.expectedTotalBytes == null
-                    ? null
-                    : progress.cumulativeBytesLoaded /
-                          progress.expectedTotalBytes!,
-              ),
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) => _placeholder(context),
-      ),
+      child: image,
     );
   }
 
   Widget _placeholder(BuildContext context) {
     final theme = Theme.of(context);
+    if (cover) {
+      final label = 'Image unavailable: ${alt.isEmpty ? source : alt}';
+      return Tooltip(
+        message: label,
+        child: Semantics(
+          label: label,
+          child: ColoredBox(
+            color: theme.colorScheme.surfaceContainerLow,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -325,7 +420,7 @@ List<InlineSpan> _inlineSpans(
                 ),
         MarkdownInlineImage(:final alt, :final source) => WidgetSpan(
           alignment: PlaceholderAlignment.middle,
-          child: _MarkdownImage(source: source, alt: alt),
+          child: MarkdownNetworkImage(source: source, alt: alt),
         ),
         MarkdownStyledText(:final children, :final style) => TextSpan(
           style: TextStyle(

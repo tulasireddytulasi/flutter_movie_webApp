@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'md_blog_details_panel.dart';
+import 'md_blog_preview.dart';
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
-import 'markdown_preview.dart';
 import 'md_editor_text_pane.dart';
 import 'md_editor_toolbar.dart';
 
@@ -130,7 +130,12 @@ class MdEditorFrame extends StatelessWidget {
     );
     final preview = _WorkspacePane(
       title: 'PREVIEW',
-      content: MarkdownPreview(document: state.parsedDocument),
+      content: MdBlogPreview(
+        details: state.blogDetails,
+        document: state.parsedDocument,
+        themeInverted: state.previewThemeInverted,
+        onToggleTheme: () => onEvent(const ToggleBlogPreviewTheme()),
+      ),
     );
 
     if (state.viewMode == MdEditorViewMode.editor) return editor;

@@ -2,8 +2,76 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_details.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_preview.dart';
 
 void main() {
+  testWidgets('article header and body share the centered card width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MdBlogPreview(
+            details: const MdBlogDetails(title: 'Title'),
+            document: MarkdownDocument(
+              blocks: [
+                MarkdownParagraph(children: [const MarkdownText('Short body')]),
+              ],
+            ),
+            themeInverted: false,
+            onToggleTheme: () {},
+          ),
+        ),
+      ),
+    );
+    final header = find.byKey(const ValueKey('blog-preview-section-0'));
+    final body = find.byKey(const ValueKey('blog-preview-section-1'));
+    expect(tester.getSize(header).width, 780);
+    expect(tester.getSize(body).width, 780);
+    expect(tester.getTopLeft(header).dx, tester.getTopLeft(body).dx);
+    expect(tester.getTopLeft(header).dy, lessThan(tester.getTopLeft(body).dy));
+    expect(find.byType(Image), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cover uses a 16:9 crop and the shared Unsplash URL handling', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MdBlogPreview(
+            details: const MdBlogDetails(
+              title: 'Cover title',
+              coverUrl:
+                  'https://images.unsplash.com/photo-123?auto=format&w=1200',
+            ),
+            document: MarkdownDocument(blocks: const []),
+            themeInverted: false,
+            onToggleTheme: () {},
+          ),
+        ),
+      ),
+    );
+    final image = tester.widget<Image>(find.byType(Image));
+    final request = Uri.parse((image.image as NetworkImage).url);
+    expect(request.queryParameters['fm'], 'jpg');
+    expect(request.queryParameters['auto'], isNull);
+    expect(request.queryParameters['w'], '1200');
+    expect(image.fit, BoxFit.cover);
+    expect(image.semanticLabel, 'Cover title');
+    expect(
+      tester.widget<AspectRatio>(find.byType(AspectRatio)).aspectRatio,
+      16 / 9,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders block and inline AST nodes with the active theme', (
     tester,
   ) async {
