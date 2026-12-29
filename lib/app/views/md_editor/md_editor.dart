@@ -5,9 +5,24 @@ import 'package:flutter/material.dart';
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
 import 'md_editor_frame.dart';
+import 'md_draft_controller.dart';
+import 'md_draft_repository.dart';
 
 class MdEditor extends StatefulWidget {
-  const MdEditor({super.key});
+  const MdEditor({
+    super.key,
+    this.draftRepository,
+    this.userId,
+    this.canSaveDrafts = true,
+    this.accessMessage,
+    this.onSignIn,
+  });
+
+  final MdDraftRepository? draftRepository;
+  final String? userId;
+  final bool canSaveDrafts;
+  final String? accessMessage;
+  final Future<void> Function()? onSignIn;
 
   @override
   State<MdEditor> createState() => _MdEditorState();
@@ -17,6 +32,8 @@ class _MdEditorState extends State<MdEditor> {
   final _bloc = MdEditorBloc();
   late final TextEditingController _textController;
   final _editorFocus = FocusNode();
+  MdDraftController? _drafts;
+  final _allowPop = ValueNotifier(false);
 
   @override
   void initState() {
@@ -31,6 +48,33 @@ class _MdEditorState extends State<MdEditor> {
         ),
       ),
     )..addListener(_onEditingChanged);
+    final repository = widget.draftRepository;
+    if (repository != null) {
+      _drafts = MdDraftController(
+        repository: repository,
+        userId: widget.userId,
+        canSave: widget.canSaveDrafts,
+        onOpen: _openDraft,
+      );
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant MdEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.userId != oldWidget.userId ||
+        widget.canSaveDrafts != oldWidget.canSaveDrafts) {
+      _drafts?.setUser(widget.userId, canSave: widget.canSaveDrafts);
+    }
+  }
+
+  void _openDraft(MdDraft draft) {
+    final document = MdEditorDocument(text: draft.markdown);
+    _bloc.add(OpenEditorDraft(document, draft.details));
+    _textController.value = TextEditingValue(
+      text: document.text,
+      selection: const TextSelection.collapsed(offset: 0),
+    );
   }
 
   void _onEditingChanged() {
@@ -50,10 +94,12 @@ class _MdEditorState extends State<MdEditor> {
         ),
       ),
     );
+    _drafts?.update(_bloc.state.document.text, _bloc.state.blogDetails);
   }
 
   void _onEvent(MdEditorEvent event) {
     _bloc.add(event);
+    _drafts?.update(_bloc.state.document.text, _bloc.state.blogDetails);
     if (event is ApplyEditorFormat) {
       final document = _bloc.state.document;
       _textController.value = TextEditingValue(
@@ -67,11 +113,61 @@ class _MdEditorState extends State<MdEditor> {
     }
   }
 
+  Future<void> _leaveEditor() async {
+    final drafts = _drafts;
+    if (drafts == null || !drafts.beginExit()) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    try {
+      while (await drafts.flush()) {
+        if (!mounted) return;
+        _allowPop.value = true;
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+        if (!drafts.state.dirty) {
+          Navigator.of(context).pop();
+          return;
+        }
+        _allowPop.value = false;
+      }
+      if (!mounted) return;
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Unsaved changes'),
+          content: const Text(
+            'Your changes could not be saved. Stay to retry or copy them, '
+            'or leave and discard them.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Stay'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Discard and leave'),
+            ),
+          ],
+        ),
+      );
+      if (discard == true && mounted) {
+        _allowPop.value = true;
+        await WidgetsBinding.instance.endOfFrame;
+        if (mounted) Navigator.of(context).pop();
+      }
+    } finally {
+      if (mounted) drafts.endExit();
+    }
+  }
+
   @override
   void dispose() {
     _textController.removeListener(_onEditingChanged);
     _textController.dispose();
     _editorFocus.dispose();
+    _allowPop.dispose();
+    final drafts = _drafts;
+    if (drafts != null) unawaited(drafts.close());
     unawaited(_bloc.close());
     super.dispose();
   }
@@ -80,11 +176,48 @@ class _MdEditorState extends State<MdEditor> {
   Widget build(BuildContext context) => StreamBuilder<MdEditorState>(
     stream: _bloc.stream,
     initialData: _bloc.state,
-    builder: (context, snapshot) => MdEditorFrame(
-      state: snapshot.requireData,
-      onEvent: _onEvent,
-      textController: _textController,
-      editorFocus: _editorFocus,
-    ),
+    builder: (context, snapshot) {
+      final drafts = _drafts;
+      if (drafts == null) {
+        return MdEditorFrame(
+          state: snapshot.requireData,
+          onEvent: _onEvent,
+          textController: _textController,
+          editorFocus: _editorFocus,
+        );
+      }
+      return StreamBuilder<MdDraftState>(
+        stream: drafts.stream,
+        initialData: drafts.state,
+        builder: (context, draftSnapshot) {
+          final draftState = draftSnapshot.requireData;
+          return ValueListenableBuilder<bool>(
+            valueListenable: _allowPop,
+            builder: (context, allowPop, child) => PopScope(
+              canPop: allowPop,
+              onPopInvokedWithResult: (didPop, result) {
+                if (!didPop && !draftState.busy) unawaited(_leaveEditor());
+              },
+              child: MdEditorFrame(
+                state: snapshot.requireData,
+                onEvent: _onEvent,
+                textController: _textController,
+                editorFocus: _editorFocus,
+                drafts: draftState,
+                accessMessage: widget.accessMessage,
+                onSignIn: widget.onSignIn,
+                onOpenDraft: (id) {
+                  _editorFocus.unfocus();
+                  unawaited(drafts.open(id));
+                },
+                onRetrySave: () => unawaited(drafts.flush()),
+                onRefreshDrafts: () => unawaited(drafts.refresh()),
+                onMoreDrafts: () => unawaited(drafts.loadMore()),
+              ),
+            ),
+          );
+        },
+      );
+    },
   );
 }

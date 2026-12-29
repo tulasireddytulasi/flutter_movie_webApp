@@ -7,8 +7,17 @@ A new Flutter project.
 Open the editor using the floating action button on the Blogs screen.
 The collapsible Blog Details panel collects category, title, cover image URL,
 and summary separately from the Markdown body. The preview displays these details
-above the body with sample author, reading time, and date. Details are kept while
-the editor is open; saving them is not implemented yet.
+above the body with sample author, reading time, and date. Verified users can
+automatically save private drafts to Appwrite and reopen them from the sidebar.
+Saving starts after one second of inactivity; errors remain visible and can be
+retried. Changes made while signed out stay in the editor until a verified user
+signs in. If the account changes, unsaved edits remain associated with their
+original account. The editor asks before discarding changes when leaving after a
+failed save. Browser reloads or closing the tab can still lose unsaved changes.
+Concurrent changes are checked against the draft revision; copy unsaved edits
+before leaving and reopening a draft if a conflict is reported.
+The Markdown body and details are stored in the `blog_drafts` table. Publishing
+to Cloudflare R2 is not implemented yet.
 It includes a scrollable monospace raw editor and live line/word counts and cursor
 position. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and

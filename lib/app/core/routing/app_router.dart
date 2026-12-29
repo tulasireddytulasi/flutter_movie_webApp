@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/views/account_screen/account_screen.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_view_screen.dart';
+import 'package:moviewebapp/app/views/blogs_screen/blog_draft_editor.dart';
 import 'package:moviewebapp/app/views/actors_page/actors_page.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
 import 'package:moviewebapp/app/views/all_movies_screen/movies_list_screen.dart';
@@ -11,7 +12,6 @@ import 'package:moviewebapp/app/views/blogs_screen/create_blog_screen.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/dark_archive_screen.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/horror_screen_2.dart';
 import 'package:moviewebapp/app/views/dashboard/dashboard.dart';
-import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/movie_info.dart';
 import 'package:moviewebapp/app/views/navigation_menu/navigation_menu.dart';
 import 'package:moviewebapp/app/views/r2_upload_screen/r2_upload_screen.dart';
@@ -133,7 +133,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/markdown-editor',
-      builder: (context, state) => const MdEditor(),
+      builder: (context, state) => const BlogDraftEditor(),
     ),
     GoRoute(
       path: '/movie/:slug',

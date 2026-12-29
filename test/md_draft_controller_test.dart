@@ -1,0 +1,323 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_details.dart';
+import 'package:moviewebapp/app/views/md_editor/md_draft_controller.dart';
+import 'package:moviewebapp/app/views/md_editor/md_draft_repository.dart';
+import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
+
+class _Repository implements MdDraftRepository {
+  final List<MdDraft> writes = [];
+  final Map<String, MdDraft> stored = {};
+  Completer<void>? waitForSave;
+  Completer<MdDraft>? waitForRead;
+  bool loseFirstResponse = false;
+  bool failSave = false;
+  bool rejectFirstSave = false;
+
+  @override
+  String newId() => 'draft-1';
+
+  @override
+  Future<MdDraftPage> list(String ownerId, {String? after}) async =>
+      MdDraftPage(
+        drafts: [
+          for (final draft in stored.values)
+            if (draft.ownerId == ownerId)
+              MdDraftSummary(id: draft.id, title: draft.details.title),
+        ],
+        nextCursor: null,
+      );
+
+  @override
+  Future<MdDraft> read(String id) =>
+      waitForRead?.future ?? Future.value(stored[id]!);
+
+  @override
+  Future<MdDraft> save(MdDraft draft) async {
+    writes.add(draft);
+    if (failSave) throw StateError('Save unavailable');
+    if (rejectFirstSave) {
+      rejectFirstSave = false;
+      throw const MdDraftValidationException('Draft is too large');
+    }
+    final wait = waitForSave;
+    if (wait != null) {
+      waitForSave = null;
+      await wait.future;
+    }
+    final previous = stored[draft.id];
+    if (previous != null &&
+        previous.revision == draft.revision + 1 &&
+        previous.markdown == draft.markdown) {
+      return previous;
+    }
+    final saved = MdDraft(
+      id: draft.id,
+      ownerId: draft.ownerId,
+      revision: draft.revision + 1,
+      markdown: draft.markdown,
+      details: draft.details,
+    );
+    stored[draft.id] = saved;
+    if (loseFirstResponse) {
+      loseFirstResponse = false;
+      throw StateError('Connection lost after save');
+    }
+    return saved;
+  }
+}
+
+void main() {
+  const details = MdBlogDetails(title: 'Title');
+
+  test(
+    'serializes saves and writes edits made during an in-flight save',
+    () async {
+      final repository = _Repository()..waitForSave = Completer<void>();
+      final gate = repository.waitForSave!;
+      final controller = MdDraftController(
+        repository: repository,
+        userId: 'owner',
+        onOpen: (_) {},
+        debounce: const Duration(days: 1),
+      );
+      addTearDown(controller.close);
+      controller.update('first', details);
+      final saving = controller.flush();
+      controller.update('second', details);
+      expect(repository.writes.map((draft) => draft.markdown), ['first']);
+      gate.complete();
+      expect(await saving, isTrue);
+      expect(repository.writes.map((draft) => draft.markdown), [
+        'first',
+        'second',
+      ]);
+      expect(repository.writes.last.revision, 1);
+      expect(controller.state.dirty, isFalse);
+    },
+  );
+
+  test('retries the same snapshot after an uncertain save response', () async {
+    final repository = _Repository()..loseFirstResponse = true;
+    final controller = MdDraftController(
+      repository: repository,
+      userId: 'owner',
+      onOpen: (_) {},
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    controller.update('first', details);
+    expect(await controller.flush(), isFalse);
+    controller.update('second', details);
+    expect(await controller.flush(), isTrue);
+    expect(repository.writes.map((draft) => draft.markdown), [
+      'first',
+      'first',
+      'second',
+    ]);
+    expect(repository.stored['draft-1']!.markdown, 'second');
+  });
+
+  test('does not save one account’s edits under another account', () async {
+    final repository = _Repository();
+    final controller = MdDraftController(
+      repository: repository,
+      userId: 'first-user',
+      onOpen: (_) {},
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    controller.update('private', details);
+    controller.setUser('second-user');
+    expect(await controller.flush(), isFalse);
+    expect(controller.state.dirty, isTrue);
+    expect(repository.writes, isEmpty);
+    expect(controller.state.error, contains('original account'));
+    controller.setUser('first-user');
+    expect(await controller.flush(), isTrue);
+    expect(repository.writes.single.ownerId, 'first-user');
+  });
+
+  test(
+    'keeps unverified and interrupted-session edits with their account',
+    () async {
+      final repository = _Repository();
+      final controller = MdDraftController(
+        repository: repository,
+        userId: 'first-user',
+        canSave: false,
+        onOpen: (_) {},
+        debounce: const Duration(days: 1),
+      );
+      addTearDown(controller.close);
+      controller.setUser(null, canSave: false);
+      controller.update('private', details);
+      controller.setUser('second-user');
+      expect(await controller.flush(), isFalse);
+      expect(repository.writes, isEmpty);
+      controller.setUser('first-user', canSave: false);
+      expect(await controller.flush(), isFalse);
+      expect(controller.state.error, contains('Verify'));
+      controller.setUser('first-user');
+      expect(await controller.flush(), isTrue);
+      expect(repository.writes.single.ownerId, 'first-user');
+    },
+  );
+
+  test('allows corrected input after Appwrite rejects a draft', () async {
+    final repository = _Repository()..rejectFirstSave = true;
+    final controller = MdDraftController(
+      repository: repository,
+      userId: 'owner',
+      onOpen: (_) {},
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    controller.update('too large', details);
+    expect(await controller.flush(), isFalse);
+    controller.update('corrected', details);
+    expect(await controller.flush(), isTrue);
+    expect(repository.writes.map((draft) => draft.markdown), [
+      'too large',
+      'corrected',
+    ]);
+  });
+
+  test('preserves a 20-page draft when saving and reopening', () async {
+    final repository = _Repository();
+    MdDraft? opened;
+    final controller = MdDraftController(
+      repository: repository,
+      userId: 'owner',
+      onOpen: (draft) => opened = draft,
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    final body = List.generate(
+      20,
+      (page) => 'Page $page\n${'x' * 5000}',
+    ).join('\n\n');
+    expect(body.length, greaterThan(100000));
+    controller.update(body, details);
+    expect(await controller.flush(), isTrue);
+    await controller.open('draft-1');
+    expect(opened!.markdown, body);
+    expect(opened!.details.title, details.title);
+  });
+
+  test('does not replace edits made while a draft is loading', () async {
+    final repository = _Repository()..waitForRead = Completer<MdDraft>();
+    MdDraft? opened;
+    final controller = MdDraftController(
+      repository: repository,
+      userId: 'owner',
+      onOpen: (draft) => opened = draft,
+      debounce: const Duration(days: 1),
+    );
+    addTearDown(controller.close);
+    final opening = controller.open('existing');
+    await Future<void>.delayed(Duration.zero);
+    controller.update('new local edit', details);
+    repository.waitForRead!.complete(
+      const MdDraft(
+        id: 'existing',
+        ownerId: 'owner',
+        revision: 1,
+        markdown: 'old draft',
+        details: details,
+      ),
+    );
+    await opening;
+    expect(opened, isNull);
+    expect(controller.state.dirty, isTrue);
+    expect(controller.state.error, contains('current document changed'));
+  });
+
+  testWidgets('reopening a draft restores the body and details fields', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..stored['existing'] = const MdDraft(
+        id: 'existing',
+        ownerId: 'owner',
+        revision: 1,
+        markdown: 'Saved body',
+        details: MdBlogDetails(title: 'Saved title'),
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MdEditor(draftRepository: repository, userId: 'owner'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blog Details'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('blog-details-title')),
+      'New title',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'New body',
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved title').first);
+    await tester.pumpAndSettle();
+
+    final body = tester.widget<TextField>(
+      find.byKey(const ValueKey('markdown-text-input')),
+    );
+    final title = tester.widget<TextFormField>(
+      find.byKey(const ValueKey('blog-details-title')),
+    );
+    expect(body.controller!.text, 'Saved body');
+    expect(title.initialValue, 'Saved title');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('failed save keeps edits when navigation is cancelled', (
+    tester,
+  ) async {
+    final repository = _Repository()..failSave = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      MdEditor(draftRepository: repository, userId: 'owner'),
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Keep these edits',
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unsaved changes'), findsWidgets);
+    await tester.tap(find.text('Stay'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('markdown-text-input')))
+          .controller!
+          .text,
+      'Keep these edits',
+    );
+  });
+}

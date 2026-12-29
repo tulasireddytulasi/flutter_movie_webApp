@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'md_blog_details_panel.dart';
 import 'md_blog_preview.dart';
+import 'md_draft_controller.dart';
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
 import 'md_editor_text_pane.dart';
@@ -16,12 +17,26 @@ class MdEditorFrame extends StatelessWidget {
     required this.onEvent,
     required this.textController,
     required this.editorFocus,
+    this.drafts,
+    this.accessMessage,
+    this.onSignIn,
+    this.onOpenDraft,
+    this.onRetrySave,
+    this.onRefreshDrafts,
+    this.onMoreDrafts,
   });
 
   final MdEditorState state;
   final ValueChanged<MdEditorEvent> onEvent;
   final TextEditingController textController;
   final FocusNode editorFocus;
+  final MdDraftState? drafts;
+  final String? accessMessage;
+  final Future<void> Function()? onSignIn;
+  final ValueChanged<String?>? onOpenDraft;
+  final VoidCallback? onRetrySave;
+  final VoidCallback? onRefreshDrafts;
+  final VoidCallback? onMoreDrafts;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +91,9 @@ class MdEditorFrame extends StatelessWidget {
         children: [
           Divider(height: 1, color: colors.outlineVariant),
           MdEditorToolbar(
-            enabled: state.viewMode != MdEditorViewMode.preview,
+            enabled:
+                state.viewMode != MdEditorViewMode.preview &&
+                !(drafts?.busy ?? false),
             onFormat: (format) => onEvent(ApplyEditorFormat(format)),
           ),
           Divider(height: 1, color: colors.outlineVariant),
@@ -90,7 +107,17 @@ class MdEditorFrame extends StatelessWidget {
                 return Row(
                   children: [
                     if (state.sidebarVisible) ...[
-                      SizedBox(width: sidebarWidth, child: const _Sidebar()),
+                      SizedBox(
+                        width: sidebarWidth,
+                        child: _Sidebar(
+                          drafts: drafts,
+                          accessMessage: accessMessage,
+                          onSignIn: onSignIn,
+                          onOpenDraft: onOpenDraft,
+                          onRefresh: onRefreshDrafts,
+                          onMore: onMoreDrafts,
+                        ),
+                      ),
                       VerticalDivider(width: 1, color: colors.outlineVariant),
                     ],
                     Expanded(child: _buildWorkspace(colors)),
@@ -100,7 +127,12 @@ class MdEditorFrame extends StatelessWidget {
             ),
           ),
           Divider(height: 1, color: colors.outlineVariant),
-          _StatusBar(document: state.document),
+          _StatusBar(
+            document: state.document,
+            drafts: drafts,
+            accessMessage: accessMessage,
+            onRetry: onRetrySave,
+          ),
         ],
       ),
     );
@@ -112,16 +144,21 @@ class MdEditorFrame extends StatelessWidget {
       content: LayoutBuilder(
         builder: (context, constraints) => Column(
           children: [
-            MdBlogDetailsPanel(
-              details: state.blogDetails,
-              expanded: state.detailsExpanded,
-              maxHeight: constraints.maxHeight * 0.45,
-              onEvent: onEvent,
+            IgnorePointer(
+              ignoring: drafts?.busy ?? false,
+              child: MdBlogDetailsPanel(
+                key: ValueKey('details-${state.documentGeneration}'),
+                details: state.blogDetails,
+                expanded: state.detailsExpanded,
+                maxHeight: constraints.maxHeight * 0.45,
+                onEvent: onEvent,
+              ),
             ),
             Expanded(
               child: MdEditorTextPane(
                 controller: textController,
                 focusNode: editorFocus,
+                readOnly: drafts?.busy ?? false,
               ),
             ),
           ],
@@ -233,12 +270,26 @@ class _ViewModeButton extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar();
+  const _Sidebar({
+    required this.drafts,
+    required this.accessMessage,
+    required this.onSignIn,
+    required this.onOpenDraft,
+    required this.onRefresh,
+    required this.onMore,
+  });
+
+  final MdDraftState? drafts;
+  final String? accessMessage;
+  final Future<void> Function()? onSignIn;
+  final ValueChanged<String?>? onOpenDraft;
+  final VoidCallback? onRefresh;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    return Material(
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,15 +307,76 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'File explorer coming soon',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          if (drafts == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('File explorer coming soon'),
+            )
+          else if (!drafts!.canSave)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(accessMessage ?? 'Sign in to save drafts.'),
+                  if (onSignIn != null)
+                    TextButton(
+                      onPressed: onSignIn,
+                      child: const Text('Sign in'),
+                    ),
+                ],
+              ),
+            )
+          else ...[
+            Wrap(
+              children: [
+                TextButton(
+                  onPressed: drafts!.busy
+                      ? null
+                      : () => onOpenDraft?.call(null),
+                  child: const Text('New draft'),
+                ),
+                IconButton(
+                  tooltip: 'Refresh drafts',
+                  onPressed: drafts!.loadingList ? null : onRefresh,
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final draft in drafts!.drafts)
+                    ListTile(
+                      dense: true,
+                      selected: draft.id == drafts!.draftId,
+                      title: Text(
+                        draft.title.trim().isEmpty
+                            ? 'Untitled draft'
+                            : draft.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: drafts!.busy
+                          ? null
+                          : () => onOpenDraft?.call(draft.id),
+                    ),
+                  if (drafts!.loadingList)
+                    const Center(child: CircularProgressIndicator())
+                  else if (drafts!.drafts.isEmpty && !drafts!.hasMore)
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('No drafts yet'),
+                    ),
+                  if (drafts!.hasMore)
+                    TextButton(
+                      onPressed: onMore,
+                      child: const Text('Load more'),
+                    ),
+                ],
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -309,9 +421,17 @@ class _WorkspacePane extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.document});
+  const _StatusBar({
+    required this.document,
+    required this.drafts,
+    required this.accessMessage,
+    required this.onRetry,
+  });
 
   final MdEditorDocument document;
+  final MdDraftState? drafts;
+  final String? accessMessage;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -332,6 +452,26 @@ class _StatusBar extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            if (drafts != null) ...[
+              const SizedBox(width: 20),
+              Text(
+                (drafts!.error == 'Sign in to save this draft.'
+                        ? accessMessage
+                        : drafts!.error) ??
+                    (!drafts!.canSave
+                        ? (accessMessage ?? 'Sign in to save')
+                        : drafts!.saving
+                        ? 'Saving...'
+                        : drafts!.dirty
+                        ? 'Unsaved changes'
+                        : drafts!.draftId == null
+                        ? 'New draft'
+                        : 'Saved'),
+                style: theme.textTheme.labelSmall,
+              ),
+              if (drafts!.saveError && drafts!.dirty)
+                TextButton(onPressed: onRetry, child: const Text('Retry save')),
+            ],
           ],
         ),
       ),

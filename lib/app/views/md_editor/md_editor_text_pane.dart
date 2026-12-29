@@ -5,10 +5,12 @@ class MdEditorTextPane extends StatefulWidget {
     super.key,
     required this.controller,
     required this.focusNode,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final bool readOnly;
 
   @override
   State<MdEditorTextPane> createState() => _MdEditorTextPaneState();
@@ -28,6 +30,7 @@ class _MdEditorTextPaneState extends State<MdEditorTextPane> {
     key: const ValueKey('markdown-text-input'),
     controller: widget.controller,
     focusNode: widget.focusNode,
+    readOnly: widget.readOnly,
     scrollController: _scrollController,
     expands: true,
     minLines: null,

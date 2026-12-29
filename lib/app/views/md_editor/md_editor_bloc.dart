@@ -15,6 +15,7 @@ final class MdEditorState {
     this.editorFraction = 0.5,
     this.detailsExpanded = false,
     this.previewThemeInverted = false,
+    this.documentGeneration = 0,
     this.blogDetails = const MdBlogDetails(),
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
@@ -26,6 +27,7 @@ final class MdEditorState {
   final double editorFraction;
   final bool detailsExpanded;
   final bool previewThemeInverted;
+  final int documentGeneration;
   final MdBlogDetails blogDetails;
   final MdEditorDocument document;
   final MarkdownDocument parsedDocument;
@@ -36,6 +38,7 @@ final class MdEditorState {
     double? editorFraction,
     bool? detailsExpanded,
     bool? previewThemeInverted,
+    int? documentGeneration,
     MdBlogDetails? blogDetails,
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
@@ -45,6 +48,7 @@ final class MdEditorState {
     editorFraction: editorFraction ?? this.editorFraction,
     detailsExpanded: detailsExpanded ?? this.detailsExpanded,
     previewThemeInverted: previewThemeInverted ?? this.previewThemeInverted,
+    documentGeneration: documentGeneration ?? this.documentGeneration,
     blogDetails: blogDetails ?? this.blogDetails,
     document: document ?? this.document,
     parsedDocument: parsedDocument ?? this.parsedDocument,
@@ -86,6 +90,13 @@ final class UpdateEditorDocument extends MdEditorEvent {
   const UpdateEditorDocument(this.document);
 
   final MdEditorDocument document;
+}
+
+final class OpenEditorDraft extends MdEditorEvent {
+  const OpenEditorDraft(this.document, this.details);
+
+  final MdEditorDocument document;
+  final MdBlogDetails details;
 }
 
 final class ApplyEditorFormat extends MdEditorEvent {
@@ -157,6 +168,11 @@ final class MdEditorBloc {
       ),
       SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
       UpdateEditorDocument(:final document) => _withDocument(document),
+      OpenEditorDraft(:final document, :final details) =>
+        _withDocument(document).copyWith(
+          blogDetails: details,
+          documentGeneration: _state.documentGeneration + 1,
+        ),
       ApplyEditorFormat(:final format) => _withDocument(
         MdEditorFormatter.apply(_state.document, format),
       ),
