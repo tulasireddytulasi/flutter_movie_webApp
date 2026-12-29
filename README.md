@@ -17,6 +17,8 @@ wrapping existing text; other templates select their placeholder text.
 Formatting is disabled in Preview-only mode.
 Editor state is managed by a package-free Dart stream BLoC with immutable state
 and typed events; the frame only renders state and dispatches events.
+The custom Markdown AST is defined in `markdown_ast.dart` using immutable block
+and inline node types; parsing and rendering are not implemented yet.
 
 ## Getting Started
 
