@@ -191,17 +191,19 @@ class _MarkdownImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final uri = Uri.tryParse(source);
+    final parsedUri = Uri.tryParse(source);
+    final uri = parsedUri == null ? null : _imageRequestUri(parsedUri);
     if (uri == null ||
         (uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty) {
       return _placeholder(context);
     }
 
+    final requestUrl = uri.toString();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 360, maxWidth: 720),
       child: Image.network(
-        source,
+        requestUrl,
         fit: BoxFit.contain,
         alignment: Alignment.centerLeft,
         semanticLabel: alt.isEmpty ? null : alt,
@@ -250,6 +252,18 @@ class _MarkdownImage extends StatelessWidget {
       ),
     );
   }
+}
+
+Uri _imageRequestUri(Uri uri) {
+  if (uri.host.toLowerCase() != 'images.unsplash.com' ||
+      uri.queryParameters['auto'] != 'format') {
+    return uri;
+  }
+
+  final parameters = Map<String, String>.of(uri.queryParameters)
+    ..remove('auto')
+    ..['fm'] = 'jpg';
+  return uri.replace(queryParameters: parameters);
 }
 
 List<InlineSpan> _inlineSpans(

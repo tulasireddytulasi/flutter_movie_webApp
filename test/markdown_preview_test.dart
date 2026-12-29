@@ -116,6 +116,32 @@ void main() {
     expect(activatedDestination, 'https://example.com/page');
   });
 
+  testWidgets('requests Unsplash auto-format images as JPEG', (tester) async {
+    const source =
+        'https://images.unsplash.com/photo-1509635214689-98ef31ec7e82'
+        '?auto=format&fit=crop&w=1200&q=80';
+    final document = MarkdownDocument(
+      blocks: [const MarkdownImageBlock(alt: '', source: source)],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: MarkdownPreview(document: document)),
+      ),
+    );
+
+    final image = tester.widget<Image>(find.byType(Image));
+    final provider = image.image as NetworkImage;
+    final requestUri = Uri.parse(provider.url);
+    expect(requestUri.host, 'images.unsplash.com');
+    expect(requestUri.queryParameters['auto'], isNull);
+    expect(requestUri.queryParameters['fm'], 'jpg');
+    expect(requestUri.queryParameters['fit'], 'crop');
+    expect(requestUri.queryParameters['w'], '1200');
+    expect(requestUri.queryParameters['q'], '80');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'shows an empty state and safely falls back for local image paths',
     (tester) async {

@@ -29,6 +29,8 @@ heading, paragraph, quote, and list content. `MarkdownPreview` renders the AST
 with theme-aware text, nested lists and quotes, code blocks, and image fallbacks.
 Link activation is exposed as an optional callback; external URL launching is
 left to the host app so the editor adds no platform or third-party dependency.
+Unsplash `auto=format` image URLs are requested as JPEG for Flutter image-codec
+compatibility.
 
 ## Getting Started
 
