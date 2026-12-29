@@ -5,6 +5,9 @@ A new Flutter project.
 ## Markdown editor frame
 
 Open the editor using the floating action button on the Blogs screen.
+The collapsible Blog Details panel collects category, title, cover image URL,
+and summary separately from the Markdown body. Details are kept while the editor
+is open; saving and showing them in the preview are not implemented yet.
 It includes a scrollable monospace raw editor and live line/word counts and cursor
 position. Preview rendering is still a placeholder. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and

@@ -5,6 +5,83 @@ import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
 
 void main() {
+  testWidgets(
+    'blog details survive collapse and view changes without changing the body',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+      final body = find.byKey(const ValueKey('markdown-text-input'));
+      await tester.enterText(body, 'Article body');
+      await tester.tap(find.text('Blog Details'));
+      await tester.pumpAndSettle();
+
+      for (final (name, value) in [
+        ('category', 'MCU'),
+        ('title', 'Doomsday'),
+        ('coverUrl', 'https://example.com/cover.jpg'),
+        ('summary', 'A movie summary'),
+      ]) {
+        final field = find.byKey(ValueKey('blog-details-$name'));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+        await tester.pump();
+      }
+
+      await tester.tap(find.byTooltip('Hide sidebar'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey('workspace-divider')),
+        const Offset(50, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Blog Details'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('blog-details-title')), findsNothing);
+      expect(tester.widget<TextField>(body).controller!.text, 'Article body');
+
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Split'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Blog Details'));
+      await tester.pumpAndSettle();
+
+      for (final (name, value) in [
+        ('category', 'MCU'),
+        ('title', 'Doomsday'),
+        ('coverUrl', 'https://example.com/cover.jpg'),
+        ('summary', 'A movie summary'),
+      ]) {
+        final field = find.byKey(ValueKey('blog-details-$name'));
+        final editable = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
+        expect(tester.widget<EditableText>(editable).controller.text, value);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('expanded details remain usable in a narrow window', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    await tester.tap(find.byTooltip('Editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blog Details'));
+    await tester.pumpAndSettle();
+    final summary = find.byKey(const ValueKey('blog-details-summary'));
+    await tester.ensureVisible(summary);
+    await tester.enterText(summary, 'Summary');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('markdown-text-input')), findsOneWidget);
+  });
+
   testWidgets('toolbar formats text and restores input focus and selection', (
     tester,
   ) async {

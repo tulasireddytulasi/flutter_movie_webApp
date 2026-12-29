@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'md_blog_details_panel.dart';
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
 import 'markdown_preview.dart';
@@ -108,9 +109,23 @@ class MdEditorFrame extends StatelessWidget {
   Widget _buildWorkspace(ColorScheme colors) {
     final editor = _WorkspacePane(
       title: 'EDITOR',
-      content: MdEditorTextPane(
-        controller: textController,
-        focusNode: editorFocus,
+      content: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            MdBlogDetailsPanel(
+              details: state.blogDetails,
+              expanded: state.detailsExpanded,
+              maxHeight: constraints.maxHeight * 0.45,
+              onEvent: onEvent,
+            ),
+            Expanded(
+              child: MdEditorTextPane(
+                controller: textController,
+                focusNode: editorFocus,
+              ),
+            ),
+          ],
+        ),
       ),
     );
     final preview = _WorkspacePane(

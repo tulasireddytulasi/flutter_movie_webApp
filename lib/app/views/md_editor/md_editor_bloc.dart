@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'md_blog_details.dart';
 import 'md_editor_document.dart';
 import 'md_editor_format.dart';
 import 'markdown_ast.dart';
@@ -12,6 +13,8 @@ final class MdEditorState {
     this.sidebarVisible = true,
     this.viewMode = MdEditorViewMode.split,
     this.editorFraction = 0.5,
+    this.detailsExpanded = false,
+    this.blogDetails = const MdBlogDetails(),
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
   }) : document = document ?? MdEditorDocument(),
@@ -20,6 +23,8 @@ final class MdEditorState {
   final bool sidebarVisible;
   final MdEditorViewMode viewMode;
   final double editorFraction;
+  final bool detailsExpanded;
+  final MdBlogDetails blogDetails;
   final MdEditorDocument document;
   final MarkdownDocument parsedDocument;
 
@@ -27,12 +32,16 @@ final class MdEditorState {
     bool? sidebarVisible,
     MdEditorViewMode? viewMode,
     double? editorFraction,
+    bool? detailsExpanded,
+    MdBlogDetails? blogDetails,
     MdEditorDocument? document,
     MarkdownDocument? parsedDocument,
   }) => MdEditorState(
     sidebarVisible: sidebarVisible ?? this.sidebarVisible,
     viewMode: viewMode ?? this.viewMode,
     editorFraction: editorFraction ?? this.editorFraction,
+    detailsExpanded: detailsExpanded ?? this.detailsExpanded,
+    blogDetails: blogDetails ?? this.blogDetails,
     document: document ?? this.document,
     parsedDocument: parsedDocument ?? this.parsedDocument,
   );
@@ -44,6 +53,19 @@ sealed class MdEditorEvent {
 
 final class ToggleEditorSidebar extends MdEditorEvent {
   const ToggleEditorSidebar();
+}
+
+final class ToggleBlogDetails extends MdEditorEvent {
+  const ToggleBlogDetails();
+}
+
+enum MdBlogDetailsField { category, title, coverUrl, summary }
+
+final class UpdateBlogDetails extends MdEditorEvent {
+  const UpdateBlogDetails(this.field, this.value);
+
+  final MdBlogDetailsField field;
+  final String value;
 }
 
 final class SelectEditorViewMode extends MdEditorEvent {
@@ -104,6 +126,23 @@ final class MdEditorBloc {
     _state = switch (event) {
       ToggleEditorSidebar() => _state.copyWith(
         sidebarVisible: !_state.sidebarVisible,
+      ),
+      ToggleBlogDetails() => _state.copyWith(
+        detailsExpanded: !_state.detailsExpanded,
+      ),
+      UpdateBlogDetails(:final field, :final value) => _state.copyWith(
+        blogDetails: switch (field) {
+          MdBlogDetailsField.category => _state.blogDetails.copyWith(
+            category: value,
+          ),
+          MdBlogDetailsField.title => _state.blogDetails.copyWith(title: value),
+          MdBlogDetailsField.coverUrl => _state.blogDetails.copyWith(
+            coverUrl: value,
+          ),
+          MdBlogDetailsField.summary => _state.blogDetails.copyWith(
+            summary: value,
+          ),
+        },
       ),
       SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
       UpdateEditorDocument(:final document) => _withDocument(document),

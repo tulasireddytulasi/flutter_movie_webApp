@@ -5,6 +5,37 @@ import 'package:moviewebapp/app/views/md_editor/md_editor_format.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 
 void main() {
+  test('blog details events preserve other fields and editor state', () async {
+    final bloc = MdEditorBloc();
+    bloc.add(
+      UpdateEditorDocument(
+        MdEditorDocument(text: 'body', selectionBase: 4, selectionExtent: 4),
+      ),
+    );
+    final parsed = bloc.state.parsedDocument;
+    bloc.add(const ToggleBlogDetails());
+    bloc.add(const UpdateBlogDetails(MdBlogDetailsField.category, 'Movies'));
+    bloc.add(const UpdateBlogDetails(MdBlogDetailsField.title, 'Doomsday'));
+    bloc.add(
+      const UpdateBlogDetails(
+        MdBlogDetailsField.coverUrl,
+        'https://example.com/image.jpg',
+      ),
+    );
+    bloc.add(const UpdateBlogDetails(MdBlogDetailsField.summary, 'A summary'));
+    bloc.add(const ToggleBlogDetails());
+    bloc.add(const SelectEditorViewMode(MdEditorViewMode.preview));
+
+    expect(bloc.state.detailsExpanded, isFalse);
+    expect(bloc.state.blogDetails.category, 'Movies');
+    expect(bloc.state.blogDetails.title, 'Doomsday');
+    expect(bloc.state.blogDetails.coverUrl, 'https://example.com/image.jpg');
+    expect(bloc.state.blogDetails.summary, 'A summary');
+    expect(bloc.state.document.text, 'body');
+    expect(bloc.state.parsedDocument, same(parsed));
+    await bloc.close();
+  });
+
   test(
     'format events wrap forward and reversed selections without losing frame state',
     () async {
