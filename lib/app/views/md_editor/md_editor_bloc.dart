@@ -1,0 +1,91 @@
+import 'dart:async';
+
+enum MdEditorViewMode { editor, split, preview }
+
+final class MdEditorState {
+  const MdEditorState({
+    this.sidebarVisible = true,
+    this.viewMode = MdEditorViewMode.split,
+    this.editorFraction = 0.5,
+  });
+
+  final bool sidebarVisible;
+  final MdEditorViewMode viewMode;
+  final double editorFraction;
+
+  MdEditorState copyWith({
+    bool? sidebarVisible,
+    MdEditorViewMode? viewMode,
+    double? editorFraction,
+  }) => MdEditorState(
+    sidebarVisible: sidebarVisible ?? this.sidebarVisible,
+    viewMode: viewMode ?? this.viewMode,
+    editorFraction: editorFraction ?? this.editorFraction,
+  );
+}
+
+sealed class MdEditorEvent {
+  const MdEditorEvent();
+}
+
+final class ToggleEditorSidebar extends MdEditorEvent {
+  const ToggleEditorSidebar();
+}
+
+final class SelectEditorViewMode extends MdEditorEvent {
+  const SelectEditorViewMode(this.mode);
+
+  final MdEditorViewMode mode;
+}
+
+final class ResizeEditorSplit extends MdEditorEvent {
+  ResizeEditorSplit({required this.deltaFraction, required this.minFraction}) {
+    if (!deltaFraction.isFinite) {
+      throw ArgumentError.value(
+        deltaFraction,
+        'deltaFraction',
+        'Must be finite',
+      );
+    }
+    if (!minFraction.isFinite || minFraction < 0 || minFraction > 0.5) {
+      throw ArgumentError.value(
+        minFraction,
+        'minFraction',
+        'Must be between 0 and 0.5',
+      );
+    }
+  }
+
+  final double deltaFraction;
+  final double minFraction;
+}
+
+final class MdEditorBloc {
+  final _states = StreamController<MdEditorState>.broadcast();
+  MdEditorState _state = const MdEditorState();
+
+  MdEditorState get state => _state;
+  Stream<MdEditorState> get stream => _states.stream;
+
+  void add(MdEditorEvent event) {
+    if (_states.isClosed) {
+      throw StateError('Cannot add events to a closed MdEditorBloc');
+    }
+    _state = switch (event) {
+      ToggleEditorSidebar() => _state.copyWith(
+        sidebarVisible: !_state.sidebarVisible,
+      ),
+      SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
+      ResizeEditorSplit(:final deltaFraction, :final minFraction) =>
+        _state.copyWith(
+          editorFraction:
+              (_state.editorFraction.clamp(minFraction, 1 - minFraction) +
+                      deltaFraction)
+                  .clamp(minFraction, 1 - minFraction),
+        ),
+    };
+    _states.add(_state);
+  }
+
+  Future<void> close() => _states.close();
+}

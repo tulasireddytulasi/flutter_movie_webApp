@@ -7,6 +7,8 @@ A new Flutter project.
 Open the editor using the floating action button on the Blogs screen.
 It currently contains placeholders only; editing and Markdown rendering are not
 implemented yet.
+Editor state is managed by a package-free Dart stream BLoC with immutable state
+and typed events; the frame only renders state and dispatches events.
 
 ## Getting Started
 
