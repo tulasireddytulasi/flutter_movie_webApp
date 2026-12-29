@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'md_editor_document.dart';
+import 'md_editor_format.dart';
 
 enum MdEditorViewMode { editor, split, preview }
 
@@ -50,6 +51,12 @@ final class UpdateEditorDocument extends MdEditorEvent {
   final MdEditorDocument document;
 }
 
+final class ApplyEditorFormat extends MdEditorEvent {
+  const ApplyEditorFormat(this.format);
+
+  final MdEditorFormat format;
+}
+
 final class ResizeEditorSplit extends MdEditorEvent {
   ResizeEditorSplit({required this.deltaFraction, required this.minFraction}) {
     if (!deltaFraction.isFinite) {
@@ -90,6 +97,9 @@ final class MdEditorBloc {
       SelectEditorViewMode(:final mode) => _state.copyWith(viewMode: mode),
       UpdateEditorDocument(:final document) => _state.copyWith(
         document: document,
+      ),
+      ApplyEditorFormat(:final format) => _state.copyWith(
+        document: MdEditorFormatter.apply(_state.document, format),
       ),
       ResizeEditorSplit(:final deltaFraction, :final minFraction) =>
         _state.copyWith(

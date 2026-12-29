@@ -4,6 +4,80 @@ import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
 
 void main() {
+  testWidgets('toolbar formats text and restores input focus and selection', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+    await tester.enterText(find.byType(TextField), 'hello');
+    final field = tester.widget<TextField>(find.byType(TextField));
+    field.controller!.selection = const TextSelection(
+      baseOffset: 5,
+      extentOffset: 0,
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Bold'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, '**hello**');
+    expect(
+      field.controller!.selection,
+      const TextSelection(baseOffset: 2, extentOffset: 7),
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(find.text('Preview placeholder'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Link'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, '**[hello](https://example.com)**');
+    expect(
+      field.controller!.selection.textInside(field.controller!.text),
+      'https://example.com',
+    );
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.byTooltip('Headings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Heading 2'));
+    await tester.pumpAndSettle();
+    expect(field.controller!.text, '## Heading');
+    expect(
+      field.controller!.selection.textInside(field.controller!.text),
+      'Heading',
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'toolbar is disabled in preview and can scroll in a narrow window',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const MaterialApp(home: MdEditor()));
+      await tester.tap(find.byTooltip('Preview'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.format_bold),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byTooltip('Editor'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Image'));
+      await tester.tap(find.byTooltip('Image'));
+      await tester.pumpAndSettle();
+      final controller = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!;
+      expect(controller.text, '![alt text](https://example.com/image.png)');
+      expect(controller.selection.textInside(controller.text), 'alt text');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('sidebar and view modes change the visible frame', (
     tester,
   ) async {

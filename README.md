@@ -9,6 +9,12 @@ It includes a scrollable monospace raw editor and live line/word counts and curs
 position. Preview rendering is still a placeholder. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and
 cursor positions are one-based (columns use Flutter's UTF-16 text offsets).
+The formatting toolbar supports bold, italic, inline code, heading levels 1-6,
+links, and images. It wraps selections or inserts editable templates at the
+caret (or at the document end if there is no valid selection). Headings apply
+to the current/selected lines. Link/image actions select the destination when
+wrapping existing text; other templates select their placeholder text.
+Formatting is disabled in Preview-only mode.
 Editor state is managed by a package-free Dart stream BLoC with immutable state
 and typed events; the frame only renders state and dispatches events.
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'md_editor_bloc.dart';
 import 'md_editor_document.dart';
 import 'md_editor_text_pane.dart';
+import 'md_editor_toolbar.dart';
 
 class MdEditorFrame extends StatelessWidget {
   const MdEditorFrame({
@@ -12,11 +13,13 @@ class MdEditorFrame extends StatelessWidget {
     required this.state,
     required this.onEvent,
     required this.textController,
+    required this.editorFocus,
   });
 
   final MdEditorState state;
   final ValueChanged<MdEditorEvent> onEvent;
   final TextEditingController textController;
+  final FocusNode editorFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,11 @@ class MdEditorFrame extends StatelessWidget {
       body: Column(
         children: [
           Divider(height: 1, color: colors.outlineVariant),
+          MdEditorToolbar(
+            enabled: state.viewMode != MdEditorViewMode.preview,
+            onFormat: (format) => onEvent(ApplyEditorFormat(format)),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -100,7 +108,10 @@ class MdEditorFrame extends StatelessWidget {
     final editor = _WorkspacePane(
       title: 'EDITOR',
       icon: Icons.edit_note,
-      content: MdEditorTextPane(controller: textController),
+      content: MdEditorTextPane(
+        controller: textController,
+        focusNode: editorFocus,
+      ),
     );
     const preview = _WorkspacePane(
       title: 'PREVIEW',

@@ -16,6 +16,7 @@ class MdEditor extends StatefulWidget {
 class _MdEditorState extends State<MdEditor> {
   final _bloc = MdEditorBloc();
   late final TextEditingController _textController;
+  final _editorFocus = FocusNode();
 
   @override
   void initState() {
@@ -51,10 +52,26 @@ class _MdEditorState extends State<MdEditor> {
     );
   }
 
+  void _onEvent(MdEditorEvent event) {
+    _bloc.add(event);
+    if (event is ApplyEditorFormat) {
+      final document = _bloc.state.document;
+      _textController.value = TextEditingValue(
+        text: document.text,
+        selection: TextSelection(
+          baseOffset: document.selectionBase,
+          extentOffset: document.selectionExtent,
+        ),
+      );
+      _editorFocus.requestFocus();
+    }
+  }
+
   @override
   void dispose() {
     _textController.removeListener(_onEditingChanged);
     _textController.dispose();
+    _editorFocus.dispose();
     unawaited(_bloc.close());
     super.dispose();
   }
@@ -65,8 +82,9 @@ class _MdEditorState extends State<MdEditor> {
     initialData: _bloc.state,
     builder: (context, snapshot) => MdEditorFrame(
       state: snapshot.requireData,
-      onEvent: _bloc.add,
+      onEvent: _onEvent,
       textController: _textController,
+      editorFocus: _editorFocus,
     ),
   );
 }

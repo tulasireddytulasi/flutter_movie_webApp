@@ -1,8 +1,146 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_bloc.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor_document.dart';
+import 'package:moviewebapp/app/views/md_editor/md_editor_format.dart';
 
 void main() {
+  test(
+    'format events wrap forward and reversed selections without losing frame state',
+    () async {
+      final bloc = MdEditorBloc();
+      bloc.add(const ToggleEditorSidebar());
+      for (final (format, expected, offset) in [
+        (MdEditorFormat.bold, 'a **hello** z', 4),
+        (MdEditorFormat.italic, 'a *hello* z', 3),
+        (MdEditorFormat.inlineCode, 'a `hello` z', 3),
+      ]) {
+        bloc.add(
+          UpdateEditorDocument(
+            MdEditorDocument(
+              text: 'a hello z',
+              selectionBase: 7,
+              selectionExtent: 2,
+            ),
+          ),
+        );
+        bloc.add(ApplyEditorFormat(format));
+        expect(bloc.state.document.text, expected);
+        expect(bloc.state.document.selectionBase, offset);
+        expect(bloc.state.document.selectionExtent, offset + 5);
+        expect(bloc.state.sidebarVisible, isFalse);
+      }
+      await bloc.close();
+    },
+  );
+
+  test('empty selection inserts a selected template at the caret', () {
+    for (final (format, expected, selected) in [
+      (MdEditorFormat.bold, 'a **bold text**b', 'bold text'),
+      (MdEditorFormat.italic, 'a *italic text*b', 'italic text'),
+      (MdEditorFormat.inlineCode, 'a `code`b', 'code'),
+      (MdEditorFormat.link, 'a [link text](https://example.com)b', 'link text'),
+      (
+        MdEditorFormat.image,
+        'a ![alt text](https://example.com/image.png)b',
+        'alt text',
+      ),
+    ]) {
+      final result = MdEditorFormatter.apply(
+        MdEditorDocument(text: 'a b', selectionBase: 2, selectionExtent: 2),
+        format,
+      );
+      expect(result.text, expected);
+      expect(
+        result.text.substring(result.selectionBase, result.selectionExtent),
+        selected,
+      );
+    }
+    final noSelection = MdEditorFormatter.apply(
+      MdEditorDocument(text: 'end', selectionBase: -1, selectionExtent: -1),
+      MdEditorFormat.bold,
+    );
+    expect(noSelection.text, 'end**bold text**');
+  });
+
+  test(
+    'link and image preserve selected labels and select their destinations',
+    () {
+      for (final (format, expected, destination) in [
+        (
+          MdEditorFormat.link,
+          '[label](https://example.com)',
+          'https://example.com',
+        ),
+        (
+          MdEditorFormat.image,
+          '![label](https://example.com/image.png)',
+          'https://example.com/image.png',
+        ),
+      ]) {
+        final result = MdEditorFormatter.apply(
+          MdEditorDocument(text: 'label', selectionBase: 0, selectionExtent: 5),
+          format,
+        );
+        expect(result.text, expected);
+        expect(
+          result.text.substring(result.selectionBase, result.selectionExtent),
+          destination,
+        );
+      }
+    },
+  );
+
+  test(
+    'headings prefix selected lines, replace existing markers and map the caret',
+    () {
+      final result = MdEditorFormatter.apply(
+        MdEditorDocument(
+          text: 'before\none\n## two\nafter',
+          selectionBase: 17,
+          selectionExtent: 7,
+        ),
+        MdEditorFormat.heading3,
+      );
+      expect(result.text, 'before\n### one\n### two\nafter');
+      expect(result.selectionBase, 22);
+      expect(result.selectionExtent, 11);
+      final caret = MdEditorFormatter.apply(
+        MdEditorDocument(text: 'hello', selectionBase: 2, selectionExtent: 2),
+        MdEditorFormat.heading2,
+      );
+      expect(caret.text, '## hello');
+      expect(caret.selectionBase, 5);
+      expect(caret.selectionExtent, 5);
+      final template = MdEditorFormatter.apply(
+        MdEditorDocument(),
+        MdEditorFormat.heading1,
+      );
+      expect(template.text, '# Heading');
+      expect(
+        template.text.substring(
+          template.selectionBase,
+          template.selectionExtent,
+        ),
+        'Heading',
+      );
+    },
+  );
+
+  test(
+    'inline code chooses delimiters that do not collide with the selected code',
+    () {
+      final result = MdEditorFormatter.apply(
+        MdEditorDocument(text: '`x``', selectionBase: 0, selectionExtent: 4),
+        MdEditorFormat.inlineCode,
+      );
+      expect(result.text, '``` `x`` ```');
+      expect(
+        result.text.substring(result.selectionBase, result.selectionExtent),
+        '`x``',
+      );
+    },
+  );
+
   test(
     'document updates preserve frame state and selection-only changes',
     () async {
