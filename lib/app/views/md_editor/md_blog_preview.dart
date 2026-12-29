@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'markdown_ast.dart';
 import 'markdown_preview.dart';
 import 'md_blog_details.dart';
+import 'md_open_browser_tab.dart'
+    if (dart.library.js_interop) 'md_open_browser_tab_web.dart';
 
 class MdBlogPreview extends StatelessWidget {
   const MdBlogPreview({
@@ -39,10 +41,34 @@ class MdBlogPreview extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerLow,
         child: MarkdownPreview(
           document: document,
+          onLinkTap: (destination) => _openLink(context, destination),
           header: _BlogHeader(details: details, onToggleTheme: onToggleTheme),
         ),
       ),
     );
+  }
+
+  void _openLink(BuildContext context, String destination) {
+    final uri = Uri.tryParse(destination);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Only valid HTTP and HTTPS links can be opened.'),
+        ),
+      );
+      return;
+    }
+
+    if (!openBrowserTab(uri.toString())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Opening links is only supported in a browser.'),
+        ),
+      );
+    }
   }
 }
 

@@ -1,4 +1,8 @@
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
@@ -182,7 +186,106 @@ void main() {
     );
     await tester.tap(find.text('Open site'));
     expect(activatedDestination, 'https://example.com/page');
+    final link = find.ancestor(
+      of: find.text('Open site'),
+      matching: find.byType(InkWell),
+    );
+    expect(tester.widget<InkWell>(link).mouseCursor, SystemMouseCursors.click);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Open site')));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.click,
+    );
+    await mouse.removePointer();
   });
+
+  testWidgets('long clickable links fit a narrow preview', (tester) async {
+    final document = MarkdownDocument(
+      blocks: [
+        MarkdownParagraph(
+          children: [
+            MarkdownLink(
+              children: [
+                const MarkdownText(
+                  'A very long link label that needs to wrap in a narrow pane',
+                ),
+              ],
+              destination: 'https://example.com',
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 140,
+              child: MarkdownPreview(document: document, onLinkTap: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'blog preview rejects unsafe links and reports unavailable tabs',
+    (tester) async {
+      final document = MarkdownDocument(
+        blocks: [
+          MarkdownParagraph(
+            children: [
+              MarkdownLink(
+                children: [const MarkdownText('Unsafe')],
+                destination: 'javascript:alert',
+              ),
+              const MarkdownText(' '),
+              MarkdownLink(
+                children: [const MarkdownText('Valid')],
+                destination: 'https://google.com',
+              ),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MdBlogPreview(
+              details: const MdBlogDetails(),
+              document: document,
+              themeInverted: false,
+              onToggleTheme: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Unsafe'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Only valid HTTP and HTTPS links can be opened.'),
+        findsOneWidget,
+      );
+      if (!kIsWeb) {
+        ScaffoldMessenger.of(
+          tester.element(find.byType(MdBlogPreview)),
+        ).hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Valid'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Opening links is only supported in a browser.'),
+          findsOneWidget,
+        );
+      }
+    },
+  );
 
   testWidgets('requests Unsplash auto-format images as JPEG', (tester) async {
     const source =

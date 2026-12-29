@@ -406,6 +406,7 @@ List<InlineSpan> _inlineSpans(
                     onTap: () => onLinkTap(destination),
                     child: InkWell(
                       onTap: () => onLinkTap(destination),
+                      mouseCursor: SystemMouseCursors.click,
                       child: Text.rich(
                         TextSpan(
                           children: _inlineSpans(context, children, onLinkTap),

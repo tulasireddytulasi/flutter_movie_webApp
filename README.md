@@ -31,8 +31,9 @@ AST. Block parsing currently leaves inline content as raw text.
 and custom styled spans into inline AST nodes. The block parser applies it to
 heading, paragraph, quote, and list content. `MarkdownPreview` renders the AST
 with theme-aware text, nested lists and quotes, code blocks, and image fallbacks.
-Link activation is exposed as an optional callback; external URL launching is
-left to the host app so the editor adds no platform or third-party dependency.
+In the blog preview, HTTP and HTTPS links open in a new browser tab, with a
+pointer cursor on hover. Other destinations are not opened; on non-web
+platforms the preview reports that opening links requires a browser.
 Unsplash `auto=format` image URLs are requested as JPEG for Flutter image-codec
 compatibility.
 
