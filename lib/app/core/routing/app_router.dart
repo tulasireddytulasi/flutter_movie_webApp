@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/views/account_screen/account_screen.dart';
-import 'package:moviewebapp/app/views/blogs_screen/blogs_view_screen.dart';
+import 'package:moviewebapp/app/views/blogs_screen/public_blog_reader.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blog_draft_editor.dart';
 import 'package:moviewebapp/app/views/actors_page/actors_page.dart';
 import 'package:moviewebapp/app/views/all_actors_page/all_actors_page.dart';
 import 'package:moviewebapp/app/views/all_movies_screen/movies_list_screen.dart';
-import 'package:moviewebapp/app/views/blogs_screen/blogs_screen.dart';
+import 'package:moviewebapp/app/views/blogs_screen/blogs_screen2.dart';
 import 'package:moviewebapp/app/views/blogs_screen/create_blog_screen.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/dark_archive_screen.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/horror_screen_2.dart';
@@ -192,7 +192,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/blog/:slug',
       pageBuilder: (context, state) {
-        const child = BlogViewScreen();
+        final child = PublicBlogReader(slug: state.pathParameters['slug']!);
         final extra = state.extra;
         final presentation = extra is Map
             ? extra[detailPresentationExtra]?.toString()
@@ -254,7 +254,7 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/blogs',
-              builder: (context, state) => const BlogsScreen(),
+              builder: (context, state) => const BlogsScreen2(),
             ),
           ],
         ),

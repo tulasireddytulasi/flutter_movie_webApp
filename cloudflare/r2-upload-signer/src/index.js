@@ -24,16 +24,21 @@ const ALLOWED_TYPES = {
 };
 
 export default {
-  async fetch(request, env) {
-    const cors = corsHeaders(request, env);
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const cors = url.pathname === "/public-blogs"
+      ? { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS" }
+      : corsHeaders(request, env);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: cors ? 204 : 403, headers: cors ?? {} });
     }
 
-    const url = new URL(request.url);
     try {
       if (request.method === "GET" && url.pathname === "/") {
         return json({ ok: true }, 200, cors);
+      }
+      if (request.method === "GET" && url.pathname === "/public-blogs") {
+        return await publicBlogs(url, env, ctx);
       }
       if (request.method === "POST" && url.pathname === "/sign") {
         return json(await handleSign(request, env), 200, cors);
@@ -49,6 +54,69 @@ export default {
     }
   },
 };
+
+async function publicBlogs(url, env, ctx) {
+  if (!env.APPWRITE_ENDPOINT || !env.APPWRITE_PROJECT_ID) {
+    throw new HttpError(500, "Blog reader is not configured");
+  }
+  const allowed = new Set(["slug", "cursor"]);
+  for (const key of url.searchParams.keys()) {
+    if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1) {
+      throw new HttpError(400, "Invalid request");
+    }
+  }
+  const slug = url.searchParams.get("slug");
+  const cursor = url.searchParams.get("cursor");
+  if ((slug !== null && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,239}$/.test(slug)) ||
+      (cursor !== null && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(cursor)) ||
+      (slug !== null && cursor !== null)) {
+    throw new HttpError(400, "Invalid slug or cursor");
+  }
+  const cacheUrl = new URL(url.origin + url.pathname);
+  if (slug !== null) cacheUrl.searchParams.set("slug", slug);
+  if (cursor !== null) cacheUrl.searchParams.set("cursor", cursor);
+  const cacheKey = new Request(cacheUrl.toString());
+  const cached = await caches.default.match(cacheKey);
+  if (cached) return cached;
+
+  const response = await fetch(
+    `${env.APPWRITE_ENDPOINT.replace(/\/+$/, "")}/functions/blog-public/executions`,
+    {
+      method: "POST",
+      headers: {
+        "X-Appwrite-Project": env.APPWRITE_PROJECT_ID,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        async: false,
+        method: "POST",
+        body: JSON.stringify(slug !== null ? { slug } : cursor !== null ? { cursor } : {}),
+      }),
+    },
+  );
+  if (!response.ok) throw new HttpError(502, "Could not load published blogs");
+  const execution = await readJsonLimited(response, MAX_BLOG_BYTES, 502);
+  if (execution.responseStatusCode === 404) {
+    return json({ error: "Blog not found" }, 404, { "Access-Control-Allow-Origin": "*" });
+  }
+  if (execution.responseStatusCode !== 200 || typeof execution.responseBody !== "string") {
+    throw new HttpError(502, "Could not load published blogs");
+  }
+  let data;
+  try {
+    data = JSON.parse(execution.responseBody);
+  } catch {
+    throw new HttpError(502, "Invalid blog metadata");
+  }
+  const result = json(data, 200, {
+    "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "public, max-age=60",
+  });
+  ctx.waitUntil(caches.default.put(cacheKey, result.clone()).catch((error) => {
+    console.error("Could not cache public blog metadata", error);
+  }));
+  return result;
+}
 
 async function handleSign(request, env) {
   if (!env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) {

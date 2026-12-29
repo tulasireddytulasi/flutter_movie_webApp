@@ -140,8 +140,7 @@ To enable this feature:
 3. Keep `blog_posts` table-level permissions empty and row security enabled.
    The Function grants each author read access to their own metadata; writes go
    through the Function. `blog_drafts` must be configured for the existing
-   owner-only draft workflow. A public listing or reader requires a separate
-   design and is not included.
+   owner-only draft workflow.
 4. Test with a verified account and inspect the resulting metadata and R2
    object. A local Worker dry run does not verify deployment or permissions.
 
@@ -155,3 +154,33 @@ confirms this before publishing.
 These changes do not establish or guarantee a throughput target such as
 100,000 requests per second; capacity, caching, quotas, and production load
 testing require separate work.
+
+## Public blog reader
+
+The public reader requests published metadata from `GET /public-blogs` on the
+Worker. The Worker calls the separate `blog-public` Appwrite Function, whose
+ephemeral `rows.read` key can read the private table but whose code returns
+only published rows and selected public fields. Metadata responses are cached
+at each Cloudflare data center for 60 seconds; new publications or updates may
+not appear immediately. The reader then fetches the referenced versioned JSON
+from the R2 public domain and renders it with the existing Markdown parser.
+
+To enable the reader:
+
+1. Deploy a new Appwrite Function with ID `blog-public`, a Node.js runtime
+   with native `fetch`, source directory `appwrite/functions/blog-public`,
+   and entrypoint `src/main.js`. Grant its ephemeral key **only** `rows.read`
+   and allow execution by `any`. Keep `blog_posts` private. The public Function
+   can also be called directly, bypassing the Worker cache.
+2. Redeploy this Worker to enable `/public-blogs`, preserving the existing
+   upload and publishing configuration.
+3. Ensure the R2 bucket CORS policy allows `GET` from the web app's origin.
+   Deploy the updated Flutter web app.
+4. Open a published post while signed out. Check the listing, direct link,
+   Markdown body, and pagination; a local dry run cannot verify these services.
+
+No public metadata is cached on error. The immutable R2 versions remain public
+even if a post is unpublished, and the 60-second metadata cache is not an
+immediate removal mechanism. Neither caching nor pagination guarantees a
+specific throughput; benchmark the complete system, including cold-cache
+traffic and Appwrite limits.

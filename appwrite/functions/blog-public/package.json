@@ -1,0 +1,5 @@
+{
+  "name": "blog-public",
+  "private": true,
+  "type": "module"
+}

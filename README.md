@@ -21,7 +21,9 @@ action saves the draft and creates versioned JSON in Cloudflare R2, with private
 publication metadata in `blog_posts`. Publishing requires the Worker and Appwrite
 Function to be deployed and configured as described in
 [the Worker setup](cloudflare/r2-upload-signer/README.md#blog-publishing).
-The public blog reader is not implemented yet.
+The public blog reader uses the published-only metadata API and versioned R2
+JSON; its additional deployment requirements are in
+[the Worker setup](cloudflare/r2-upload-signer/README.md#public-blog-reader).
 It includes a scrollable monospace raw editor and live line/word counts and cursor
 position. Counts reflect raw source:
 words are whitespace-separated tokens, lines include empty/trailing lines, and

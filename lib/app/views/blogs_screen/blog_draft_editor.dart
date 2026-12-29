@@ -32,10 +32,7 @@ class BlogDraftEditor extends StatelessWidget {
       userId: user?.$id,
       canSaveDrafts: verified,
       accessMessage: message,
-      onSignIn:
-          user == null &&
-              !session.hasError &&
-              session.connectionState == ConnectionState.done
+      onSignIn: user == null && !session.hasError && session.connectionState == ConnectionState.done
           ? () async {
               await showMovieLoginDialog(context);
             }
