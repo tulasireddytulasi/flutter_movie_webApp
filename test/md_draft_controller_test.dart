@@ -95,8 +95,82 @@ class _Publisher implements MdPublishRepository {
 void main() {
   const details = MdBlogDetails(title: 'Title');
 
+  testWidgets('draft changes remain unsaved until Save is pressed', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MdEditor(draftRepository: repository, userId: 'owner'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Manual save',
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(repository.writes, isEmpty);
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.tap(find.byTooltip('Save draft'));
+    await tester.pumpAndSettle();
+    expect(repository.writes.single.markdown, 'Manual save');
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  testWidgets('save and publish actions fit a narrow editor', (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => MdEditor(
+                    draftRepository: _Repository(),
+                    publisher: _Publisher(),
+                    userId: 'owner',
+                  ),
+                ),
+              ),
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Save draft'), findsOneWidget);
+    expect(find.byTooltip('Publish'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('signing in does not save edits automatically', () async {
+    final repository = _Repository();
+    final controller = MdDraftController(
+      repository: repository,
+      userId: null,
+      onOpen: (_) {},
+    );
+    addTearDown(controller.close);
+    controller.update('body', details);
+    controller.setUser('owner');
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    expect(repository.writes, isEmpty);
+    expect(controller.state.dirty, isTrue);
+    expect(await controller.flush(), isTrue);
+  });
+
   test(
-    'serializes saves and writes edits made during an in-flight save',
+    'leaves edits made during an in-flight save for the next save',
     () async {
       final repository = _Repository()..waitForSave = Completer<void>();
       final gate = repository.waitForSave!;
@@ -104,7 +178,6 @@ void main() {
         repository: repository,
         userId: 'owner',
         onOpen: (_) {},
-        debounce: const Duration(days: 1),
       );
       addTearDown(controller.close);
       controller.update('first', details);
@@ -112,7 +185,10 @@ void main() {
       controller.update('second', details);
       expect(repository.writes.map((draft) => draft.markdown), ['first']);
       gate.complete();
-      expect(await saving, isTrue);
+      expect(await saving, isFalse);
+      expect(repository.writes.map((draft) => draft.markdown), ['first']);
+      expect(controller.state.dirty, isTrue);
+      expect(await controller.flush(), isTrue);
       expect(repository.writes.map((draft) => draft.markdown), [
         'first',
         'second',
@@ -128,7 +204,6 @@ void main() {
       repository: repository,
       userId: 'owner',
       onOpen: (_) {},
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     controller.update('first', details);
@@ -149,7 +224,6 @@ void main() {
       repository: repository,
       userId: 'first-user',
       onOpen: (_) {},
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     controller.update('private', details);
@@ -172,7 +246,6 @@ void main() {
         userId: 'first-user',
         canSave: false,
         onOpen: (_) {},
-        debounce: const Duration(days: 1),
       );
       addTearDown(controller.close);
       controller.setUser(null, canSave: false);
@@ -195,7 +268,6 @@ void main() {
       repository: repository,
       userId: 'owner',
       onOpen: (_) {},
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     controller.update('too large', details);
@@ -215,7 +287,6 @@ void main() {
       repository: repository,
       userId: 'owner',
       onOpen: (draft) => opened = draft,
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     final body = List.generate(
@@ -237,7 +308,6 @@ void main() {
       repository: repository,
       userId: 'owner',
       onOpen: (draft) => opened = draft,
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     final opening = controller.open('existing');
@@ -266,7 +336,6 @@ void main() {
       publisher: publisher,
       userId: 'owner',
       onOpen: (_) {},
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     final body = List.generate(20, (page) => 'Page $page ${'x' * 5000}').join();
@@ -298,7 +367,6 @@ void main() {
         publisher: publisher,
         userId: 'owner',
         onOpen: (_) {},
-        debounce: const Duration(days: 1),
       );
       addTearDown(controller.close);
       controller.update('body', details);
@@ -322,7 +390,6 @@ void main() {
       publisher: publisher,
       userId: 'first',
       onOpen: (_) {},
-      debounce: const Duration(days: 1),
     );
     addTearDown(controller.close);
     controller.update('body', details);
@@ -390,7 +457,8 @@ void main() {
       find.byKey(const ValueKey('markdown-text-input')),
       'New body',
     );
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save draft'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Saved title').first);
     await tester.pumpAndSettle();
@@ -438,8 +506,11 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Unsaved changes'), findsWidgets);
-    await tester.tap(find.text('Stay'));
+    expect(repository.writes, isEmpty);
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
+    expect(repository.writes.length, 1);
+    expect(find.textContaining('Save unavailable'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey('markdown-text-input')))
@@ -447,5 +518,125 @@ void main() {
           .text,
       'Keep these edits',
     );
+  });
+
+  testWidgets('switching drafts requires an explicit save or discard', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..stored['existing'] = const MdDraft(
+        id: 'existing',
+        ownerId: 'owner',
+        revision: 1,
+        markdown: 'Saved body',
+        details: MdBlogDetails(title: 'Saved title'),
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MdEditor(draftRepository: repository, userId: 'owner'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Unsaved body',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved title').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Save your changes before continuing?'), findsOneWidget);
+    expect(repository.writes, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('markdown-text-input')))
+          .controller!
+          .text,
+      'Unsaved body',
+    );
+    await tester.tap(find.text('Saved title').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(repository.writes, isEmpty);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('markdown-text-input')))
+          .controller!
+          .text,
+      'Saved body',
+    );
+  });
+
+  testWidgets('save choice persists edits before switching drafts', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..stored['existing'] = const MdDraft(
+        id: 'existing',
+        ownerId: 'owner',
+        revision: 1,
+        markdown: 'Saved body',
+        details: MdBlogDetails(title: 'Saved title'),
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MdEditor(draftRepository: repository, userId: 'owner'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Current changes',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved title').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+    expect(repository.writes.single.markdown, 'Current changes');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('markdown-text-input')))
+          .controller!
+          .text,
+      'Saved body',
+    );
+  });
+
+  testWidgets('discarding when leaving does not save', (tester) async {
+    final repository = _Repository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      MdEditor(draftRepository: repository, userId: 'owner'),
+                ),
+              ),
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('markdown-text-input')),
+      'Discard me',
+    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(repository.writes, isEmpty);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open editor'), findsOneWidget);
+    expect(repository.writes, isEmpty);
   });
 }

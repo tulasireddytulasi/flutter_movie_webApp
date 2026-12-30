@@ -9,6 +9,8 @@ import 'md_draft_controller.dart';
 import 'md_draft_repository.dart';
 import 'md_publish_repository.dart';
 
+enum _UnsavedChoice { save, discard, cancel }
+
 class MdEditor extends StatefulWidget {
   const MdEditor({
     super.key,
@@ -117,51 +119,73 @@ class _MdEditorState extends State<MdEditor> {
     }
   }
 
+  Future<_UnsavedChoice> _chooseUnsavedChanges() async {
+    final choice = await showDialog<_UnsavedChoice>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Unsaved changes'),
+        content: const Text('Save your changes before continuing?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _UnsavedChoice.cancel),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _UnsavedChoice.discard),
+            child: const Text('Discard'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _UnsavedChoice.save),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    return choice ?? _UnsavedChoice.cancel;
+  }
+
   Future<void> _leaveEditor() async {
     final drafts = _drafts;
     if (drafts == null || !drafts.beginExit()) return;
     FocusManager.instance.primaryFocus?.unfocus();
     try {
-      while (await drafts.flush()) {
-        if (!mounted) return;
-        _allowPop.value = true;
-        await WidgetsBinding.instance.endOfFrame;
-        if (!mounted) return;
-        if (!drafts.state.dirty) {
-          Navigator.of(context).pop();
-          return;
-        }
-        _allowPop.value = false;
+      var discard = false;
+      if (drafts.state.dirty) {
+        final choice = await _chooseUnsavedChanges();
+        if (!mounted || choice == _UnsavedChoice.cancel) return;
+        if (choice == _UnsavedChoice.save && !await drafts.flush()) return;
+        discard = choice == _UnsavedChoice.discard;
       }
       if (!mounted) return;
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Unsaved changes'),
-          content: const Text(
-            'Your changes could not be saved. Stay to retry or copy them, '
-            'or leave and discard them.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Stay'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Discard and leave'),
-            ),
-          ],
-        ),
-      );
-      if (discard == true && mounted) {
-        _allowPop.value = true;
-        await WidgetsBinding.instance.endOfFrame;
-        if (mounted) Navigator.of(context).pop();
+      _allowPop.value = true;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      if (drafts.state.dirty && !discard) {
+        _allowPop.value = false;
+        return;
       }
+      Navigator.of(context).pop();
     } finally {
       if (mounted) drafts.endExit();
     }
+  }
+
+  Future<void> _openSelectedDraft(String? id) async {
+    final drafts = _drafts;
+    if (drafts == null || !drafts.beginExit()) return;
+    _editorFocus.unfocus();
+    var discard = false;
+    try {
+      if (drafts.state.dirty) {
+        final choice = await _chooseUnsavedChanges();
+        if (!mounted || choice == _UnsavedChoice.cancel) return;
+        if (choice == _UnsavedChoice.save && !await drafts.flush()) return;
+        discard = choice == _UnsavedChoice.discard;
+      }
+    } finally {
+      drafts.endExit();
+    }
+    if (mounted) await drafts.open(id, discardChanges: discard);
   }
 
   Future<void> _confirmPublish() async {
@@ -173,7 +197,7 @@ class _MdEditorState extends State<MdEditor> {
       builder: (context) => AlertDialog(
         title: const Text('Publish blog?'),
         content: const Text(
-          'Publishing makes this version public. Older versions and files '
+          'Publishing saves the draft and makes this version public. Older versions and files '
           'created during a failed publish may remain publicly accessible.',
         ),
         actions: [
@@ -227,7 +251,9 @@ class _MdEditorState extends State<MdEditor> {
             builder: (context, allowPop, child) => PopScope(
               canPop: allowPop,
               onPopInvokedWithResult: (didPop, result) {
-                if (!didPop && !draftState.busy) unawaited(_leaveEditor());
+                if (!didPop && !draftState.busy && !draftState.saving) {
+                  unawaited(_leaveEditor());
+                }
               },
               child: MdEditorFrame(
                 state: snapshot.requireData,
@@ -237,10 +263,8 @@ class _MdEditorState extends State<MdEditor> {
                 drafts: draftState,
                 accessMessage: widget.accessMessage,
                 onSignIn: widget.onSignIn,
-                onOpenDraft: (id) {
-                  _editorFocus.unfocus();
-                  unawaited(drafts.open(id));
-                },
+                onOpenDraft: (id) => unawaited(_openSelectedDraft(id)),
+                onSave: () => unawaited(drafts.flush()),
                 onRetrySave: () => unawaited(drafts.flush()),
                 onRefreshDrafts: () => unawaited(drafts.refresh()),
                 onMoreDrafts: () => unawaited(drafts.loadMore()),

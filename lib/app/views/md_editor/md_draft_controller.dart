@@ -44,7 +44,6 @@ final class MdDraftController {
     required void Function(MdDraft draft) onOpen,
     MdPublishRepository? publisher,
     bool canSave = true,
-    this.debounce = const Duration(seconds: 1),
   }) : _repository = repository,
        _publisher = publisher,
        _userId = userId,
@@ -57,7 +56,6 @@ final class MdDraftController {
   final MdDraftRepository _repository;
   final MdPublishRepository? _publisher;
   final void Function(MdDraft draft) _onOpen;
-  final Duration debounce;
   final _states = StreamController<MdDraftState>.broadcast();
   String? _userId;
   bool _canSave;
@@ -79,7 +77,6 @@ final class MdDraftController {
   String? _publicationMessage;
   String? _cursor;
   List<MdDraftSummary> _drafts = const [];
-  Timer? _timer;
   Future<bool>? _saveOperation;
   MdDraft? _pendingDraft;
   int? _pendingVersion;
@@ -109,7 +106,6 @@ final class MdDraftController {
 
   void setUser(String? userId, {bool canSave = true}) {
     if (_userId == userId && _canSave == canSave) return;
-    _timer?.cancel();
     _userId = userId;
     _canSave = canSave;
     if (userId != null &&
@@ -136,7 +132,6 @@ final class MdDraftController {
       _saveError = null;
       if (_dirty && userId != null) {
         _ownerId ??= userId;
-        _scheduleSave();
       }
     }
     _emit();
@@ -163,20 +158,11 @@ final class MdDraftController {
       _saveError = 'Sign in to the original account to save these changes.';
     } else {
       _saveError = null;
-      _scheduleSave();
     }
     _emit();
   }
 
-  void _scheduleSave() {
-    _timer?.cancel();
-    if (!_publishing && _canSave && _userId != null && _ownerId == _userId) {
-      _timer = Timer(debounce, () => unawaited(flush()));
-    }
-  }
-
   Future<bool> flush() async {
-    _timer?.cancel();
     final existing = _saveOperation;
     if (existing != null) {
       if (!await existing) return false;
@@ -208,23 +194,28 @@ final class MdDraftController {
     }
     _ownerId = owner;
     _draftId ??= _repository.newId();
+    final targetVersion = _editVersion;
+    final targetMarkdown = _markdown;
+    final targetDetails = _details;
     _saving = true;
     _emit();
     try {
       while (_dirty && _userId == owner && _canSave && !_closed) {
-        _pendingVersion ??= _editVersion;
+        _pendingVersion ??= targetVersion;
         _pendingDraft ??= MdDraft(
           id: _draftId!,
           ownerId: owner,
           revision: _revision,
-          markdown: _markdown,
-          details: _details,
+          markdown: targetMarkdown,
+          details: targetDetails,
         );
         final saved = await _repository.save(_pendingDraft!);
         _revision = saved.revision;
+        final savedTarget = _pendingVersion == targetVersion;
         _dirty = _pendingVersion != _editVersion;
         _pendingDraft = null;
         _pendingVersion = null;
+        if (savedTarget) break;
       }
       if (_dirty && _userId != owner) {
         _saveError = 'Sign in to the original account to save these changes.';
@@ -301,13 +292,12 @@ final class MdDraftController {
     } finally {
       _busy = false;
       _publishing = false;
-      if (_dirty) _scheduleSave();
       _emit();
     }
   }
 
   bool beginExit() {
-    if (_busy || _closed) return false;
+    if (_busy || _saving || _closed) return false;
     _busy = true;
     _emit();
     return true;
@@ -355,12 +345,16 @@ final class MdDraftController {
     }
   }
 
-  Future<void> open(String? id) async {
-    if (_busy) return;
+  Future<void> open(String? id, {bool discardChanges = false}) async {
+    if (_busy || _saving || _closed) return;
     _busy = true;
     _emit();
     try {
-      if (!await flush() || _closed) return;
+      if (_dirty && !discardChanges) {
+        _saveError =
+            'Save or discard your changes before opening another draft.';
+        return;
+      }
       final owner = _userId;
       if (owner == null) {
         _saveError = 'Sign in to open drafts.';
@@ -381,7 +375,7 @@ final class MdDraftController {
             )
           : await _repository.read(id);
       if (_closed || _userId != owner || !_canSave) return;
-      if (_dirty || _editVersion != openingVersion) {
+      if (_editVersion != openingVersion) {
         _saveError = 'Draft not opened because the current document changed.';
         return;
       }
@@ -394,6 +388,8 @@ final class MdDraftController {
       _markdown = draft.markdown;
       _details = draft.details;
       _dirty = false;
+      _pendingDraft = null;
+      _pendingVersion = null;
       _saveError = null;
       _publishError = null;
       _publicationMessage = null;
@@ -413,7 +409,6 @@ final class MdDraftController {
 
   Future<void> close() async {
     _closed = true;
-    _timer?.cancel();
     await _states.close();
   }
 }

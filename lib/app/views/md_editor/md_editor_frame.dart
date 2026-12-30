@@ -21,6 +21,7 @@ class MdEditorFrame extends StatelessWidget {
     this.accessMessage,
     this.onSignIn,
     this.onOpenDraft,
+    this.onSave,
     this.onRetrySave,
     this.onRefreshDrafts,
     this.onMoreDrafts,
@@ -35,6 +36,7 @@ class MdEditorFrame extends StatelessWidget {
   final String? accessMessage;
   final Future<void> Function()? onSignIn;
   final ValueChanged<String?>? onOpenDraft;
+  final VoidCallback? onSave;
   final VoidCallback? onRetrySave;
   final VoidCallback? onRefreshDrafts;
   final VoidCallback? onMoreDrafts;
@@ -45,6 +47,13 @@ class MdEditorFrame extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final canGoBack = ModalRoute.of(context)?.canPop ?? false;
+    final saveAction =
+        drafts?.canSave == true &&
+            drafts!.dirty &&
+            !drafts!.busy &&
+            !drafts!.saving
+        ? onSave
+        : null;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -82,10 +91,28 @@ class MdEditorFrame extends StatelessWidget {
                       compact: compact,
                       onPressed: () => onEvent(SelectEditorViewMode(mode)),
                     ),
+                  if (onSave != null)
+                    compact
+                        ? IconButton(
+                            tooltip: 'Save draft',
+                            onPressed: saveAction,
+                            icon: const Icon(Icons.save_outlined),
+                          )
+                        : Tooltip(
+                            message: 'Save draft',
+                            child: TextButton.icon(
+                              onPressed: saveAction,
+                              icon: const Icon(Icons.save_outlined, size: 18),
+                              label: const Text('Save'),
+                            ),
+                          ),
                   if (onPublish != null)
                     IconButton(
                       tooltip: 'Publish',
-                      onPressed: drafts?.canSave == true && !drafts!.busy
+                      onPressed:
+                          drafts?.canSave == true &&
+                              !drafts!.busy &&
+                              !drafts!.saving
                           ? onPublish
                           : null,
                       icon: const Icon(Icons.publish),
@@ -341,7 +368,7 @@ class _Sidebar extends StatelessWidget {
             Wrap(
               children: [
                 TextButton(
-                  onPressed: drafts!.busy
+                  onPressed: drafts!.busy || drafts!.saving
                       ? null
                       : () => onOpenDraft?.call(null),
                   child: const Text('New draft'),
@@ -367,7 +394,7 @@ class _Sidebar extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      onTap: drafts!.busy
+                      onTap: drafts!.busy || drafts!.saving
                           ? null
                           : () => onOpenDraft?.call(draft.id),
                     ),
@@ -484,7 +511,10 @@ class _StatusBar extends StatelessWidget {
                 style: theme.textTheme.labelSmall,
               ),
               if (drafts!.saveError && drafts!.dirty)
-                TextButton(onPressed: onRetry, child: const Text('Retry save')),
+                TextButton(
+                  onPressed: drafts!.busy || drafts!.saving ? null : onRetry,
+                  child: const Text('Retry save'),
+                ),
             ],
           ],
         ),
