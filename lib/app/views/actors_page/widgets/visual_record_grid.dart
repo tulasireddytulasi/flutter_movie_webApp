@@ -6,12 +6,7 @@ import 'package:moviewebapp/app/views/image_preview_screen/image_preview_screen.
 /// laid out as indexed frames (FRM·NNN) with hairline borders. Tapping a frame
 /// opens the existing fullscreen preview at that index.
 class VisualRecordGrid extends StatelessWidget {
-  const VisualRecordGrid({
-    super.key,
-    required this.images,
-    required this.actorId,
-    required this.actorName,
-  });
+  const VisualRecordGrid({super.key, required this.images, required this.actorId, required this.actorName});
 
   final List<String> images;
   final String actorId;
@@ -29,10 +24,7 @@ class VisualRecordGrid extends StatelessWidget {
         child: Center(
           child: Text(
             'NO FRAMES ON RECORD',
-            style: theme.textTheme.labelMedium?.copyWith(
-              letterSpacing: 2,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.labelMedium?.copyWith(letterSpacing: 2, color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
       );
@@ -41,8 +33,6 @@ class VisualRecordGrid extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
       child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
           mainAxisSpacing: 10,
