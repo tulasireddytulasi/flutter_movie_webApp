@@ -46,7 +46,7 @@ class ArchiveAppBar extends StatelessWidget {
                   onTap: onBack,
                   child: const Padding(
                     padding: EdgeInsets.all(6),
-                    child: Icon(Icons.arrow_back, size: 16, color: ArchiveColors.boneDim),
+                    child: Icon(Icons.arrow_back, size: 22, color: ArchiveColors.blood, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
