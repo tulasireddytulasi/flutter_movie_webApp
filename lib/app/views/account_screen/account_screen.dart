@@ -42,20 +42,21 @@ class AccountScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
               children: [
-                IdentityTopBar(active: user != null),
+                IdentityTopBar(active: user != null, title: user == null ? 'ACCOUNT' : 'IDENTITY FILE'),
                 const SizedBox(height: 32),
                 if (user == null)
                   busy ? const AccountLoading() : const NoIdentityView()
-                else ...[
+                else
                   IdentityHeader(user: user),
-                  const SizedBox(height: 40),
-                  const ManifestSectionHeader(title: '01  System', count: 0),
-                  const SizedBox(height: 8),
-                  const MonochromeRow(),
-                  if (user.labels.contains('admin')) ...[
-                    AccountActionRow(label: 'UPLOADS', onTap: () => context.push('/uploads')),
-                    AccountActionRow(label: 'THEME ROW IMAGES', onTap: () => context.push('/theme-uploads')),
-                  ],
+                const SizedBox(height: 40),
+                const ManifestSectionHeader(title: '01  System', count: 0),
+                const SizedBox(height: 8),
+                const MonochromeRow(),
+                if (user != null && user.labels.contains('admin')) ...[
+                  AccountActionRow(label: 'UPLOADS', onTap: () => context.push('/uploads')),
+                  AccountActionRow(label: 'THEME ROW IMAGES', onTap: () => context.push('/theme-uploads')),
+                ],
+                if (user != null) ...[
                   const SizedBox(height: 32),
                   const ManifestSectionHeader(title: '02  Session', count: 0),
                   const SizedBox(height: 8),

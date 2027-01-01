@@ -14,13 +14,18 @@ class NoIdentityView extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'NO IDENTITY ON RECORD',
+            'NO ACTIVE SESSION',
             style: TextStyle(
               fontFamily: kAccountMonoFont,
               fontSize: 12,
               letterSpacing: 3,
               color: scheme.onSurface.withValues(alpha: 0.5),
             ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Sign in to access your account.',
+            style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
           OutlinedButton(
@@ -30,7 +35,7 @@ class NoIdentityView extends StatelessWidget {
               side: BorderSide(color: scheme.onSurface.withValues(alpha: 0.4)),
             ),
             child: Text(
-              'LOGIN ▷',
+              'SIGN IN ▷',
               style: TextStyle(fontFamily: kAccountMonoFont, fontSize: 11, letterSpacing: 2, color: scheme.onSurface),
             ),
           ),
