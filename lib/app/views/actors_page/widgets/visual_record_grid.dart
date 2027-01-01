@@ -5,7 +5,7 @@ import 'package:moviewebapp/app/views/image_preview_screen/image_preview_screen.
 /// The VISUAL RECORD tab of a personnel file: every profile image on record,
 /// laid out as indexed frames (FRM·NNN) with hairline borders. Tapping a frame
 /// opens the existing fullscreen preview at that index.
-class VisualRecordGrid extends StatelessWidget {
+class VisualRecordGrid extends StatefulWidget {
   const VisualRecordGrid({super.key, required this.images, required this.actorId, required this.actorName});
 
   final List<String> images;
@@ -13,12 +13,21 @@ class VisualRecordGrid extends StatelessWidget {
   final String actorName;
 
   @override
+  State<VisualRecordGrid> createState() => _VisualRecordGridState();
+}
+
+class _VisualRecordGridState extends State<VisualRecordGrid> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     final width = MediaQuery.of(context).size.width;
     final columns = width < 600 ? 3 : 4;
 
-    if (images.isEmpty) {
+    if (widget.images.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Center(
@@ -39,9 +48,9 @@ class VisualRecordGrid extends StatelessWidget {
           crossAxisSpacing: 10,
           childAspectRatio: 3 / 4,
         ),
-        itemCount: images.length,
+        itemCount: widget.images.length,
         itemBuilder: (context, index) => _Frame(
-          path: images[index],
+          path: widget.images[index],
           index: index,
           onTap: () {
             Navigator.push(
@@ -49,9 +58,9 @@ class VisualRecordGrid extends StatelessWidget {
               MaterialPageRoute(
                 builder: (context) => ImagePreviewScreen(
                   currentIndex: index,
-                  actorId: actorId,
-                  actorNames: [actorName],
-                  actorsImages: images,
+                  actorId: widget.actorId,
+                  actorNames: [widget.actorName],
+                  actorsImages: widget.images,
                 ),
               ),
             );
