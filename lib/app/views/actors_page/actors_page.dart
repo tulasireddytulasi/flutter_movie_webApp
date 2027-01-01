@@ -5,6 +5,7 @@ import 'package:moviewebapp/app/providers/universal_provider.dart';
 import 'package:moviewebapp/app/views/actors_page/widgets/ActorMoviesWidget.dart';
 import 'package:moviewebapp/app/views/actors_page/widgets/actors_Images_widget.dart';
 import 'package:moviewebapp/app/views/actors_page/widgets/lable_widget.dart';
+import 'package:moviewebapp/app/views/actors_page/widgets/visual_record_grid.dart';
 import 'package:moviewebapp/app/views/movie_info_screen/widgets/expandable_text_widget.dart';
 import 'package:moviewebapp/app/providers/actors_info_provider.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
@@ -24,6 +25,7 @@ class ActorsPage extends StatefulWidget {
 class _ActorsPageState extends State<ActorsPage> {
   final ScrollController scrollController = ScrollController();
   late ActorsInfoProvider actorsInfoProvider;
+  int _sectionTab = 0;
 
   @override
   void initState() {
@@ -144,7 +146,13 @@ class _ActorsPageState extends State<ActorsPage> {
                             ],
                           ),
                         ),
-                        Row(
+                        _SectionTabs(
+                          selected: _sectionTab,
+                          frameCount: actorsInfoProvider.actorsImages.length,
+                          onSelect: (index) => setState(() => _sectionTab = index),
+                        ),
+                        if (_sectionTab == 0) ...[
+                          Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,19 +273,25 @@ class _ActorsPageState extends State<ActorsPage> {
                             textStyle: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ),
-                        const LabelWidget(label: "Actor Pics"),
-                        Container(
-                          height: getSimilarMoviesImageHeight(screenSize: _screenWidth),
-                          //getSimilarMoviesSectionHeight(screenSize: _screenWidth),
-                          margin: const EdgeInsets.only(top: 0, left: 10),
-                          child: ActorsImages(),
-                        ),
-                        const LabelWidget(label: "Known For"),
-                        Container(
-                          height: ActorMoviesWidget.sectionHeightFor(_screenWidth),
-                          margin: const EdgeInsets.only(top: 0, left: 10),
-                          child: ActorMoviesWidget(actorId: widget.actorId),
-                        ),
+                          const LabelWidget(label: "Actor Pics"),
+                          Container(
+                            height: getSimilarMoviesImageHeight(screenSize: _screenWidth),
+                            //getSimilarMoviesSectionHeight(screenSize: _screenWidth),
+                            margin: const EdgeInsets.only(top: 0, left: 10),
+                            child: ActorsImages(),
+                          ),
+                          const LabelWidget(label: "Known For"),
+                          Container(
+                            height: ActorMoviesWidget.sectionHeightFor(_screenWidth),
+                            margin: const EdgeInsets.only(top: 0, left: 10),
+                            child: ActorMoviesWidget(actorId: widget.actorId),
+                          ),
+                        ] else
+                          VisualRecordGrid(
+                            images: actorsInfoProvider.actorsImages,
+                            actorId: widget.actorId,
+                            actorName: actorsInfoProvider.actorName,
+                          ),
                         const SizedBox(height: 24),
                       ],
                     ),
@@ -286,6 +300,72 @@ class _ActorsPageState extends State<ActorsPage> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// Sci-fi segmented tabs for the personnel file: mono caps labels, accent
+/// underline on the active tab — the same language as the app's nav.
+class _SectionTabs extends StatelessWidget {
+  const _SectionTabs({required this.selected, required this.frameCount, required this.onSelect});
+
+  final int selected;
+  final int frameCount;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final labels = ['PROFILE', 'IMAGES · ${frameCount.toString().padLeft(3, '0')}'];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.dividerColor)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              _Tab(
+                label: labels[i],
+                active: selected == i,
+                onTap: () => onSelect(i),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({required this.label, required this.active, required this.onTap});
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = active ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 8, top: 4, right: 18),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: active ? theme.colorScheme.primary : Colors.transparent, width: 2)),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            letterSpacing: 2,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
         ),
       ),
     );
