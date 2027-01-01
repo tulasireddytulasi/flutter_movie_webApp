@@ -109,6 +109,7 @@ class _TopDirectorsState extends State<TopDirectors> {
                     profilePath: _directors[index].profilePath ?? '',
                     department: _directors[index].knownForDepartment ?? 'Directing',
                     imageAspectRatio: 1,
+                    colorOnHover: true,
                   ),
                 ),
               ),

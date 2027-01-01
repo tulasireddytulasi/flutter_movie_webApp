@@ -116,6 +116,7 @@ class _SciFiActorsPageState extends State<SciFiActorsPage>
                               actorName: actor.name ?? '',
                               profilePath: actor.profilePath ?? '',
                               department: actor.knownForDepartment,
+                              colorOnHover: true,
                             ),
                           ),
                         );

@@ -12,6 +12,7 @@ class DesaturatingFrame extends StatelessWidget {
     this.aspectRatio,
     this.borderRadius = 0,
     this.activeBorderColor,
+    this.borderWidth = 1,
   });
 
   final bool desaturated;
@@ -20,6 +21,7 @@ class DesaturatingFrame extends StatelessWidget {
   final double? aspectRatio;
   final double borderRadius;
   final Color? activeBorderColor;
+  final double borderWidth;
 
   static const _grayscaleFilter = ColorFilter.matrix([
     0.2126, 0.7152, 0.0722, 0, 0, //
@@ -50,7 +52,7 @@ class DesaturatingFrame extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: borderColor),
+        border: Border.all(color: borderColor, width: borderWidth),
         borderRadius: borderRadius > 0 ? BorderRadius.circular(borderRadius) : null,
       ),
       child: content,

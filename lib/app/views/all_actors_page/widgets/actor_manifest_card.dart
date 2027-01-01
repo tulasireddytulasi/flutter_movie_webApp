@@ -19,6 +19,7 @@ class ActorManifestCard extends StatefulWidget {
     required this.profilePath,
     this.department,
     this.imageAspectRatio = 2 / 3,
+    this.colorOnHover = false,
   });
 
   final int index;
@@ -27,6 +28,7 @@ class ActorManifestCard extends StatefulWidget {
   final String profilePath;
   final String? department;
   final double imageAspectRatio;
+  final bool colorOnHover;
 
   @override
   State<ActorManifestCard> createState() => _ActorManifestCardState();
@@ -87,8 +89,9 @@ class _ActorManifestCardState extends State<ActorManifestCard> {
                   profilePath: widget.profilePath,
                   active: active,
                   highlighted: highlighted,
-                  desaturated: desaturated,
+                  desaturated: desaturated && !(widget.colorOnHover && _interaction.value.hovered),
                   aspectRatio: widget.imageAspectRatio,
+                  borderWidth: widget.colorOnHover && _interaction.value.hovered ? 2 : 1,
                 ),
               ),
               const SizedBox(height: 10),
@@ -144,6 +147,7 @@ class _ManifestPortrait extends StatelessWidget {
     required this.highlighted,
     required this.desaturated,
     required this.aspectRatio,
+    required this.borderWidth,
   });
 
   final String profilePath;
@@ -151,6 +155,7 @@ class _ManifestPortrait extends StatelessWidget {
   final bool highlighted;
   final bool desaturated;
   final double aspectRatio;
+  final double borderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +181,7 @@ class _ManifestPortrait extends StatelessWidget {
         desaturated: desaturated,
         active: true,
         activeBorderColor: color,
+        borderWidth: borderWidth,
         aspectRatio: aspectRatio,
         child: child!,
       ),

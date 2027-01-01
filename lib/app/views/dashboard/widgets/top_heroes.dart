@@ -108,6 +108,7 @@ class _TopHeroesState extends State<TopHeroes> {
                     actorName: _actors[index].name ?? '',
                     profilePath: _actors[index].profilePath ?? '',
                     department: _actors[index].knownForDepartment ?? 'Acting',
+                    colorOnHover: true,
                   ),
                 ),
               ),
