@@ -14,6 +14,8 @@ class MdBlogPreview extends StatelessWidget {
     required this.themeInverted,
     required this.onToggleTheme,
     this.byline,
+    this.theme,
+    this.backgroundColor,
   });
 
   final MdBlogDetails details;
@@ -21,6 +23,8 @@ class MdBlogPreview extends StatelessWidget {
   final bool themeInverted;
   final VoidCallback onToggleTheme;
   final Widget? byline;
+  final ThemeData? theme;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -30,17 +34,19 @@ class MdBlogPreview extends StatelessWidget {
               ? Brightness.dark
               : Brightness.light)
         : currentBrightness;
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFFE11D48),
-        brightness: brightness,
-      ),
-      useMaterial3: true,
-    );
+    final theme =
+        this.theme ??
+        ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFFE11D48),
+            brightness: brightness,
+          ),
+          useMaterial3: true,
+        );
     return Theme(
       data: theme,
       child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: backgroundColor ?? theme.colorScheme.surfaceContainerLow,
         child: MarkdownPreview(
           document: document,
           onLinkTap: (destination) => _openLink(context, destination),

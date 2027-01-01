@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/routing/detail_navigation.dart';
+import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_block_parser.dart';
 import 'package:moviewebapp/app/views/md_editor/md_blog_details.dart';
@@ -88,6 +89,12 @@ class _PublicBlogReaderState extends State<PublicBlogReader> {
         }
         final (article, document) = snapshot.requireData;
         final post = article.post;
+        final appTheme = Theme.of(context);
+        final readerTheme = !_themeInverted
+            ? appTheme
+            : appTheme.brightness == Brightness.dark
+            ? AppTheme.getLightTheme()
+            : AppTheme.getDarkTheme();
         return MdBlogPreview(
           details: MdBlogDetails(
             category: post.category,
@@ -98,6 +105,8 @@ class _PublicBlogReaderState extends State<PublicBlogReader> {
           document: document,
           themeInverted: _themeInverted,
           onToggleTheme: () => setState(() => _themeInverted = !_themeInverted),
+          theme: readerTheme,
+          backgroundColor: readerTheme.scaffoldBackgroundColor,
           byline: _PublishedByline(post: post),
         );
       },

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_screen2.dart';
 import 'package:moviewebapp/app/views/blogs_screen/public_blog_reader.dart';
 import 'package:moviewebapp/app/views/blogs_screen/public_blog_repository.dart';
@@ -241,9 +242,10 @@ void main() {
   ) async {
     final repository = _Repository()
       ..coverUrl = 'https://example.com/cover.jpg';
+    final theme = AppTheme.getDarkTheme();
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData.light(),
+        theme: theme,
         home: PublicBlogReader(
           slug: 'draft-1-first-post',
           repository: repository,
@@ -273,10 +275,33 @@ void main() {
     );
     expect(find.textContaining('2 min read'), findsOneWidget);
     expect(find.textContaining('The Friday Movies Editorial'), findsNothing);
-    expect(find.byTooltip('Use dark preview'), findsOneWidget);
-    await tester.tap(find.byTooltip('Use dark preview'));
-    await tester.pumpAndSettle();
+    var section = tester.widget<Container>(
+      find.byKey(const ValueKey('blog-preview-section-0')),
+    );
+    expect(
+      (section.decoration! as BoxDecoration).color,
+      theme.colorScheme.surface,
+    );
+    final background = tester.widget<ColoredBox>(
+      find
+          .ancestor(
+            of: find.byType(MarkdownPreview),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(background.color, theme.scaffoldBackgroundColor);
     expect(find.byTooltip('Use light preview'), findsOneWidget);
+    await tester.tap(find.byTooltip('Use light preview'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Use dark preview'), findsOneWidget);
+    section = tester.widget<Container>(
+      find.byKey(const ValueKey('blog-preview-section-0')),
+    );
+    expect(
+      (section.decoration! as BoxDecoration).color,
+      AppTheme.getLightTheme().colorScheme.surface,
+    );
     expect(find.text('First post'), findsOneWidget);
     expect(find.textContaining('An author'), findsOneWidget);
     expect(tester.takeException(), isNull);
