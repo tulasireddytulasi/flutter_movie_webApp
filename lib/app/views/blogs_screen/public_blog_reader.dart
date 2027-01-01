@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/routing/detail_navigation.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_ast.dart';
 import 'package:moviewebapp/app/views/md_editor/markdown_block_parser.dart';
-import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
-import 'package:moviewebapp/app/views/md_editor/md_open_browser_tab.dart'
-    if (dart.library.js_interop) 'package:moviewebapp/app/views/md_editor/md_open_browser_tab_web.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_details.dart';
+import 'package:moviewebapp/app/views/md_editor/md_blog_preview.dart';
 
 import 'public_blog_repository.dart';
 
@@ -22,6 +21,7 @@ class _PublicBlogReaderState extends State<PublicBlogReader> {
   late final HttpPublicBlogRepository? _ownedRepository;
   late final PublicBlogRepository _repository;
   late Future<(PublicBlogArticle, MarkdownDocument)> _article;
+  bool _themeInverted = false;
 
   @override
   void initState() {
@@ -48,28 +48,6 @@ class _PublicBlogReaderState extends State<PublicBlogReader> {
   void dispose() {
     _ownedRepository?.close();
     super.dispose();
-  }
-
-  void _openLink(String destination) {
-    final uri = Uri.tryParse(destination);
-    if (uri == null ||
-        (uri.scheme != 'http' && uri.scheme != 'https') ||
-        !uri.hasAuthority ||
-        uri.host.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Only valid HTTP and HTTPS links can be opened.'),
-        ),
-      );
-      return;
-    }
-    if (!openBrowserTab(uri.toString())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Opening links is only supported in a browser.'),
-        ),
-      );
-    }
   }
 
   @override
@@ -109,18 +87,26 @@ class _PublicBlogReaderState extends State<PublicBlogReader> {
           );
         }
         final (article, document) = snapshot.requireData;
-        return MarkdownPreview(
+        final post = article.post;
+        return MdBlogPreview(
+          details: MdBlogDetails(
+            category: post.category,
+            title: post.title,
+            coverUrl: post.coverUrl,
+            summary: post.summary,
+          ),
           document: document,
-          onLinkTap: _openLink,
-          header: _ArticleHeader(post: article.post),
+          themeInverted: _themeInverted,
+          onToggleTheme: () => setState(() => _themeInverted = !_themeInverted),
+          byline: _PublishedByline(post: post),
         );
       },
     ),
   );
 }
 
-class _ArticleHeader extends StatelessWidget {
-  const _ArticleHeader({required this.post});
+class _PublishedByline extends StatelessWidget {
+  const _PublishedByline({required this.post});
 
   final PublicBlog post;
 
@@ -130,37 +116,30 @@ class _ArticleHeader extends StatelessWidget {
     final date = MaterialLocalizations.of(
       context,
     ).formatMediumDate(post.publishedAt.toLocal());
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final metadata = [
+      if (post.readingTimeMinutes != null)
+        '${post.readingTimeMinutes} min read',
+      date,
+    ].join('  \u2022  ');
+    return Text.rich(
+      TextSpan(
         children: [
-          if (post.category.isNotEmpty)
-            Text(post.category, style: theme.textTheme.labelLarge),
-          Text(post.title, style: theme.textTheme.headlineMedium),
-          if (post.summary.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(post.summary, style: theme.textTheme.bodyLarge),
-          ],
-          const SizedBox(height: 12),
-          Text(
-            [
-              if (post.authorName.isNotEmpty) 'By ${post.authorName}',
-              if (post.readingTimeMinutes != null)
-                '${post.readingTimeMinutes} min read',
-              date,
-            ].join('  •  '),
-            style: theme.textTheme.bodySmall,
-          ),
-          if (post.coverUrl.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            MarkdownNetworkImage(
-              source: post.coverUrl,
-              alt: post.title,
-              cover: true,
+          if (post.authorName.trim().isNotEmpty) ...[
+            const TextSpan(text: 'By '),
+            TextSpan(
+              text: post.authorName,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface,
+              ),
             ),
+            const TextSpan(text: '  \u2022  '),
           ],
+          TextSpan(text: metadata),
         ],
+      ),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
     );
   }

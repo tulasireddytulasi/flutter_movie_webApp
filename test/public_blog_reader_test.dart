@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_screen2.dart';
 import 'package:moviewebapp/app/views/blogs_screen/public_blog_reader.dart';
 import 'package:moviewebapp/app/views/blogs_screen/public_blog_repository.dart';
+import 'package:moviewebapp/app/views/md_editor/markdown_preview.dart';
 
 Map<String, dynamic> _metadata() => {
   'id': 'draft-1',
@@ -25,6 +26,7 @@ Map<String, dynamic> _metadata() => {
 
 class _Repository implements PublicBlogRepository {
   bool failList = false;
+  String coverUrl = '';
   final List<String?> cursors = [];
 
   @override
@@ -42,7 +44,7 @@ class _Repository implements PublicBlogRepository {
   Future<PublicBlogArticle> read(String slug) async {
     if (slug != 'draft-1-first-post') throw const PublicBlogNotFound();
     return PublicBlogArticle(
-      post: PublicBlog.fromJson(_metadata()),
+      post: PublicBlog.fromJson(_metadata()..['coverUrl'] = coverUrl),
       markdown: '# Reader heading\n\nReader paragraph',
     );
   }
@@ -232,5 +234,51 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Blog not found.'), findsOneWidget);
+  });
+
+  testWidgets('reader matches preview layout and toggles its theme', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..coverUrl = 'https://example.com/cover.jpg';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.light(),
+        home: PublicBlogReader(
+          slug: 'draft-1-first-post',
+          repository: repository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final category = find.text('FILM');
+    final title = find.text('First post');
+    final cover = find.byType(MarkdownNetworkImage);
+    final summary = find.text('A summary');
+    final byline = find.textContaining('An author');
+    expect(category, findsOneWidget);
+    expect(cover, findsOneWidget);
+    expect(
+      tester.getTopLeft(category).dy,
+      lessThan(tester.getTopLeft(title).dy),
+    );
+    expect(tester.getTopLeft(title).dy, lessThan(tester.getTopLeft(cover).dy));
+    expect(
+      tester.getTopLeft(cover).dy,
+      lessThan(tester.getTopLeft(summary).dy),
+    );
+    expect(
+      tester.getTopLeft(summary).dy,
+      lessThan(tester.getTopLeft(byline).dy),
+    );
+    expect(find.textContaining('2 min read'), findsOneWidget);
+    expect(find.textContaining('The Friday Movies Editorial'), findsNothing);
+    expect(find.byTooltip('Use dark preview'), findsOneWidget);
+    await tester.tap(find.byTooltip('Use dark preview'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Use light preview'), findsOneWidget);
+    expect(find.text('First post'), findsOneWidget);
+    expect(find.textContaining('An author'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

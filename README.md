@@ -23,7 +23,8 @@ publication metadata in `blog_posts`. Publishing requires the Worker and Appwrit
 Function to be deployed and configured as described in
 [the Worker setup](cloudflare/r2-upload-signer/README.md#blog-publishing).
 The public blog reader uses the published-only metadata API and versioned R2
-JSON; its additional deployment requirements are in
+JSON, and displays the same layout and light/dark toggle as the editor preview
+with the published author and date. Its additional deployment requirements are in
 [the Worker setup](cloudflare/r2-upload-signer/README.md#public-blog-reader).
 It includes a scrollable monospace raw editor and live line/word counts and cursor
 position. Counts reflect raw source:

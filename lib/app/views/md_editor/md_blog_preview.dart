@@ -13,12 +13,14 @@ class MdBlogPreview extends StatelessWidget {
     required this.document,
     required this.themeInverted,
     required this.onToggleTheme,
+    this.byline,
   });
 
   final MdBlogDetails details;
   final MarkdownDocument document;
   final bool themeInverted;
   final VoidCallback onToggleTheme;
+  final Widget? byline;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,11 @@ class MdBlogPreview extends StatelessWidget {
         child: MarkdownPreview(
           document: document,
           onLinkTap: (destination) => _openLink(context, destination),
-          header: _BlogHeader(details: details, onToggleTheme: onToggleTheme),
+          header: _BlogHeader(
+            details: details,
+            onToggleTheme: onToggleTheme,
+            byline: byline,
+          ),
         ),
       ),
     );
@@ -73,10 +79,15 @@ class MdBlogPreview extends StatelessWidget {
 }
 
 class _BlogHeader extends StatelessWidget {
-  const _BlogHeader({required this.details, required this.onToggleTheme});
+  const _BlogHeader({
+    required this.details,
+    required this.onToggleTheme,
+    this.byline,
+  });
 
   final MdBlogDetails details;
   final VoidCallback onToggleTheme;
+  final Widget? byline;
 
   @override
   Widget build(BuildContext context) {
@@ -159,26 +170,27 @@ class _BlogHeader extends StatelessWidget {
           const SizedBox(height: 20),
           Divider(height: 1, color: colors.outlineVariant),
           const SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: 'By '),
+          byline ??
+              Text.rich(
                 TextSpan(
-                  text: 'The Friday Movies Editorial',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
+                  children: [
+                    const TextSpan(text: 'By '),
+                    TextSpan(
+                      text: 'The Friday Movies Editorial',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const TextSpan(
+                      text: '  \u2022  6 Min Read  \u2022  December 2026',
+                    ),
+                  ],
                 ),
-                const TextSpan(
-                  text: '  \u2022  6 Min Read  \u2022  December 2026',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
-              ],
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
+              ),
         ],
       ),
     );
