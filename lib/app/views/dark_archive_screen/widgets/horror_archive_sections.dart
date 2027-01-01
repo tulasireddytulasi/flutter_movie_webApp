@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_movies_service.dart';
 import 'package:moviewebapp/app/core/responses/appwrite_service.dart';
+import 'package:moviewebapp/app/core/utils/navigation/navigation.dart';
 import 'package:moviewebapp/app/models/get_movies_model.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/archive_data.dart';
@@ -219,7 +219,12 @@ class _SectionHeading extends StatelessWidget {
   );
 }
 
-void _openMovie(BuildContext context, Movies movie) => context.push('/movie/${movie.id}');
+void _openMovie(BuildContext context, Movies movie) => Navigation().navigateToMoviesInfoPage(
+  context: context,
+  movieId: movie.id.toString(),
+  screenWidth: MediaQuery.sizeOf(context).width,
+  title: movie.title ?? 'movie',
+);
 
 String _year(Movies movie) => movie.releaseDate?.year.toString() ?? 'YEAR UNKNOWN';
 
