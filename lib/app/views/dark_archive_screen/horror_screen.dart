@@ -8,14 +8,14 @@ import 'package:moviewebapp/app/views/dark_archive_screen/widgets/archive_app_ba
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/haunted_hero_effects.dart';
 import 'package:moviewebapp/app/views/dark_archive_screen/widgets/horror_archive_sections.dart';
 
-class HorrorScreen2 extends StatefulWidget {
-  const HorrorScreen2({super.key});
+class HorrorScreen extends StatefulWidget {
+  const HorrorScreen({super.key});
 
   @override
-  State<HorrorScreen2> createState() => _HorrorScreen2State();
+  State<HorrorScreen> createState() => _HorrorScreenState();
 }
 
-class _HorrorScreen2State extends State<HorrorScreen2> {
+class _HorrorScreenState extends State<HorrorScreen> {
   late Future<List<ThemeRow>> _hero = _fetchHero();
 
   Future<List<ThemeRow>> _fetchHero() async {
