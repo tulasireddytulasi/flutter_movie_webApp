@@ -22,12 +22,20 @@ class _TwitterFeedScreenState extends State<TwitterFeedScreen> with AutomaticKee
     super.build(context);
     return Scaffold(
       backgroundColor: const Color(0xFF000000), // True Pure Black
-      body: ListView.separated(
-        itemCount: mockPosts.length,
-        separatorBuilder: (context, index) => const Divider(color: Color(0xFF2F3336), height: 1.0, thickness: 1.0),
-        itemBuilder: (context, index) {
-          return PostCardWidget(post: mockPosts[index]);
-        },
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView.separated(
+              itemCount: mockPosts.length,
+              separatorBuilder: (context, index) =>
+                  const Divider(color: Color(0xFF2F3336), height: 1.0, thickness: 1.0),
+              itemBuilder: (context, index) {
+                return PostCardWidget(post: mockPosts[index]);
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
