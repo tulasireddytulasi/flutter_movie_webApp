@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:moviewebapp/app/core/config/r2_config.dart';
 import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/views/celeb_preview_screen/celeb_preview_screen.dart';
 
@@ -12,7 +12,7 @@ import 'footer_widget.dart';
 /// Sci-fi minimal "transmission log" card: a numbered dispatch with
 /// letterboxed photos, an uppercase byline, and hairline rules instead of
 /// a social-media chrome. Emphasis and desaturation follow the global
-/// [DesaturationProvider] switch, not hover.
+/// [SettingsBloc] monochrome switch, not hover.
 class TransmissionCard extends StatelessWidget {
   const TransmissionCard({super.key, required this.post, required this.index});
 
@@ -29,7 +29,7 @@ class TransmissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desaturated = context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final desaturated = context.select<SettingsBloc, bool>((b) => b.state.monochrome);
     final active = !desaturated;
 
     return Column(

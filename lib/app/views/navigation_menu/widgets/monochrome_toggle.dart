@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:provider/provider.dart';
 
 /// Global monochrome toggle. [showLabel] renders the "B&W" switch used in
@@ -12,15 +12,15 @@ class MonochromeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = context.watch<DesaturationProvider>().enabled;
-    final provider = context.read<DesaturationProvider>();
+    final enabled = context.select<SettingsBloc, bool>((b) => b.state.monochrome);
+    final bloc = context.read<SettingsBloc>();
     final idleColor =
         color ?? Theme.of(context).colorScheme.onSurfaceVariant;
 
     if (!showLabel) {
       return IconButton(
         tooltip: 'Toggle monochrome',
-        onPressed: () => provider.setEnabled(!enabled),
+        onPressed: () => bloc.add(MonochromeChanged(!enabled)),
         icon: Icon(
           enabled ? Icons.invert_colors : Icons.invert_colors_off,
           color: idleColor,
@@ -46,7 +46,7 @@ class MonochromeToggle extends StatelessWidget {
             scale: 0.75,
             child: Switch(
               value: enabled,
-              onChanged: provider.setEnabled,
+              onChanged: (value) => bloc.add(MonochromeChanged(value)),
             ),
           ),
         ],

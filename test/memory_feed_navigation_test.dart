@@ -4,9 +4,10 @@ import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/views/navigation_menu/custom_bottom_navbar_2.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/models/post_model.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/views/twitter_ui/sci_fi_feed_screen.dart';
 import 'package:moviewebapp/app/views/twitter_ui/widgets/transmission_card.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -32,8 +33,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => DesaturationProvider(),
+      BlocProvider(
+        create: (_) => SettingsBloc(),
         child: MaterialApp(home: SciFiFeedScreen(posts: posts)),
       ),
     );

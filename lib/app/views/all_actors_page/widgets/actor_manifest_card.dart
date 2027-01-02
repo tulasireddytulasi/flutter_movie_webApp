@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/responses/api_constants.dart';
 import 'package:moviewebapp/app/core/widgets/desaturating_frame.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/core/utils/assets_path.dart';
 
 /// Sci-fi minimal "manifest" card: an index number, a portrait, and
 /// hairline typography. Emphasis and desaturation follow the global
-/// [DesaturationProvider] switch, not hover.
+/// [SettingsBloc] monochrome switch, not hover.
 class ActorManifestCard extends StatefulWidget {
   const ActorManifestCard({
     super.key,
@@ -50,7 +50,7 @@ class _ActorManifestCardState extends State<ActorManifestCard> {
 
   @override
   Widget build(BuildContext context) {
-    final desaturated = context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final desaturated = context.select<SettingsBloc, bool>((b) => b.state.monochrome);
     return ValueListenableBuilder(
       valueListenable: _interaction,
       builder: (context, interaction, child) =>

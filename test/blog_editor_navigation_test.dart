@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/views/blogs_screen/blogs_screen.dart';
 import 'package:moviewebapp/app/views/md_editor/md_editor.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
 class _GuestAuthSession extends ChangeNotifier implements AuthSession {
@@ -49,7 +50,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => DesaturationProvider()),
+          BlocProvider(create: (_) => SettingsBloc()),
           ChangeNotifierProvider<AuthSession>(
             create: (_) => _GuestAuthSession(),
           ),

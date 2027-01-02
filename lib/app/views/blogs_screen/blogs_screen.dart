@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/providers/blog_provider.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/views/all_actors_page/widgets/manifest_header.dart';
 import 'package:moviewebapp/app/views/blogs_screen/widgets/archive_file_card.dart';
 import 'package:provider/provider.dart';
@@ -30,9 +30,7 @@ class BlogsScreen extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1200),
-              child: Consumer<BlogProvider>(
-                builder: (context, provider, _) => _buildBody(context, provider),
-              ),
+              child: Consumer<BlogProvider>(builder: (context, provider, _) => _buildBody(context, provider)),
             ),
           ),
         ),
@@ -42,13 +40,11 @@ class BlogsScreen extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, BlogProvider provider) {
     if (provider.status == BlogStatus.initial || provider.status == BlogStatus.loading) {
-      return const Center(
-        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.5)),
-      );
+      return const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.5)));
     }
     if (provider.status != BlogStatus.success) return _ArchiveStatus(provider: provider);
 
-    final desaturated = context.select<DesaturationProvider, bool>((p) => p.enabled);
+    final desaturated = context.select<SettingsBloc, bool>((b) => b.state.monochrome);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     return LayoutBuilder(

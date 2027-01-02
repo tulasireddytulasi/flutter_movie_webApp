@@ -9,7 +9,6 @@ import 'package:moviewebapp/app/core/routing/app_router.dart';
 import 'package:moviewebapp/app/providers/actors_info_provider.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
-import 'package:moviewebapp/app/providers/desaturation_provider.dart';
 import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/providers/movie_info_provider.dart';
 import 'package:moviewebapp/app/providers/movies_provider.dart';
@@ -44,7 +43,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ActorsInfoProvider()),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => UniversalProvider()),
-        ChangeNotifierProvider(create: (_) => DesaturationProvider()),
         BlocProvider(create: (_) => SettingsBloc()..add(const SettingsStarted())),
       ],
       child: MaterialApp.router(
