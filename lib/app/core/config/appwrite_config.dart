@@ -12,4 +12,5 @@ class AppwriteConfig {
   static const themeRowsTableId = 'theme_rows';
   static const blogDraftsTableId = 'blog_drafts';
   static const blogPublishFunctionId = 'blog-publish';
+  static const postsTableId = 'posts';
 }
