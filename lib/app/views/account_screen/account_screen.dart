@@ -4,6 +4,7 @@ import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/account_action_row.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/account_loading.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/build_version_label.dart';
+import 'package:moviewebapp/app/views/account_screen/widgets/feed_layout_row.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/identity_header.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/identity_top_bar.dart';
 import 'package:moviewebapp/app/views/account_screen/widgets/monochrome_row.dart';
@@ -52,6 +53,7 @@ class AccountScreen extends StatelessWidget {
                 const ManifestSectionHeader(title: '01  System', count: 0),
                 const SizedBox(height: 8),
                 const MonochromeRow(),
+                const FeedLayoutRow(),
                 if (user != null && user.labels.contains('admin')) ...[
                   AccountActionRow(label: 'UPLOADS', onTap: () => context.push('/uploads')),
                   AccountActionRow(label: 'THEME ROW IMAGES', onTap: () => context.push('/theme-uploads')),

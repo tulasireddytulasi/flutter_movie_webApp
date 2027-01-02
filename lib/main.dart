@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:moviewebapp/app/core/analytics/app_analytics.dart';
 import 'package:moviewebapp/app/core/routing/app_router.dart';
@@ -9,6 +10,7 @@ import 'package:moviewebapp/app/providers/actors_info_provider.dart';
 import 'package:moviewebapp/app/providers/auth_session.dart';
 import 'package:moviewebapp/app/providers/dashboard_provider.dart';
 import 'package:moviewebapp/app/providers/desaturation_provider.dart';
+import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/providers/movie_info_provider.dart';
 import 'package:moviewebapp/app/providers/movies_provider.dart';
 import 'package:moviewebapp/app/providers/navigation_provider.dart';
@@ -43,6 +45,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => UniversalProvider()),
         ChangeNotifierProvider(create: (_) => DesaturationProvider()),
+        BlocProvider(create: (_) => SettingsBloc()..add(const SettingsStarted())),
       ],
       child: MaterialApp.router(
         title: 'Movie Flutter Web App',
