@@ -17,6 +17,7 @@ import 'package:moviewebapp/app/providers/people_provider.dart';
 import 'package:moviewebapp/app/providers/universal_provider.dart';
 import 'package:moviewebapp/app/theme/app_theme.dart';
 import 'package:provider/provider.dart';
+import 'app/core/utils/constants.dart';
 
 Future<void> main() async {
   usePathUrlStrategy();
@@ -46,7 +47,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => SettingsBloc()..add(const SettingsStarted())),
       ],
       child: MaterialApp.router(
-        title: 'Movie Flutter Web App',
+        title: Constants.appName,
         debugShowCheckedModeBanner: false,
         scrollBehavior: MyCustomScrollBehavior(),
         theme: AppTheme.getLightTheme(),
