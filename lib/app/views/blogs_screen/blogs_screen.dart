@@ -5,6 +5,7 @@ import 'package:moviewebapp/app/providers/blog_provider.dart';
 import 'package:moviewebapp/app/bloc/settings/settings_bloc.dart';
 import 'package:moviewebapp/app/views/all_actors_page/widgets/manifest_header.dart';
 import 'package:moviewebapp/app/views/blogs_screen/widgets/archive_file_card.dart';
+import 'package:moviewebapp/app/views/blogs_screen/widgets/archive_status.dart';
 import 'package:provider/provider.dart';
 
 /// Sci-fi "data archive": blogs as numbered case files in a uniform grid.
@@ -42,7 +43,17 @@ class BlogsScreen extends StatelessWidget {
     if (provider.status == BlogStatus.initial || provider.status == BlogStatus.loading) {
       return const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 1.5)));
     }
-    if (provider.status != BlogStatus.success) return _ArchiveStatus(provider: provider);
+    if (provider.status != BlogStatus.success) {
+      return ArchiveStatus(
+        code: switch (provider.status) {
+          BlogStatus.noNetwork => 'NO SIGNAL',
+          BlogStatus.empty => 'ARCHIVE EMPTY',
+          _ => 'TRANSMISSION ERROR',
+        },
+        message: provider.message,
+        onRetry: provider.fetchBlogs,
+      );
+    }
 
     final desaturated = context.select<SettingsBloc, bool>((b) => b.state.monochrome);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -99,60 +110,6 @@ class BlogsScreen extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// Monospace empty / offline / error readout with a retry cue.
-class _ArchiveStatus extends StatelessWidget {
-  const _ArchiveStatus({required this.provider});
-
-  final BlogProvider provider;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final code = switch (provider.status) {
-      BlogStatus.noNetwork => 'NO SIGNAL',
-      BlogStatus.empty => 'ARCHIVE EMPTY',
-      _ => 'TRANSMISSION ERROR',
-    };
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              code,
-              style: TextStyle(fontFamily: 'monospace', fontSize: 13, letterSpacing: 4, color: scheme.onSurface),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              provider.message ?? 'No blogs available yet.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 11,
-                letterSpacing: 1,
-                color: scheme.onSurface.withValues(alpha: 0.5),
-              ),
-            ),
-            const SizedBox(height: 20),
-            InkWell(
-              onTap: provider.fetchBlogs,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(border: Border.all(color: scheme.onSurface.withValues(alpha: 0.4))),
-                child: Text(
-                  'RETRY ▷',
-                  style: TextStyle(fontFamily: 'monospace', fontSize: 11, letterSpacing: 2, color: scheme.onSurface),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

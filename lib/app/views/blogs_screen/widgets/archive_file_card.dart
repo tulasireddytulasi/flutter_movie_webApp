@@ -43,6 +43,24 @@ class _ArchiveFileCardState extends State<ArchiveFileCard> {
 
   String get _readTime => widget.readTime.replaceAll(RegExp(r'\s*read', caseSensitive: false), '').toUpperCase();
 
+  Widget _poster(ColorScheme scheme) {
+    if (widget.poster.isEmpty) return _placeholder(scheme);
+    if (widget.poster.startsWith('http')) {
+      return Image.network(
+        widget.poster,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.low,
+        errorBuilder: (context, error, stack) => _placeholder(scheme),
+      );
+    }
+    return Image.asset(widget.poster, fit: BoxFit.cover, filterQuality: FilterQuality.low);
+  }
+
+  Widget _placeholder(ColorScheme scheme) => ColoredBox(
+    color: scheme.onSurface.withValues(alpha: 0.06),
+    child: Center(child: Icon(Icons.article_outlined, size: 40, color: scheme.onSurface.withValues(alpha: 0.3))),
+  );
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: _hovered,
@@ -100,7 +118,7 @@ class _ArchiveFileCardState extends State<ArchiveFileCard> {
                 active: hovered,
                 activeBorderColor: scheme.primary,
                 aspectRatio: 16 / 9,
-                child: Image.asset(widget.poster, fit: BoxFit.cover, filterQuality: FilterQuality.low),
+                child: _poster(scheme),
               ),
             ),
             const SizedBox(height: 14),
